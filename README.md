@@ -40,11 +40,24 @@ list and is never trained on.
 
 ## Training
 
-`train/run.sh` on a GPU machine: `train/prepare.py` renders each example with the base model's own chat template (Qwen2.5,
-tools included; a tool call's arguments as an object), the loss on the last assistant message alone, examples over 16384
-tokens left out, never cut; `train/train.py` is a full fine-tune (bf16, gradient checkpointing, examples of a like length
-batched, 2 epochs at 1e-5, 16 examples an update, the best validation loss kept); then GGUF f16 and q4_k_m by llama.cpp.
-The same runs on a CPU at a small size to check the chain: `train/train.py --limit 16 --max-len 1024 --max-steps 4`.
+On a Linux machine with NVIDIA GPUs: `train/run.sh`, one command from a fresh clone to `runs/sft-v1/model-q4_k_m.gguf`.
+First `SMOKE=1 train/run.sh`: the whole chain in minutes on the 16 longest examples (4 updates), so a GPU short of
+memory for them says so at once. Steps, each also on its own with `STEP=setup|data|train|gguf`:
+
+- **setup**: `.venv` (`train/requirements.txt`; stops when torch sees no GPU), llama.cpp of tag b10358 in
+  `runs/llama.cpp` with `llama-quantize` built;
+- **data**: `train/prepare.py` renders each example with the base model's own chat template (Qwen2.5, tools included; a
+  tool call's arguments as an object), the loss on the last assistant message alone, examples over 16384 tokens left
+  out, never cut;
+- **train**: `train/train.py`, a full fine-tune: bf16, gradient checkpointing, examples of a like length batched, 2
+  epochs at 1e-5, 16 examples an update over all GPUs (one process each, `torchrun`), the best validation loss kept. The
+  logits are computed only for the answer's positions (`logits_to_keep`): the same loss and gradients, without the ~10 GB
+  of fp32 logits a 16K-token request would take over Qwen's 152K vocabulary. Run again with the same `NAME`, it goes on
+  from its last checkpoint. `runs/$NAME/summary.json` has the validation loss and the checkpoint kept;
+- **gguf**: f16 and q4_k_m by llama.cpp.
+
+Extra flags go to `train/train.py` (`NAME=lr2 train/run.sh --lr 2e-5`); `MODEL` is a hub name or a local copy. Without a
+GPU the training runs on a CPU at a small size: `train/train.py --limit 16 --max-len 1024 --max-steps 4`.
 
 On a Mac with Apple Silicon: `train/mac.sh`, one command from a fresh clone to `runs/mlx-v1/model-q4_k_m.gguf`. It sets up
 `.venv-mac` (`train/requirements-mac.txt`), writes the data and config for MLX (`train/to_mlx.py`: the same template,
