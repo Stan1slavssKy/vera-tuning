@@ -1,0 +1,788 @@
+# family	label	prompt -- written by tools/gen-prompts.js from prompts/topics.tsv
+home-measure	home-measure-001	wallpaper rolls for a bedroom
+home-measure	home-measure-002	carpet needed for a hallway
+home-measure	home-measure-003	gravel bags for a garden path
+home-measure	home-measure-004	concrete for a patio slab
+home-measure	home-measure-005	fence panels for a back garden
+home-measure	home-measure-006	shed paint for a small hut
+home-measure	home-measure-007	insulation rolls for an attic
+home-measure	home-measure-008	decking boards for a balcony
+home-measure	home-measure-009	turf rolls for a small lawn
+home-measure	home-measure-010	ceiling paint for a kitchen
+home-measure	home-measure-011	filling sand for a sandbox
+home-measure	home-measure-012	wall tiles for a shower
+home-measure	home-measure-013	wood stain for a fence
+home-measure	home-measure-014	mulch bags for flower beds
+home-measure	home-measure-015	paving stones for a driveway
+subscriptions	subscriptions-001	track my streaming subscriptions and monthly cost
+subscriptions	subscriptions-002	show all subscriptions renewing in next 30 days
+subscriptions	subscriptions-003	track magazine subscriptions with yearly totals
+subscriptions	subscriptions-004	list gym memberships and their renewal dates
+subscriptions	subscriptions-005	track software subscription costs per month
+subscriptions	subscriptions-006	show weekly total of all my subscriptions
+subscriptions	subscriptions-007	track annual subscriptions and upcoming renewals
+subscriptions	subscriptions-008	manage app subscriptions with monthly budget
+subscriptions	subscriptions-009	list subscriptions due before end of month
+subscriptions	subscriptions-010	track cloud storage subscriptions and costs
+subscriptions	subscriptions-011	show which memberships auto renew soon
+subscriptions	subscriptions-012	track warranty subscriptions and expiry dates
+subscriptions	subscriptions-013	total my monthly recurring charges
+subscriptions	subscriptions-014	track domain renewals and hosting plans
+subscriptions	subscriptions-015	list subscription renewals for next week
+pet-care	pet-care-001	fish tank water change log
+pet-care	pet-care-002	reptile feeding and shed schedule
+pet-care	pet-care-003	horse hoof trimming reminder log
+pet-care	pet-care-004	bird cage cleaning and seed refill dates
+pet-care	pet-care-005	rabbit litter change and nail trim log
+pet-care	pet-care-006	hamster bedding change tracker
+pet-care	pet-care-007	guinea pig vitamin c and veggie log
+pet-care	pet-care-008	parrot training and vet check dates
+pet-care	pet-care-009	turtle tank filter cleaning reminder
+pet-care	pet-care-010	ferret playtime and medicine tracker
+pet-care	pet-care-011	aquarium fish feeding and water test log
+pet-care	pet-care-012	snake feeding and tank misting schedule
+pet-care	pet-care-013	puppy potty training and deworming log
+pet-care	pet-care-014	senior dog medication and grooming dates
+pet-care	pet-care-015	kitten litter box and flea treatment log
+plant-care	plant-care-001	plant feeding reminder schedule
+plant-care	plant-care-002	which plants need fertilizer today
+plant-care	plant-care-003	succulent watering tracker
+plant-care	plant-care-004	plants due for repotting today
+plant-care	plant-care-005	orchid misting schedule
+plant-care	plant-care-006	herb garden care reminders
+plant-care	plant-care-008	plants to prune today
+plant-care	plant-care-009	fern humidity check reminders
+plant-care	plant-care-010	plant pest check schedule
+plant-care	plant-care-011	vegetable patch care tracker
+plant-care	plant-care-012	flower bed watering due today
+plant-care	plant-care-013	bonsai care interval reminders
+plant-care	plant-care-014	plants due for leaf cleaning
+plant-care	plant-care-015	seedling care schedule
+sleep-log	sleep-log-001	nap tracker with total hours
+sleep-log	sleep-log-002	sleep log with mood rating
+sleep-log	sleep-log-003	baby sleep schedule tracker
+sleep-log	sleep-log-005	dream journal with sleep hours
+sleep-log	sleep-log-006	shift work sleep tracker
+sleep-log	sleep-log-007	sleep quality score log
+sleep-log	sleep-log-008	weekend sleep catch up log
+sleep-log	sleep-log-009	sleep log with caffeine notes
+sleep-log	sleep-log-010	insomnia night tracker
+sleep-log	sleep-log-011	sleep log with screen time
+sleep-log	sleep-log-012	pet sleep hours tracker
+sleep-log	sleep-log-013	sleep log with room temperature
+sleep-log	sleep-log-014	jet lag recovery tracker
+sleep-log	sleep-log-015	sleep log with exercise notes
+carbon-log	carbon-log-001	carbon emissions of my meals this month
+carbon-log	carbon-log-002	co2 from my electricity use each day
+carbon-log	carbon-log-003	track flights carbon per trip
+carbon-log	carbon-log-004	my gas heating footprint monthly
+carbon-log	carbon-log-005	carbon of my clothing purchases
+carbon-log	carbon-log-006	co2 of my food delivery orders
+carbon-log	carbon-log-007	water heating emissions each week
+carbon-log	carbon-log-008	carbon footprint of my gadgets
+carbon-log	carbon-log-009	my streaming emissions monthly
+carbon-log	carbon-log-010	co2 of my grocery runs by car
+carbon-log	carbon-log-011	carbon from my online shopping
+carbon-log	carbon-log-012	my laundry energy footprint
+carbon-log	carbon-log-013	co2 of my weekend drives
+carbon-log	carbon-log-014	hotel stays carbon per night
+carbon-log	carbon-log-015	my pet food carbon monthly
+car-care	car-care-001	bike chain wear tracker
+car-care	car-care-002	tractor service hour reminder
+car-care	car-care-003	boat engine maintenance schedule
+car-care	car-care-004	motorbike tyre change countdown
+car-care	car-care-005	motorhome service due tracker
+car-care	car-care-006	scooter battery replacement alert
+car-care	car-care-007	lawn mower oil change reminder
+car-care	car-care-008	generator run hours until service
+car-care	car-care-009	forklift maintenance interval log
+car-care	car-care-010	atv belt replacement tracker
+car-care	car-care-011	truck brake check reminder
+car-care	car-care-012	snowmobile track wear tracker
+car-care	car-care-013	jet ski impeller service log
+car-care	car-care-014	go kart chain lube intervals
+car-care	car-care-015	chainsaw bar oil schedule
+watchlist	watchlist-001	books to read list
+watchlist	watchlist-002	restaurants to try tracker
+watchlist	watchlist-003	video games backlog list
+watchlist	watchlist-004	board games played tracker
+watchlist	watchlist-005	recipes to cook list
+watchlist	watchlist-006	concerts attended tracker
+watchlist	watchlist-007	museums visited list
+watchlist	watchlist-008	hiking trails done tracker
+watchlist	watchlist-009	podcasts to listen list
+watchlist	watchlist-010	documentaries watched tracker
+watchlist	watchlist-011	art supplies wishlist tracker
+watchlist	watchlist-012	coffee shops tried list
+watchlist	watchlist-013	language learning progress tracker
+watchlist	watchlist-014	guitar songs to learn list
+watchlist	watchlist-015	workout routines tried tracker
+garage-sale	garage-sale-001	bake sale item tracker with totals
+garage-sale	garage-sale-002	craft fair inventory sold counter
+garage-sale	garage-sale-003	farm stand produce sales tally
+garage-sale	garage-sale-004	book fair sold item checklist
+garage-sale	garage-sale-005	estate sale sold tags total
+garage-sale	garage-sale-006	flea market stall sales tracker
+garage-sale	garage-sale-007	lemonade stand cups sold total
+garage-sale	garage-sale-008	plant sale sold plants running total
+garage-sale	garage-sale-009	art show sold paintings tally
+garage-sale	garage-sale-010	consignment sale items sold total
+garage-sale	garage-sale-011	swap meet sold items running sum
+garage-sale	garage-sale-012	school fair stall sold tracker
+garage-sale	garage-sale-013	church bazaar sold goods total
+garage-sale	garage-sale-014	pop up shop item sold counter
+garage-sale	garage-sale-015	rummage sale sold checkoff total
+homework	homework-001	reading log by book and minutes
+homework	homework-002	practice hours per instrument this week
+homework	homework-003	chore chart with due days
+homework	homework-004	workout minutes per week tracker
+homework	homework-006	water glasses drank each day
+homework	homework-007	medication taken log by day
+homework	homework-008	screen time hours per app
+homework	homework-009	pet feeding schedule with times
+homework	homework-011	language practice minutes per day
+homework	homework-012	steps walked per week tracker
+homework	homework-013	budget spending by category month
+homework	homework-014	sleep hours logged each night
+homework	homework-015	meals cooked per week list
+practice-log	practice-log-001	piano practice log minutes weekly goal
+practice-log	practice-log-002	yoga practice minutes per day weekly goal
+practice-log	practice-log-004	language study minutes tracker weekly goal
+practice-log	practice-log-005	meditation practice minutes weekly goal
+practice-log	practice-log-006	running practice minutes per week goal
+practice-log	practice-log-007	singing practice log weekly minutes
+practice-log	practice-log-008	chess study minutes weekly goal
+practice-log	practice-log-009	typing practice minutes per day goal
+practice-log	practice-log-010	swimming practice minutes weekly target
+practice-log	practice-log-011	coding practice minutes log weekly goal
+practice-log	practice-log-012	dance practice minutes weekly goal
+practice-log	practice-log-013	reading practice minutes per day goal
+practice-log	practice-log-014	cooking practice minutes weekly target
+practice-log	practice-log-015	writing practice minutes weekly goal
+time-zones	time-zones-001	time difference between me and my cousin
+time-zones	time-zones-002	world clock for my travel group
+time-zones	time-zones-003	what time is it in tokyo right now
+time-zones	time-zones-004	best time to call my sister overseas
+time-zones	time-zones-005	conference call time across four countries
+time-zones	time-zones-006	convert my birthday time to another country
+time-zones	time-zones-008	schedule a video call across time zones
+time-zones	time-zones-009	is it too late to text my friend abroad
+time-zones	time-zones-010	flight arrival time in local time
+time-zones	time-zones-011	compare office hours in two regions
+time-zones	time-zones-012	what hour is it where my parents live
+time-zones	time-zones-013	overlap free time for remote teammates
+time-zones	time-zones-014	day or night in another city
+time-zones	time-zones-015	countdown to a match in another country
+bill-estimate	bill-estimate-001	gas bill from meter readings
+bill-estimate	bill-estimate-002	split internet bill by devices used
+bill-estimate	bill-estimate-003	estimate heating cost from oil tank level
+bill-estimate	bill-estimate-004	split grocery receipt by items taken
+bill-estimate	bill-estimate-005	water bill from cubic meter readings
+bill-estimate	bill-estimate-006	split rent by room size
+bill-estimate	bill-estimate-007	estimate phone bill from data usage
+bill-estimate	bill-estimate-009	electric bill from daily usage hours
+bill-estimate	bill-estimate-010	split cable bill by channels watched
+bill-estimate	bill-estimate-011	estimate propane cost from tank gauge
+bill-estimate	bill-estimate-012	split uber fare by distance traveled
+bill-estimate	bill-estimate-013	sewer bill from household water use
+bill-estimate	bill-estimate-014	split hotel bill by nights each stayed
+bill-estimate	bill-estimate-015	estimate solar savings from panel output
+potluck	potluck-001	block party food sign up
+potluck	potluck-002	class party snack list rsvp
+potluck	potluck-003	team lunch potluck who brings what
+potluck	potluck-005	picnic food assignment list
+potluck	potluck-006	bake sale item sign up sheet
+potluck	potluck-007	church supper dish roster
+potluck	potluck-008	office breakfast sign up list
+potluck	potluck-009	family reunion meal contributions
+potluck	potluck-010	camping trip food sign up
+potluck	potluck-011	wedding shower dish list
+potluck	potluck-012	game night snack sign up
+potluck	potluck-013	barbecue side dish sign up
+potluck	potluck-015	birthday party food rsvp list
+shift-plan	shift-plan-001	weekend shift premium calculator
+shift-plan	shift-plan-002	holiday pay rate estimator
+shift-plan	shift-plan-003	split shift hours tracker
+shift-plan	shift-plan-004	on call pay calculator
+shift-plan	shift-plan-005	double time hours log
+shift-plan	shift-plan-006	shift swap hours planner
+shift-plan	shift-plan-007	early morning bonus calculator
+shift-plan	shift-plan-008	public holiday shift pay
+shift-plan	shift-plan-009	rest day pay estimator
+shift-plan	shift-plan-010	rotating shift schedule planner
+shift-plan	shift-plan-011	late night hours tracker
+shift-plan	shift-plan-012	shift allowance calculator
+shift-plan	shift-plan-013	graveyard differential pay
+shift-plan	shift-plan-014	weekly hours and pay summary
+shift-plan	shift-plan-015	sunday shift rate calculator
+lent-items	lent-items-001	track tools i lent to neighbors
+lent-items	lent-items-002	who borrowed my dvds and when
+lent-items	lent-items-003	overdue garden equipment i gave out
+lent-items	lent-items-004	friends who still have my cds
+lent-items	lent-items-005	log of stuff i lent out
+lent-items	lent-items-006	who has my power drill now
+lent-items	lent-items-007	library of things lent to family
+lent-items	lent-items-008	what i lent and never got back
+lent-items	lent-items-009	track borrowed movies and games
+lent-items	lent-items-010	who took my ladder and when
+lent-items	lent-items-011	items i loaned to coworkers overdue
+lent-items	lent-items-012	my board games at other houses
+lent-items	lent-items-013	remember who has my umbrellas
+lent-items	lent-items-014	track camping gear lent out
+lent-items	lent-items-015	who has my charger since last week
+trip-budget	trip-budget-001	track vacation spending vs daily limit
+trip-budget	trip-budget-002	holiday cash left for each day
+trip-budget	trip-budget-003	daily travel expenses against my budget
+trip-budget	trip-budget-004	how much i can still spend today on holiday
+trip-budget	trip-budget-005	vacation money remaining per day tracker
+trip-budget	trip-budget-006	log trip costs and see daily leftover
+trip-budget	trip-budget-007	keep holiday spending under a daily cap
+trip-budget	trip-budget-008	show my travel budget left by day
+trip-budget	trip-budget-009	daily allowance tracker for a vacation
+trip-budget	trip-budget-010	trip expense log with daily budget bar
+trip-budget	trip-budget-011	how much of today's travel cash is gone
+trip-budget	trip-budget-012	vacation daily limit spending reminder
+trip-budget	trip-budget-013	track what i spend each holiday day
+trip-budget	trip-budget-014	holiday budget remaining each morning
+trip-budget	trip-budget-015	log costs and compare to daily travel budget
+attendance	attendance-001	band rehearsal attendance per member
+attendance	attendance-002	yoga class attendance tracker
+attendance	attendance-003	choir practice attendance counts
+attendance	attendance-004	who missed book club sessions
+attendance	attendance-006	church group meeting attendance
+attendance	attendance-007	swim team practice absences
+attendance	attendance-008	dance troop session attendance
+attendance	attendance-009	debate club attendance per student
+attendance	attendance-011	scout meeting attendance counts
+attendance	attendance-012	who skipped study group sessions
+attendance	attendance-013	gym class attendance tally
+attendance	attendance-014	orchestra rehearsal attendance tracker
+attendance	attendance-015	sunday school class attendance
+grocery-list	grocery-list-001	packing list by clothing type
+grocery-list	grocery-list-002	camping gear checklist that saves items
+grocery-list	grocery-list-003	recipe ingredient checklist grouped by aisle
+grocery-list	grocery-list-004	moving box inventory list with checkoff
+grocery-list	grocery-list-005	chore list grouped by room
+grocery-list	grocery-list-006	book reading list grouped by genre
+grocery-list	grocery-list-007	travel packing list by luggage type
+grocery-list	grocery-list-008	symptom tracker list grouped by body area
+grocery-list	grocery-list-009	software bug list grouped by severity
+grocery-list	grocery-list-010	garden planting list grouped by season
+grocery-list	grocery-list-011	workout exercise checklist grouped by muscle
+grocery-list	grocery-list-012	movie watchlist grouped by streaming service
+grocery-list	grocery-list-013	home repair list grouped by tool needed
+grocery-list	grocery-list-014	meal prep list grouped by day
+parking	parking-001	how long left on laundry machine
+parking	parking-002	when my table reservation expires
+parking	parking-003	time remaining on rented bike
+parking	parking-004	how long my coffee stays hot
+parking	parking-005	minutes left on oven timer
+parking	parking-006	how long my library book loan lasts
+parking	parking-007	time left on gym locker rental
+parking	parking-008	when my parking spot spot ends
+parking	parking-009	countdown for cake in the oven
+parking	parking-010	how long my guest parking pass lasts
+parking	parking-011	time remaining on hotel wifi pass
+parking	parking-012	when my rental car is due back
+parking	parking-013	minutes left before my tea steeps too long
+parking	parking-014	how long my campsite is booked for
+parking	parking-015	countdown to when my shift ends
+health-log	health-log-001	blood sugar log with average
+health-log	health-log-003	sleep hours log and change
+health-log	health-log-004	resting heart rate log with average
+health-log	health-log-006	mood score log and trend
+health-log	health-log-007	headache severity log with average
+health-log	health-log-008	temperature log and change since onset
+health-log	health-log-010	pain level log and running average
+health-log	health-log-011	meditation minutes log and trend
+health-log	health-log-012	pushup count log with average
+health-log	health-log-013	cholesterol reading log and change
+health-log	health-log-014	oxygen level log with daily average
+time-tracking	time-tracking-001	track hours per renovation job and invoice amount
+time-tracking	time-tracking-002	therapy session timing with hourly billing total
+time-tracking	time-tracking-003	track study hours per subject and tutor cost
+time-tracking	time-tracking-004	time each dog walk and client invoice
+time-tracking	time-tracking-005	log volunteer hours per charity and reimbursable cost
+time-tracking	time-tracking-006	track consulting minutes per client and fee owed
+time-tracking	time-tracking-007	time per tutoring student and weekly bill
+time-tracking	time-tracking-008	track hours on each farm field and labor cost
+time-tracking	time-tracking-009	log rehearsal time per show and stipend owed
+time-tracking	time-tracking-010	track design hours per project and invoice total
+time-tracking	time-tracking-011	time per babysitting family and amount due
+time-tracking	time-tracking-012	log coding time per app feature and billable total
+time-tracking	time-tracking-013	track welding hours per job and charge out
+time-tracking	time-tracking-014	time per music lesson student and monthly bill
+time-tracking	time-tracking-015	track gardening visits per yard and amount to charge
+reading-goal	reading-goal-001	movies watched this year vs goal
+reading-goal	reading-goal-002	miles run this month toward goal
+reading-goal	reading-goal-003	days meditated vs yearly target
+reading-goal	reading-goal-004	songs practiced before recital date
+reading-goal	reading-goal-005	words written toward novel deadline
+reading-goal	reading-goal-006	recipes cooked vs goal this year
+reading-goal	reading-goal-007	countries visited toward lifetime goal
+reading-goal	reading-goal-008	steps walked vs daily goal tracker
+reading-goal	reading-goal-009	pages read tonight to hit goal
+reading-goal	reading-goal-010	pull ups done toward monthly target
+reading-goal	reading-goal-011	hours studied before exam date
+reading-goal	reading-goal-012	meals cooked at home this year
+reading-goal	reading-goal-013	pushups per day to reach goal
+reading-goal	reading-goal-014	savings toward vacation date
+reading-goal	reading-goal-015	water cups drank vs daily goal
+savings-jar	savings-jar-001	savings jar for a winter coat
+savings-jar	savings-jar-002	save up for a beach trip
+savings-jar	savings-jar-003	how many weeks until i hit 2000
+savings-jar	savings-jar-004	jar for a new games console
+savings-jar	savings-jar-005	track deposits toward a laptop fund
+savings-jar	savings-jar-006	savings jar for concert tickets
+savings-jar	savings-jar-007	weeks left to save 300 for a tattoo
+savings-jar	savings-jar-008	put money aside for a deposit
+savings-jar	savings-jar-009	jar for a used car fund
+savings-jar	savings-jar-010	countdown to a camera purchase
+savings-jar	savings-jar-011	savings jar for christmas gifts
+savings-jar	savings-jar-012	how long until i save 150 for boots
+savings-jar	savings-jar-013	stash cash toward a festival weekend
+savings-jar	savings-jar-014	savings jar for a houseplant spree
+savings-jar	savings-jar-015	weeks until my holiday fund is full
+debt-payoff	debt-payoff-001	student loan payoff tracker
+debt-payoff	debt-payoff-002	pay off car loan early planner
+debt-payoff	debt-payoff-003	mortgage payoff extra payments
+debt-payoff	debt-payoff-004	medical bill payoff schedule
+debt-payoff	debt-payoff-005	personal loan payoff calculator
+debt-payoff	debt-payoff-006	pay off store card balances
+debt-payoff	debt-payoff-007	debt snowball multiple accounts
+debt-payoff	debt-payoff-008	debt avalanche highest interest first
+debt-payoff	debt-payoff-009	track minimum payments due
+debt-payoff	debt-payoff-010	months until debt free countdown
+debt-payoff	debt-payoff-011	payoff plan for family loans
+debt-payoff	debt-payoff-012	credit line payoff progress
+debt-payoff	debt-payoff-013	pay off overdraft slowly
+debt-payoff	debt-payoff-014	track interest paid per month
+debt-payoff	debt-payoff-015	small business debt payoff
+commute-log	commute-log-001	commute time log by weekday
+commute-log	commute-log-002	bike vs bus commute times
+commute-log	commute-log-003	walk to work step log
+commute-log	commute-log-004	school run duration tracker
+commute-log	commute-log-005	daily drive time average log
+commute-log	commute-log-006	train delay minute tracker
+commute-log	commute-log-007	morning vs evening commute log
+commute-log	commute-log-008	carpool ride time log
+commute-log	commute-log-009	ferry crossing time tracker
+commute-log	commute-log-010	commute stress rating per day
+commute-log	commute-log-011	scooter commute time log
+commute-log	commute-log-012	bus stop wait time tracker
+commute-log	commute-log-013	weekly cycle commute record
+commute-log	commute-log-014	commute cost per weekday log
+commute-log	commute-log-015	parking search time tracker
+cooking-temps	cooking-temps-001	fish internal temperature guide
+cooking-temps	cooking-temps-002	turkey roasting time per pound
+cooking-temps	cooking-temps-003	candy stage temperatures chart
+cooking-temps	cooking-temps-004	bread baking time by loaf weight
+cooking-temps	cooking-temps-005	steak resting time by thickness
+cooking-temps	cooking-temps-006	egg doneness times by method
+cooking-temps	cooking-temps-007	slow cooker times by meat weight
+cooking-temps	cooking-temps-008	pasta cooking time by weight
+cooking-temps	cooking-temps-009	chicken doneness temp by cut
+cooking-temps	cooking-temps-010	rice cooking time by cup weight
+cooking-temps	cooking-temps-011	smoking times by brisket weight
+cooking-temps	cooking-temps-012	vegetable roasting times by weight
+cooking-temps	cooking-temps-013	pork temperature and time chart
+cooking-temps	cooking-temps-014	sous vide times by steak thickness
+cooking-temps	cooking-temps-015	deep fry oil temps for foods
+fishing-log	fishing-log-001	mushroom foraging log with weights
+fishing-log	fishing-log-002	best mushroom found this season
+fishing-log	fishing-log-003	berry picking log with amounts
+fishing-log	fishing-log-004	season best berry harvest
+fishing-log	fishing-log-005	hunting harvest log with weight
+fishing-log	fishing-log-006	biggest buck this season
+fishing-log	fishing-log-007	vegetable garden harvest log
+fishing-log	fishing-log-008	heaviest tomato this year
+fishing-log	fishing-log-009	egg collection log by hen
+fishing-log	fishing-log-010	most eggs in a week
+fishing-log	fishing-log-011	firewood cutting log by cord
+fishing-log	fishing-log-012	biggest log split this month
+fishing-log	fishing-log-013	kayak trip log with distance
+fishing-log	fishing-log-014	longest paddle this season
+fishing-log	fishing-log-015	hike log with elevation gain
+running-log	running-log-001	track my swim distances and pace
+running-log	running-log-002	cycling log with average speed weekly
+running-log	running-log-003	walking log with steps and time
+running-log	running-log-004	hiking log with elevation gain totals
+running-log	running-log-005	daily run log with pace per mile
+running-log	running-log-006	monthly km totals versus last month
+running-log	running-log-007	rowing session log with split times
+running-log	running-log-008	treadmill run log with speed and incline
+running-log	running-log-009	trail run log with distance and time
+running-log	running-log-010	weekly running minutes compared to goal
+running-log	running-log-011	race times log with personal bests
+running-log	running-log-012	indoor bike log with calories and distance
+running-log	running-log-013	morning jog log with average pace
+running-log	running-log-014	long run log with weekly distance sum
+running-log	running-log-015	ski day log with vertical feet totals
+swim-laps	swim-laps-001	count swim laps and meters
+swim-laps	swim-laps-002	track pool lengths swum
+swim-laps	swim-laps-003	lap counter for swimming
+swim-laps	swim-laps-004	swim distance tracker
+swim-laps	swim-laps-005	count laps in pool
+swim-laps	swim-laps-006	swim workout lap tally
+swim-laps	swim-laps-007	pool lap counter app
+swim-laps	swim-laps-008	count lengths and distance
+swim-laps	swim-laps-009	swim laps total meters
+swim-laps	swim-laps-010	track swimming laps
+swim-laps	swim-laps-011	pool length counter
+swim-laps	swim-laps-012	swim session lap log
+swim-laps	swim-laps-013	count pool laps today
+swim-laps	swim-laps-014	swim laps mileage tracker
+swim-laps	swim-laps-015	lap tally for swimmer
+allowance	allowance-001	monthly budget tracker for teens
+allowance	allowance-002	petty cash box spending log
+allowance	allowance-003	savings jar deposits and withdrawals
+allowance	allowance-004	household chore earnings ledger
+allowance	allowance-005	gift money balance tracker
+allowance	allowance-006	car maintenance fund tracker
+allowance	allowance-007	vacation spending money counter
+allowance	allowance-008	daily lunch money balance
+allowance	allowance-009	birthday cash gifts tracker
+allowance	allowance-010	coin jar total log
+allowance	allowance-011	school trip savings tracker
+allowance	allowance-012	emergency cash stash tracker
+allowance	allowance-013	allowance earned by reading books
+allowance	allowance-014	holiday gift fund in and out
+allowance	allowance-015	yard sale earnings log
+screen-time	screen-time-001	daily steps against a goal
+screen-time	screen-time-002	water glasses against daily target
+screen-time	screen-time-003	daily reading minutes versus limit
+screen-time	screen-time-005	daily spending against budget limit
+screen-time	screen-time-006	sugar grams against daily allowance
+screen-time	screen-time-007	daily workout minutes versus goal
+screen-time	screen-time-008	social media minutes against limit
+screen-time	screen-time-009	daily calories against target
+screen-time	screen-time-010	weekly miles against running goal
+screen-time	screen-time-011	daily meditation minutes versus goal
+screen-time	screen-time-012	emails sent against daily cap
+screen-time	screen-time-013	daily chores completed against target
+screen-time	screen-time-014	daily typing words against limit
+screen-time	screen-time-015	daily caffeine milligrams versus cap
+meeting-cost	meeting-cost-001	what this standup costs so far
+meeting-cost	meeting-cost-002	workshop cost clock running total
+meeting-cost	meeting-cost-003	calculate cost of client call
+meeting-cost	meeting-cost-004	hourly burn rate for this room
+meeting-cost	meeting-cost-005	show meeting spend in real time
+meeting-cost	meeting-cost-006	cost of this interview panel
+meeting-cost	meeting-cost-008	calculate cost of this brainstorm
+meeting-cost	meeting-cost-009	live tally of meeting money
+meeting-cost	meeting-cost-010	what our huddle is costing
+meeting-cost	meeting-cost-011	cost per minute of this review
+meeting-cost	meeting-cost-012	scrum ceremony cost calculator
+meeting-cost	meeting-cost-013	board meeting expense ticking up
+meeting-cost	meeting-cost-014	cost of this vendor demo so far
+meeting-cost	meeting-cost-015	how much this call costs now
+mileage-claim	mileage-claim-001	volunteer driving claim
+mileage-claim	mileage-claim-002	church outreach trips log
+mileage-claim	mileage-claim-003	farm vehicle mileage tracker
+mileage-claim	mileage-claim-004	sales visits claim form
+mileage-claim	mileage-claim-005	delivery scooter mileage tally
+mileage-claim	mileage-claim-006	consultant travel claim
+mileage-claim	mileage-claim-007	petrol cost tracker for errands
+mileage-claim	mileage-claim-008	nurse home visits claim
+mileage-claim	mileage-claim-009	landlord property trips log
+mileage-claim	mileage-claim-010	food bank delivery miles
+mileage-claim	mileage-claim-011	care worker travel claim
+mileage-claim	mileage-claim-012	apprentice college trips log
+mileage-claim	mileage-claim-013	photographer shoot mileage
+mileage-claim	mileage-claim-014	plumber callout distances claim
+mileage-claim	mileage-claim-015	tutor lesson visits claim
+wishlist	wishlist-001	books i want to read with prices
+wishlist	wishlist-002	camping gear wishlist by priority
+wishlist	wishlist-003	birthday gifts i want with price
+wishlist	wishlist-004	tools to buy when on sale
+wishlist	wishlist-005	video games wishlist ranked high to low
+wishlist	wishlist-006	kitchen gadgets i want someday
+wishlist	wishlist-007	sneakers i want with prices
+wishlist	wishlist-008	art supplies wishlist by priority
+wishlist	wishlist-009	tech gadgets to buy later
+wishlist	wishlist-010	coffee gear i want with prices
+wishlist	wishlist-011	plants i want to buy ranked
+wishlist	wishlist-013	furniture i want someday soon
+wishlist	wishlist-014	gym equipment wishlist by need
+wishlist	wishlist-015	records i want with prices
+baby-growth	baby-growth-001	track my puppy weight weekly
+baby-growth	baby-growth-002	child height chart month by month
+baby-growth	baby-growth-003	kitchen garden plant growth log
+baby-growth	baby-growth-004	my kitten size over time
+baby-growth	baby-growth-005	toddler head size tracker
+baby-growth	baby-growth-006	hamster weight tracking chart
+baby-growth	baby-growth-007	monthly waist measurement log
+baby-growth	baby-growth-008	tomato seedling height tracker
+baby-growth	baby-growth-009	baby foot size over months
+baby-growth	baby-growth-010	growing puppy growth chart
+baby-growth	baby-growth-011	my bike mileage over weeks
+baby-growth	baby-growth-012	houseplant leaf count growth
+baby-growth	baby-growth-013	child shoe size over years
+baby-growth	baby-growth-014	daily plant height journal
+baby-growth	baby-growth-015	aquarium fish length log
+temperature-log	temperature-log-001	blood pressure readings log
+temperature-log	temperature-log-002	water temperature tracker
+temperature-log	temperature-log-003	greenhouse temperature log
+temperature-log	temperature-log-004	oven temperature record
+temperature-log	temperature-log-005	body temperature diary
+temperature-log	temperature-log-006	fridge temperature checks
+temperature-log	temperature-log-007	pool temperature log
+temperature-log	temperature-log-008	soil temperature readings
+temperature-log	temperature-log-009	baby temperature tracker
+temperature-log	temperature-log-010	outside temperature record
+temperature-log	temperature-log-011	aquarium temperature log
+temperature-log	temperature-log-012	sauna temperature notes
+temperature-log	temperature-log-013	freezer temperature log
+temperature-log	temperature-log-014	meat probe temperature log
+temperature-log	temperature-log-015	wine cellar temperature log
+medicine-log	medicine-log-001	vitamin tracker with daily doses taken
+medicine-log	medicine-log-002	supplement log showing capsules remaining
+medicine-log	medicine-log-003	inhaler use log with puffs left
+medicine-log	medicine-log-004	insulin dose tracker with pen units left
+medicine-log	medicine-log-005	eye drop log with drops remaining
+medicine-log	medicine-log-006	patch change log with patches left
+medicine-log	medicine-log-007	syrup dose log with bottles left
+medicine-log	medicine-log-008	tablet counter with doses taken today
+medicine-log	medicine-log-009	injection site log with doses remaining
+medicine-log	medicine-log-010	gummy vitamin log with pieces left
+medicine-log	medicine-log-011	antibiotic course tracker with days left
+medicine-log	medicine-log-012	painkiller log with tablets remaining
+medicine-log	medicine-log-013	allergy pill tracker with doses left
+medicine-log	medicine-log-014	herbal tincture log with drops left
+medicine-log	medicine-log-015	probiotic log with sachets remaining
+garden-planner	garden-planner-001	herb sowing calendar for my kitchen garden
+garden-planner	garden-planner-002	days until tomato harvest from planting date
+garden-planner	garden-planner-003	when to start pepper seeds indoors
+garden-planner	garden-planner-004	flower bed planting schedule by month
+garden-planner	garden-planner-005	fall crop sowing dates for my zone
+garden-planner	garden-planner-006	countdown to pumpkin harvest day
+garden-planner	garden-planner-007	when to sow carrots for summer picking
+garden-planner	garden-planner-008	garlic planting dates by first frost
+garden-planner	garden-planner-009	days until beans are ready to pick
+garden-planner	garden-planner-010	seed starting timeline for my greenhouse
+garden-planner	garden-planner-011	month by month lettuce sowing guide
+garden-planner	garden-planner-012	harvest countdown for my raised beds
+garden-planner	garden-planner-013	when to plant onions outdoors here
+garden-planner	garden-planner-014	sowing dates for a salsa garden
+garden-planner	garden-planner-015	days to maturity for my seedlings
+bar-games	bar-games-001	cornhole score keeper best of three
+bar-games	bar-games-002	beer pong tournament bracket tracker
+bar-games	bar-games-003	pool 8 ball rack scoreboard
+bar-games	bar-games-004	shuffleboard curling style points tally
+bar-games	bar-games-006	bocce ball match scoring
+bar-games	bar-games-007	ping pong best of five tracker
+bar-games	bar-games-008	foosball table game counter
+bar-games	bar-games-009	air hockey match score keeper
+bar-games	bar-games-010	lawn darts toss scoring sheet
+bar-games	bar-games-011	horseshoes ring toss scorer
+bar-games	bar-games-012	croquet wicket points tracker
+bar-games	bar-games-013	axe throwing round score pad
+bar-games	bar-games-014	ring toss carnival points counter
+volunteer-hours	volunteer-hours-001	track tutoring hours toward 100 goal
+volunteer-hours	volunteer-hours-002	log beach cleanup hours per site
+volunteer-hours	volunteer-hours-003	church service hours toward award
+volunteer-hours	volunteer-hours-004	hospital volunteer hours by department
+volunteer-hours	volunteer-hours-005	hours per animal shelter visit
+volunteer-hours	volunteer-hours-006	community garden hours counter goal
+volunteer-hours	volunteer-hours-007	hours toward scout rank per project
+volunteer-hours	volunteer-hours-008	soup kitchen hours per shift goal
+volunteer-hours	volunteer-hours-009	hours per school event toward total
+volunteer-hours	volunteer-hours-010	library volunteer hours tracker goal
+volunteer-hours	volunteer-hours-011	hours toward court community service
+volunteer-hours	volunteer-hours-012	senior center visit hours per week
+volunteer-hours	volunteer-hours-013	hours per park cleanup toward target
+volunteer-hours	volunteer-hours-014	coach youth team hours goal log
+volunteer-hours	volunteer-hours-015	hours per food bank shift toward total
+lifting-log	lifting-log-001	squat log with personal records
+lifting-log	lifting-log-002	deadlift progress tracker
+lifting-log	lifting-log-003	pull up rep counter and best
+lifting-log	lifting-log-004	push up daily log and records
+lifting-log	lifting-log-005	overhead press weight journal
+lifting-log	lifting-log-006	barbell row set tracker
+lifting-log	lifting-log-007	dumbbell curl personal best log
+lifting-log	lifting-log-008	leg press weight history
+lifting-log	lifting-log-009	lunge workout log with records
+lifting-log	lifting-log-010	plank time tracker and best
+lifting-log	lifting-log-011	kettlebell swing rep log
+lifting-log	lifting-log-012	hip thrust progress tracker
+lifting-log	lifting-log-013	lat pulldown weight journal
+lifting-log	lifting-log-014	calf raise personal best log
+lifting-log	lifting-log-015	shrug set and rep tracker
+aquarium	aquarium-001	aquarium temperature check log
+aquarium	aquarium-002	salinity levels in safe zone
+aquarium	aquarium-003	ammonia alert for fish tank
+aquarium	aquarium-004	reef tank calcium tracker
+aquarium	aquarium-005	freshwater hardness log
+aquarium	aquarium-006	oxygen level tank monitor
+aquarium	aquarium-007	tank nitrate warning tracker
+aquarium	aquarium-008	aquarium copper treatment log
+aquarium	aquarium-009	saltwater magnesium range check
+aquarium	aquarium-010	pond water quality tracker
+aquarium	aquarium-011	tank ph daily log
+aquarium	aquarium-012	fish tank chlorine alert
+aquarium	aquarium-013	aquarium alkalinity within limits
+aquarium	aquarium-014	goldfish tank nitrite check
+aquarium	aquarium-015	reef salinity swing tracker
+bike-care	bike-care-001	bike tire pressure check reminder
+bike-care	bike-care-002	bike brake pad wear tracker
+bike-care	bike-care-003	bike mileage since tune up
+bike-care	bike-care-004	bike cleaning reminder by rides
+bike-care	bike-care-005	bike gear cable check log
+bike-care	bike-care-006	bike saddle height change history
+bike-care	bike-care-007	bike spoke tension check reminder
+bike-care	bike-care-008	bike tubeless sealant top up reminder
+bike-care	bike-care-009	bike drivetrain wear tracker
+bike-care	bike-care-010	bike suspension service interval
+bike-care	bike-care-011	bike ride hours since oiling
+bike-care	bike-care-012	bike wheel true check reminder
+bike-care	bike-care-013	bike headset bearing service log
+bike-care	bike-care-014	bike bottom bracket check tracker
+bike-care	bike-care-015	bike helmet replacement reminder
+kanban	kanban-001	wedding planning column board
+kanban	kanban-002	job application status tracker board
+kanban	kanban-003	recipe testing stage board
+kanban	kanban-004	home renovation progress board
+kanban	kanban-005	book reading pipeline board
+kanban	kanban-006	movie watchlist stage tracker
+kanban	kanban-007	garden planting phases board
+kanban	kanban-008	freelance invoice collection board
+kanban	kanban-009	habit streak kanban board
+kanban	kanban-010	meal prep weekly board
+kanban	kanban-011	game development sprint board
+kanban	kanban-012	vacation planning stages board
+kanban	kanban-013	car repair progress board
+kanban	kanban-014	art commission workflow board
+kanban	kanban-015	thesis writing progress board
+action-items	action-items-001	home renovation tasks with owners
+action-items	action-items-002	wedding planning tasks with owners
+action-items	action-items-003	class project tasks with owners
+action-items	action-items-004	event setup tasks with owners
+action-items	action-items-005	book club tasks with owners
+action-items	action-items-006	family chore tasks with owners
+action-items	action-items-007	conference prep tasks with owners
+action-items	action-items-009	moving day tasks with owners
+action-items	action-items-010	study group tasks with owners
+action-items	action-items-011	office party tasks with owners
+action-items	action-items-012	garden project tasks with owners
+action-items	action-items-013	camping trip tasks with owners
+action-items	action-items-014	church event tasks with owners
+action-items	action-items-015	dorm move in tasks with owners
+dog-training	dog-training-001	puppy potty training tracker
+dog-training	dog-training-002	recall training attempts log
+dog-training	dog-training-003	trick training progress counter
+dog-training	dog-training-004	leash walking success tracker
+dog-training	dog-training-005	barking control practice log
+dog-training	dog-training-006	treat reward training stats
+dog-training	dog-training-007	fetch command success rate
+dog-training	dog-training-008	crate training attempts record
+dog-training	dog-training-009	socialization training tracker
+dog-training	dog-training-010	heel command practice log
+dog-training	dog-training-011	stay duration progress tracker
+dog-training	dog-training-012	jump training attempts counter
+dog-training	dog-training-013	agility obstacle success log
+dog-training	dog-training-014	toy training command tracker
+dog-training	dog-training-015	clicker training success rate
+punch-card	punch-card-001	frozen yogurt stamp card
+punch-card	punch-card-002	car wash loyalty stamps
+punch-card	punch-card-003	sandwich shop punch card
+punch-card	punch-card-004	bubble tea stamp tracker
+punch-card	punch-card-005	haircut visit stamp card
+punch-card	punch-card-006	pizza slice loyalty counter
+punch-card	punch-card-007	nail salon stamp card
+punch-card	punch-card-008	juice bar stamps reward
+punch-card	punch-card-009	taco truck punch card
+punch-card	punch-card-010	bookstore visit stamp card
+punch-card	punch-card-011	pet grooming loyalty stamps
+punch-card	punch-card-012	donut shop stamp tracker
+punch-card	punch-card-013	smoothie loyalty card
+punch-card	punch-card-014	barbershop punch counter
+punch-card	punch-card-015	bakery bread stamp card
+laundry	laundry-001	dishwasher cycle timer and rack tracker
+laundry	laundry-002	which shelf has which leftovers
+laundry	laundry-003	oven timer for two trays
+laundry	laundry-004	which pan is on which burner
+laundry	laundry-005	bread proofing timer and where dough is
+laundry	laundry-006	slow cooker timer and which pot is where
+laundry	laundry-007	freezer thaw timer and shelf tracker
+laundry	laundry-008	which bin holds which recycling
+laundry	laundry-009	garden watering timer and bed tracker
+laundry	laundry-010	which plant tray is where
+laundry	laundry-011	paint drying timer and which wall is wet
+laundry	laundry-012	which shelf has which drying print
+laundry	laundry-013	3d print timer and which spool is loaded
+laundry	laundry-014	which rack holds which batch
+laundry	laundry-015	candle curing timer and shelf tracker
+caffeine-log	caffeine-log-001	caffeine log for energy drinks
+caffeine-log	caffeine-log-002	track caffeine pills against daily limit
+caffeine-log	caffeine-log-003	tea cups and caffeine mg today
+caffeine-log	caffeine-log-004	how much caffeine have i had
+caffeine-log	caffeine-log-005	caffeine tracker for soda drinks
+caffeine-log	caffeine-log-006	log espresso shots against limit
+caffeine-log	caffeine-log-007	caffeine counter for pre workout
+caffeine-log	caffeine-log-008	daily caffeine budget with mg used
+caffeine-log	caffeine-log-009	track my coffee and tea caffeine
+caffeine-log	caffeine-log-010	caffeine intake log with limit warning
+caffeine-log	caffeine-log-011	energy drink caffeine tally today
+caffeine-log	caffeine-log-013	log matcha and coffee caffeine
+caffeine-log	caffeine-log-014	caffeine remaining after today's drinks
+caffeine-log	caffeine-log-015	record caffeine in mg each sip
+invoice	invoice-001	invoice with hours and tax
+invoice	invoice-002	receipt for a bakery order
+invoice	invoice-003	quote for a plumbing repair
+invoice	invoice-004	bill with parts and labor
+invoice	invoice-005	estimate for painting a room
+invoice	invoice-006	invoice with discounts and vat
+invoice	invoice-007	statement for a tutoring session
+invoice	invoice-008	invoice with mileage and supplies
+invoice	invoice-009	quote for a wedding catering job
+invoice	invoice-010	bill for a graphic design project
+invoice	invoice-011	invoice with deposit already paid
+invoice	invoice-012	estimate for a landscaping job
+invoice	invoice-013	invoice with multiple tax rates
+invoice	invoice-014	receipt for a coffee shop
+invoice	invoice-015	quote for a website build
+rent-due	rent-due-001	track gym membership fee paid each month
+rent-due	rent-due-002	subscription renewal date and paid status
+rent-due	rent-due-003	car insurance due date and paid or not
+rent-due	rent-due-004	water bill due day mark paid
+rent-due	rent-due-005	internet payment due monthly checklist
+rent-due	rent-due-006	childcare fee paid this month tracker
+rent-due	rent-due-007	credit card due date paid toggle
+rent-due	rent-due-008	storage unit rent paid status
+rent-due	rent-due-009	phone plan bill due and paid
+rent-due	rent-due-010	monthly dues paid or unpaid list
+rent-due	rent-due-011	alarm company fee due date check
+rent-due	rent-due-012	lawn service payment due monthly
+rent-due	rent-due-013	pet insurance due and paid tracker
+rent-due	rent-due-014	netflix style bill paid this month
+rent-due	rent-due-015	hoa fee due day and paid mark
+filament-log	filament-log-001	pla spool usage per print log
+filament-log	filament-log-002	grams of resin left per print
+filament-log	filament-log-003	filament used per job tracker
+filament-log	filament-log-004	petg spool remaining weight log
+filament-log	filament-log-005	filament grams used each print
+filament-log	filament-log-006	track filament left on rolls
+filament-log	filament-log-007	log filament per 3d print job
+filament-log	filament-log-008	spool weight left after prints
+filament-log	filament-log-009	filament consumption per print log
+filament-log	filament-log-010	remaining filament per spool tracker
+filament-log	filament-log-011	how much filament each job used
+filament-log	filament-log-012	filament spool grams remaining log
+filament-log	filament-log-013	record filament usage per print
+filament-log	filament-log-014	track grams left on each spool
+filament-log	filament-log-015	filament used per job small log
+plant-growth	plant-growth-001	track my cactus spine growth
+plant-growth	plant-growth-002	daily leaf count for my fern
+plant-growth	plant-growth-003	monstera leaf size log
+plant-growth	plant-growth-004	record my bonsai branch length
+plant-growth	plant-growth-005	how fast my sunflower grows
+plant-growth	plant-growth-006	tomato plant height each week
+plant-growth	plant-growth-007	compare growth of two seedlings
+plant-growth	plant-growth-008	log my orchid root length
+plant-growth	plant-growth-009	grass blade growth tracker
+plant-growth	plant-growth-010	my ivy vine length diary
+plant-growth	plant-growth-011	daily measurements for my sapling
+plant-growth	plant-growth-012	pumpkin vine growth speed
+plant-growth	plant-growth-013	measure my bamboo shoot daily
+plant-growth	plant-growth-014	sprout height tracking chart
+plant-growth	plant-growth-015	growth rate of my herb garden

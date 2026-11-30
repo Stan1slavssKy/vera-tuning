@@ -1,0 +1,265 @@
+#!/usr/bin/env node
+// More sections for the programs the data has: DeepSeek proposes what an app could also do, the app's own writer
+// (AgentCustom.ets's writeSection) asks DeepSeek for the section as the phone does -- the phone's functions looked up for each
+// need, the rounds of edits when it fails, Jev reading whether it does the need -- and the reply it kept is the example.
+// $ARKESTR_API_KEY, $TYPESAFE_API_KEY.
+//
+//   node tools/new-sections.js RAW_EXPORT -o FILE [--apps N] [--needs K] [--split train] [-j 10] [--app HARNESS] [--phone-files DIR]
+//
+// FILE gets rows for export.js --extra (language; a section mended by edits is a repair). FILE.needs.jsonl has the proposals and
+// FILE.asks.jsonl every section asked for, so a run goes on where it stopped. The programs are the section rows' own "program so
+// far", with what they say is there already, and the programs of the edits, whose parts are read off the program (a list of entries).
+'use strict'
+const fs = require('node:fs')
+const path = require('node:path')
+const crypto = require('node:crypto')
+const root = path.join(__dirname, '..')
+const args = process.argv.slice(2)
+const option = (flag, fallback) => { const i = args.indexOf(flag); if (i < 0) return fallback; const v = args[i + 1]; args.splice(i, 2); return v }
+const out = option('-o', '')
+const appsWanted = Number(option('--apps', '1000000'))
+const perApp = Number(option('--needs', '2'))
+const split = option('--split', 'train')
+const jobs = Number(option('-j', '10'))
+const harness = path.resolve(option('--app', path.join(root, '..', 'vera-probe-rag', 'tools', 'vera-harness')))
+const phoneFiles = option('--phone-files', path.join(root, 'capture', 'phone-files'))
+const llamaEmbedding = option('--llama-embedding', path.join(root, '..', 'vera-probe-dynamic', 'entry/src/main/cpp/llama.cpp/build-host/bin/llama-embedding'))
+const data = args[0]
+if (!out || !data) { console.error('usage: new-sections.js RAW_EXPORT -o FILE'); process.exit(2) }
+const LOOKUP_CHARS = 8000
+const hostLookup = require(path.join(harness, 'host-lookup'))
+hostLookup.install({phoneFiles, llamaEmbedding})
+const {loadVera} = require(path.join(harness, 'source-loader'))
+console.info = () => {}
+const {CustomRequest, writeSection, parseSection} = loadVera('agent/AgentCustom')
+const {localSystem} = loadVera('LocalPrompt')
+const {collapseState, fillState} = loadVera('LocalPassthrough')
+const {compileVeraSource} = loadVera('VeraCompiler')
+const I = loadVera('VeraInterpreter')
+const U = loadVera('VeraUi')
+const {describeCatalogForPrompt} = loadVera('VeraUiCatalog')
+const language = fs.readFileSync(path.join(harness, '../../entry/src/main/resources/rawfile/vera-skill.txt'), 'utf8')
+  .replace('{{UI_CATALOG}}', describeCatalogForPrompt()).replace('{{UI_TOOL_NOTE}}\n', '')
+/** A need that is about what the screen already has: a section can only add, so it is done beside it (a second list, a figure that contradicts the old one). */
+const CHANGES_WHAT_IS = /\b(filter|sort|hides?|reorder|above the|below the|existing|applied to|each (time )?entry|per-entry|each (row|item) (gets|has|of the)|next to each|beside (each|the existing)|in the (list|readings|entries)|updates the (existing|total|main)|used in the|any .{3,30} row expands)/i
+/** Needs tools/behaviour.js found not done: 'run|label|need'. */
+const NOT_DONE = new Set(fs.readdirSync(path.join(root, 'review')).filter(f => /^behaviour-sections.*\.jsonl$/.test(f)).flatMap(f => fs.readFileSync(path.join(root, 'review', f), 'utf8').split('\n').filter(Boolean)
+  .map(l => JSON.parse(l)).filter(x => x.verdict === 'wrong' || x.verdict === 'not made').map(x => x.run + '|' + x.label + '|' + x.change.replace(/^Add to the screen: /, ''))))
+const SCENE = /\bui\.(Surface|World)\s*\(/
+const FAILED_MARK = '\n\nIt failed:\n'
+const hash = text => crypto.createHash('sha256').update(text).digest('hex')
+
+// ---- the program with a section, as text (the composer's own is not kept for every program) ----
+
+function withSection(program, text) {
+  const tag = name => { const m = text.match(new RegExp('<' + name + '>([\\s\\S]*?)</' + name + '>')); return m ? m[1].trim() : '' }
+  const fields = tag('fields').split('\n').map(l => l.trim().replace(/;$/, '')).filter(l => l && l !== 'nothing')
+    .map(l => { const c = l.indexOf(':'), e = l.indexOf('=', c); return {name: l.slice(0, c).trim(), type: l.slice(c + 1, e).trim(), init: l.slice(e + 1).trim()} })
+  let p = collapseState(program).split(/(?=^function )/m).map(f => /^function init\(/.test(f) || !/\): AppState \{/.test(f) ? f :
+    f.replace(/return \{([^{}\n]*)\};/g, (m, inner) => inner.includes('__PASSTHROUGH__') ? m : 'return {' + inner + '__PASSTHROUGH__};')).join('')
+  const cls = p.match(/class AppState \{\n[\s\S]*?^\}/m), init = p.match(/^function init\(\): AppState \{[\s\S]*?^\}/m)
+  if (!cls || !init) return null
+  const at0 = init[0].lastIndexOf('};')
+  if (at0 < 0) return null
+  const initNew = (init[0].slice(0, at0) + fields.map(f => ', ' + f.name + ': ' + f.init).join('') + init[0].slice(at0)).replace(/return \{\s*,\s*/, 'return {')
+  p = p.replace(init[0], () => initNew).replace(cls[0], () => cls[0].replace(/\}$/, () => fields.map(f => '  ' + f.name + ': ' + f.type + ';\n').join('') + '}'))
+  const classes = tag('classes').replace(/^nothing$/, '')
+  p = p.replace(/(@jsonable\n)?class AppState \{/, m => (classes ? classes + '\n\n' : '') + m)
+  const at = p.indexOf('function view(state: AppState)'), end = p.lastIndexOf('  return ui.AppTheme(')
+  if (at < 0 || end < at) return null
+  p = p.slice(0, end) + '  {\n' + tag('view') + '\n  }\n' + p.slice(end)
+  p = p.slice(0, at) + tag('functions') + '\n\n' + p.slice(at)
+  return fillState(p)
+}
+
+// ---- the apps ----
+
+function apps() {
+  const rd = (role, s) => fs.readFileSync(path.join(data, role, s + '.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
+  const list = [], seen = new Set()
+  const add = a => { const k = a.run + '|' + a.label; if (seen.has(k) || SCENE.test(a.program)) return; seen.add(k); list.push(a) }
+  for (const r of rd('language', split)) {
+    if (r.metadata.task !== 'section' || r.metadata.turn !== 'first') continue
+    const u = r.messages[1].content
+    const program = u.match(/\n\nThe program so far, which the section joins \(do not repeat it\):\n([\s\S]*)$/)
+    const parts = u.match(/\n\nThe program already has these: use them, do not make your own:\n- ([\s\S]*?)\n\n/)
+    const request = u.match(/^Request: ([^\n]*)/)
+    if (program && request) add({run: r.metadata.run, label: r.metadata.label, family: r.metadata.family, request: request[1], program: program[1], parts: parts ? parts[1].split('\n- ') : [], had: r.metadata.needs || []})
+  }
+  for (const r of rd('refine', split)) {
+    if (r.metadata.task !== 'program-edit' || r.metadata.turn !== 'refine' || r.metadata.depth) continue
+    const m = r.messages[1].content.match(/^The program:\n([\s\S]*?)\n\nIt was made for: ([^\n]*)/)
+    if (!m) continue
+    const parts = []
+    const cls = m[1].match(/class LogEntry \{\n([\s\S]*?)^\}/m)
+    if (cls && /\bentries: LogEntry\[\];/.test(m[1]) && /\bminute: number;/.test(cls[1])) {
+      const fields = [...cls[1].matchAll(/(\w+): (\w+);/g)].map(x => x[1] + ': ' + x[2]).join(', ')
+      parts.push('a list of entries: state.entries is LogEntry[] with the fields {' + fields + '}. Its form, its Add and Remove buttons and its rows are already on the screen. ' +
+        'The section makes no list of its own for the same entries; to add one it copies state.entries into a new array, pushes a LogEntry (minute: time.hourOfDay() * 60 + time.minuteOfHour()) and returns {entries: thatArray __PASSTHROUGH__}.')
+    }
+    add({run: r.metadata.run, label: r.metadata.label, family: r.metadata.family, request: m[2], program: m[1], parts, had: []})
+  }
+  return list.map(a => [hash('new-sections' + a.run + a.label), a]).sort((x, y) => x[0] < y[0] ? -1 : 1).map(x => x[1]).slice(0, appsWanted)
+}
+
+/** What the screen says when the app starts, one line an element. */
+function screen(program) {
+  const lines = []
+  const walk = n => {
+    const t = [n.text, n.label, n.value].filter(x => typeof x === 'string' && x)
+    if (t.length) lines.push(n.kind + ': ' + t.join(' · '))
+    n.children.forEach(walk)
+  }
+  const vm = new I.VirtualMachine(I.deserializeVbc2(compileVeraSource(program).vbc2), new U.UiHostEnvironment())
+  U.decodeVeraUi(vm.execute('view', [vm.execute('init')])).forEach(walk)
+  return lines.join('\n')
+}
+
+// ---- asking ----
+
+const spent = {calls: 0, proposals: 0, jev: 0, in: 0, cached: 0, out: 0}
+const pause = ms => new Promise(r => setTimeout(r, ms))
+async function deepseek(system, user, maxTokens, {think = false, json = false, temperature = 0} = {}, meta = null) {
+  for (let tries = 0; ; tries++) {
+    const res = await fetch('https://api.deepseek.com/chat/completions', {method: 'POST',
+      headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.ARKESTR_API_KEY},
+      body: JSON.stringify(Object.assign({model: 'deepseek-flash', stream: false, temperature, max_tokens: maxTokens,
+        thinking: {type: think ? 'enabled' : 'disabled'}, messages: [{role: 'system', content: system}, {role: 'user', content: user}]},
+        think ? {reasoning_effort: 'low'} : {}, json ? {response_format: {type: 'json_object'}} : {}))})
+    if ((res.status === 429 || res.status >= 500) && tries < 4) { await pause(3000 * (tries + 1)); continue }
+    const body = await res.json()
+    if (!res.ok) throw Error('DeepSeek HTTP ' + res.status + ' ' + JSON.stringify(body).slice(0, 160))
+    spent.calls++
+    spent.in += body.usage.prompt_tokens; spent.cached += body.usage.prompt_cache_hit_tokens || 0; spent.out += body.usage.completion_tokens
+    if (meta) Object.assign(meta, {model: body.model, finish: body.choices[0].finish_reason, usage: body.usage})
+    return body.choices[0].message.content
+  }
+}
+async function jev(body) {
+  for (let tries = 0; ; tries++) {
+    const res = await fetch('https://api.typesafe.ai/v1/systemone', {method: 'POST',
+      headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.TYPESAFE_API_KEY}, body})
+    const text = await res.text()
+    if ((res.status === 429 || res.status >= 500) && tries < 4) { await pause(3000 * (tries + 1)); continue }
+    if (!res.ok) throw Error('Jev HTTP ' + res.status + ' ' + text.slice(0, 120))
+    spent.jev++
+    return text
+  }
+}
+
+const PROPOSE = 'You plan small phone apps. Shown an app -- what the person asked for, its screen as it is drawn when it starts, its state -- you say what else it should do, as needs ' +
+  'for one more section each. The app has more than one kind of need, so among them use different ones: a figure worked out from what the person enters (written: ' +
+  'the figure "Name": what it is), something the person does (a filter, a checklist, a counter, a pick, a timer, a small game, a chooser, editing), and information laid out ' +
+  '(a schedule, a table, a bar chart, tips that depend on what was entered). Each is one sentence, specific to this app, worked out from what is on the screen or ' +
+  'entered in the new section itself, possible with no internet and no other app, not something the screen already shows or does (nothing like undo, remove or clear when it is there), ' +
+  'and simple enough for one section: no accounts, no notifications, no export, no camera. A section only adds to the screen: it cannot change, filter, sort or hide what is already there. Reply with JSON only: {"needs": ["...", "...", "..."]}'
+
+async function propose(list) {
+  const file = out + '.needs.jsonl'
+  const done = new Map(fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).map(x => [x.key, x.needs]) : [])
+  const queue = list.filter(a => !done.has(a.run + '|' + a.label))
+  await Promise.all(Array.from({length: jobs}, async () => {
+    while (queue.length) {
+      const a = queue.shift()
+      let needs = []
+      try {
+        const state = (a.program.match(/class AppState \{\n([\s\S]*?)^\}/m) || [, ''])[1]
+        const got = JSON.parse(await deepseek(PROPOSE, 'The request: ' + a.request + '\n\nThe screen:\n' + screen(a.program).slice(0, 4000) + '\n\nIts state:\n' + state.slice(0, 1500) +
+          (a.had.length ? '\n\nOther sections already do: ' + a.had.join('; ').slice(0, 800) : '') + '\n\nWrite ' + (perApp + 1) + ' needs.', 900, {json: true, temperature: 0.8}))
+        spent.proposals++
+        needs = (got.needs || []).map(n => String(n).trim()).filter(n => n.length > 15 && n.length < 400 && !/\n/.test(n))
+      } catch (e) { if (/HTTP/.test(e.message)) { console.log('FAILED proposal', a.label, e.message.slice(0, 100)); continue } }
+      done.set(a.run + '|' + a.label, needs)
+      fs.appendFileSync(file, JSON.stringify({key: a.run + '|' + a.label, needs}) + '\n')
+    }
+  }))
+  return done
+}
+
+async function section(a, need) {
+  const c = new CustomRequest()
+  c.prompt = a.request
+  c.needs = [need]
+  c.parts = a.parts
+  const asked = need.slice(0, 300)
+  const text = 'find_intent_function:\n' + await hostLookup.find('find_intent_function', asked, true) + '\nfind_sdk_function:\n' + await hostLookup.find('find_sdk_function', asked, false)
+  c.phone = 'For "' + need + '":\n' + text.slice(0, LOOKUP_CHARS)
+  c.compose = spec => spec === null ? a.program : (current === null ? '' : withSection(a.program, current) || '')
+  let current = null
+  c.verify = jev
+  const asks = []
+  let finish = ''
+  // The section composed is the text the writer holds: what was answered, or that with its edits in.
+  const held = []
+  const {applyRepair} = loadVera('VeraRepair')
+  const written = await writeSection(c, language, async (system, user, budget, think) => {
+    const meta = {}
+    const reply = await deepseek(system, user, budget, {think}, meta)
+    finish = meta.finish
+    asks.push({system, user, reply, think, finish: meta.finish, usage: meta.usage, model: meta.model})
+    const quoted = user.match(/\n\nYour section:\n([\s\S]*?)\n\nIt failed:/)
+    const whole = quoted && reply.includes('<<<<<<< SEARCH') ? applyRepair(quoted[1], reply).source : reply
+    current = parseSection(whole || '') ? whole : null
+    held.push(current)
+    return reply
+  }, undefined, () => finish)
+  return {written, asks}
+}
+
+async function main() {
+  const list = apps()
+  console.log(list.length + ' apps on the ' + split + ' side')
+  const needs = await propose(list)
+  const asksFile = out + '.asks.jsonl'
+  const done = new Map(fs.existsSync(asksFile) ? fs.readFileSync(asksFile, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).map(x => [x.key, x]) : [])
+  const jobsList = list.flatMap(a => (needs.get(a.run + '|' + a.label) || []).slice(0, perApp).map(need => ({a, need, key: hash(a.run + a.label + need).slice(0, 20)})))
+  const queue = jobsList.filter(j => !done.has(j.key))
+  console.log(jobsList.length + ' needs, ' + queue.length + ' to write')
+  // Every query's vector at once: one by one the model is loaded for each.
+  const nativeLlama = globalThis.__veraModules['libllama.so']
+  await hostLookup.ready()
+  const texts = [...new Set(queue.map(j => j.need.slice(0, 300)))]
+  for (let i = 0; i < texts.length; i += 64) await nativeLlama.llamaEmbedBatch(texts.slice(i, i + 64))
+  const started = Date.now()
+  let n = 0
+  await Promise.all(Array.from({length: jobs}, async () => {
+    while (queue.length) {
+      const j = queue.shift()
+      try {
+        const {written, asks} = await section(j.a, j.need)
+        const ok = written.section !== null && written.failed === '' && written.missed.length === 0 && written.cannot.length === 0
+        const x = {key: j.key, run: j.a.run, label: j.a.label, family: j.a.family, need: j.need, ok, why: ok ? '' : (written.cannot ? 'cannot: ' + written.cannot : written.failed).slice(0, 160), asks: asks.length,
+          last: asks.length ? asks[asks.length - 1] : null}
+        done.set(j.key, x)
+        fs.appendFileSync(asksFile, JSON.stringify(x) + '\n')
+        if (++n % 100 === 0) console.log(n, Math.round((Date.now() - started) / 1000) + ' s', JSON.stringify(spent))
+      } catch (e) { console.log('FAILED', j.a.label, String(e.message).slice(0, 120)) }
+    }
+  }))
+  const rows = [], why = {}
+  const note = k => { why[k] = (why[k] || 0) + 1 }
+  for (const j of jobsList) {
+    const x = done.get(j.key)
+    if (!x) { note('not asked'); continue }
+    if (CHANGES_WHAT_IS.test(x.need)) { note('about what is there already'); continue }
+    if (NOT_DONE.has(x.run + '|' + x.label + '|' + x.need)) { note('seen not to do it'); continue }
+    if (!x.ok) { note(x.why.replace(/:.*/, '')); continue }
+    const l = x.last
+    if (l.finish !== 'stop' || SCENE.test(l.reply) || /<cannot\b/.test(l.reply)) { note(l.finish !== 'stop' ? 'cut off' : 'scene or refusal'); continue }
+    if (!l.user.includes('\n\nPhone functions found ')) { note('no phone function found'); continue }
+    const repair = l.user.includes(FAILED_MARK)
+    if (repair && !l.reply.includes('<<<<<<< SEARCH')) { note('mended by writing it again'); continue }
+    // The app finds a SEARCH by its lines, spaces aside; what is trained on copies them exactly, once.
+    const held = repair && l.user.match(/\n\nYour section:\n([\s\S]*?)\n\nIt failed:/)
+    if (repair && (!held || [...l.reply.matchAll(/<<<<<<< SEARCH\n([\s\S]*?)\n?=======\n/g)].some(m => held[1].split(m[1]).length !== 2))) { note('a SEARCH part not copied exactly'); continue }
+    rows.push({messages: [{role: 'system', content: localSystem(l.system, l.user, [language])}, {role: 'user', content: l.user}, {role: 'assistant', content: l.reply.trim()}],
+      metadata: Object.assign({family: x.family, split, role: repair ? 'repair' : 'language'}, repair ? {error_source: 'teacher'} : {}, {source: 'new-section', task: 'section', turn: repair ? 'repair' : 'first',
+        label: x.label, run: x.run, needs: [x.need], calls: x.asks, teacher: l.model, usage: l.usage, checks: ['compiled', 'smoke run', 'targets found', 'Jev']})})
+  }
+  rows.sort((p, q) => hash(JSON.stringify(p.messages[1])) < hash(JSON.stringify(q.messages[1])) ? -1 : 1)
+  fs.writeFileSync(out, rows.map(r => JSON.stringify(r) + '\n').join(''))
+  const by = {}
+  for (const r of rows) by[r.metadata.role] = (by[r.metadata.role] || 0) + 1
+  console.log(JSON.stringify({needs: jobsList.length, kept: rows.length, by, notKept: why, spent}, null, 1))
+}
+main().catch(e => { console.error(e); process.exit(1) })

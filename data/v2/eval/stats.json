@@ -1,0 +1,45 @@
+{
+ "per": 40,
+ "roles": {
+  "language": {
+   "examples": 212,
+   "byTask": {
+    "ask-text write": 17,
+    "catalogue-content first": 40,
+    "catalogue-hole first": 4,
+    "chat answer": 40,
+    "chat tool-call": 40,
+    "section decline": 1,
+    "section first": 40,
+    "widget first": 30
+   },
+   "families": 16
+  },
+  "refine": {
+   "examples": 156,
+   "byTask": {
+    "program-edit refine": 40,
+    "program-edit refine-decline": 40,
+    "program-rewrite refine": 35,
+    "section-edit refine": 38,
+    "section-edit refine-decline": 3
+   },
+   "families": 14
+  },
+  "repair": {
+   "examples": 103,
+   "byTask": {
+    "catalogue-hole repair": 3,
+    "program-edit refine-repair": 14,
+    "program-repair repair": 1,
+    "program-rewrite refine-repair": 3,
+    "section decline": 1,
+    "section repair": 31,
+    "section-edit refine-decline": 2,
+    "section-edit refine-repair": 40,
+    "widget repair": 8
+   },
+   "families": 16
+  }
+ }
+}

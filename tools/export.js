@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 // Training examples from capture runs: only the hole writers' replies the app kept, in chat form.
 //
-//   node tools/export.js -o data/<name> capture/<run> [capture/<run> ...]
+//   node tools/export.js -o data/<name> [--app HARNESS [--extra FILE]] capture/<run> [capture/<run> ...]
+//
+// --app: vera-probe-dynamic's tools/vera-harness (VERA_TYPESCRIPT_PATH set): each example is written as the phone asks the
+// on-device model, with its signatures and the program collapsed (tools/render-local.js). Without it, as the teacher was asked.
+// --extra FILE: ready rows (tools/mutate.js) added to the sets their metadata names; only with --app.
 //
 // Each run is what vera-probe-dynamic's tools/vera-harness/agent-run.js wrote: <run>/language.txt and
 // <run>/<label>/asks.jsonl, where `ask` events are the calls in the order they were made and `hole` events say how the
@@ -13,7 +17,11 @@
 // The system prompt is shortened: the language (the skill with the catalogue, <run>/language.txt) is cut from its
 // front, leaving the section contract and its rules. The phone must send the local model exactly that.
 //
-// Families come from prompts/batches/*.tsv (family<TAB>label<TAB>prompt); the split is a fixed hash of the family.
+// Families come from prompts/batches/*.tsv (family<TAB>label<TAB>prompt); the split is a fixed hash of the family, written
+// down in <out>/splits.json the first time a family is met and read from there after (see splitOf).
+//
+// Three datasets are written, each trained on by itself: <out>/{language,refine,repair}/{train,validation,test}.jsonl with
+// a stats.json each (see roleOf). A family is on the same side in all three; an example is in exactly one of them.
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
@@ -23,7 +31,11 @@ const args = process.argv.slice(2)
 const outAt = args.indexOf('-o')
 if (outAt < 0 || args.length < outAt + 2) { console.error('usage: export.js -o OUTDIR RUN [RUN ...]'); process.exit(2) }
 const out = args[outAt + 1]
-const runs = args.filter((_, i) => i !== outAt && i !== outAt + 1)
+const appAt = args.indexOf('--app')
+const app = appAt < 0 ? '' : args[appAt + 1]
+const extraAt = args.indexOf('--extra')
+const extra = extraAt < 0 ? '' : args[extraAt + 1]
+const runs = args.filter((_, i) => (extraAt < 0 || (i !== extraAt && i !== extraAt + 1)) && i !== outAt && i !== outAt + 1 && (appAt < 0 || (i !== appAt && i !== appAt + 1)))
 const root = path.join(__dirname, '..')
 
 const TEACHER = 'deepseek-flash'
@@ -69,12 +81,39 @@ function verdicts(name = 'verdicts.tsv') {
  */
 const PINNED = {'phone-call': 'test', 'phone-calendar': 'test', 'phone-vibrate': 'validation'}
 
+/** family -> split as <out>/splits.json has it: once written, a family never changes its side. */
+let splitsKept = {}
+
 /** train / validation / test from the family alone, so no family is on two sides. */
 function splitOf(family) {
+  if (Object.prototype.hasOwnProperty.call(splitsKept, family)) return splitsKept[family]
   if (PINNED[family]) return PINNED[family]
   const bucket = parseInt(crypto.createHash('sha256').update(family).digest('hex').slice(0, 8), 16) % 1000
   // 80/10/10 by topic: at 85/7.5/7.5 the first 33 topics left validation empty.
   return bucket < 800 ? 'train' : bucket < 900 ? 'validation' : 'test'
+}
+
+const ROLES = ['language', 'refine', 'repair']
+/** The failure a request quotes, as the phone tells a repair from the rest (PROBLEMS in LocalPrompt.ets). */
+const PROBLEM_MARKS = [FAILED_MARK, 'failed validation:\n', '\nCompiler errors: ', '\nIt does not work: ', 'The last answer could not be used: ']
+const REFINE_TASKS = new Set(['program-edit', 'section-edit', 'program-rewrite'])
+
+/**
+ * Which of the three datasets an example belongs to, by what the model is shown: a failure quoted back is repair (also when
+ * the right answer to it is a refusal), something that exists and a change asked of it is refine, the rest is language.
+ */
+function roleOf(user, task) {
+  if (PROBLEM_MARKS.some(m => user.includes(m))) return 'repair'
+  return REFINE_TASKS.has(task) ? 'refine' : 'language'
+}
+
+/**
+ * The metadata of an example's role. A repair says whose the error is, so a repair set can be made again when that writer
+ * is: here the teacher's own code, or (program-repair) the assembled program's, the composer's code and the teacher's.
+ */
+function roleFields(user, task) {
+  const role = roleOf(user, task)
+  return role === 'repair' ? {role, error_source: task === 'program-repair' ? 'assembled-program' : 'teacher'} : {role}
 }
 
 function between(text, tag) {
@@ -146,6 +185,45 @@ const OLD_SECTION_RULE = 'The section never calls sdk.call, except'
  * camera picture"): false on a phone whose camera the same data calls, and a 0.5B model learns to make such limits up.
  * The limit is this app's.
  */
+/**
+ * The section rules as the app sends them since ui.Camera (vera-probe-dynamic bcf7638): a camera is no longer declined.
+ * Older captures are brought up to them, so a task has one system prompt and it is the phone's; an answer that declined a
+ * camera under the old rules would contradict the new one and is let go.
+ */
+const CAMERA_RULE = '- A camera view is not declined: use ui.Camera, which shows a live preview inside the app and hands the handler the ' +
+  'captured photo as a file URI. Do not use sdk.call camera targets for a screen that should keep the preview inside itself.\n'
+const OLD_NONE_FOUND = '- If none of the phone functions found does what is needed, or it needs something the phone cannot give a program ' +
+  '(a camera, a live feed, the person\'s location)'
+const NEW_NONE_FOUND = '- If none of the phone functions found does what is needed, or it needs something the phone cannot give a program ' +
+  '(a live feed from somewhere the phone cannot reach, the person\'s location)'
+const CAMERA_DECLINED = /<cannot\b[^>]*>[^<]*\b(camera|photo|picture)/i
+/** The system prompt with today's camera rule: [system, true] when it was written under the old one. */
+function currentRules(system) {
+  const at = system.indexOf(OLD_NONE_FOUND)
+  if (at < 0) return [system, false]
+  return [system.slice(0, at) + CAMERA_RULE + NEW_NONE_FOUND + system.slice(at + OLD_NONE_FOUND.length), true]
+}
+
+/** Changes tools/behaviour.js found not made: 'run\0label\0task\0change'. */
+function notMade() {
+  const dir = path.join(root, 'review', 'behaviour')
+  const out = new Set()
+  if (!fs.existsSync(dir)) return out
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.jsonl'))) {
+    for (const line of fs.readFileSync(path.join(dir, f), 'utf8').split('\n').filter(Boolean)) {
+      const x = JSON.parse(line)
+      if (x.verdict === 'wrong' || x.verdict === 'not made') out.add([x.run, x.label, x.task, x.change].join('\u0000'))
+    }
+  }
+  return out
+}
+/** A section's change whose answer is the section as it was, spaces aside. */
+function sameSection(user, reply) {
+  const m = user.match(/The section as it is now[^\n]*\n([\s\S]*?)\n\nThe program so far/)
+  const flat = text => text.replace(/\s+/g, ' ').trim()
+  return m !== null && flat(m[1]) === flat(reply)
+}
+
 const PHONE_LIMIT = /\b(phones? (do(es)?n.t|do(es)? not|only|can.t|cannot|never)|a phone (only|does not|doesn.t|can.t|cannot)|no phone)\b/i
 
 const EDIT_BLOCK = /<<<<<<< SEARCH\n([\s\S]*?)\n?=======\n([\s\S]*?)\n?>>>>>>> REPLACE/g
@@ -203,18 +281,33 @@ function holeContradicts(user, bodies) {
 /** The same bodies kept for at most this many requests of a turn: one filter answered 69 of them alike, and b04 has a few answers in all. */
 const SAME_BODIES_AT_MOST = 10
 
-/** The most of train that program edits (program-edit refine) may be. */
-const PROGRAM_EDIT_SHARE = 0.4
+/** The most of the refine set's train that program edits (program-edit refine) may be. */
+const PROGRAM_EDIT_SHARE = 0.65
+/**
+ * Each change is made under the same program, so one app's edits are one long prompt seen again and again. For an app and a
+ * way of making the change (program-edit, section-edit), in every split: this many changes of the screen as built, this
+ * many made later in a chain (on a program an earlier change left), and of those that do not start as most do (COMMON_VERBS)
+ * up to RARE_PER_APP, taken first and in place of the common ones. Repairs and refusals stay.
+ */
+const EDITS_PER_APP = 2
+const CHAINED_PER_APP = 1
+const RARE_PER_APP = 3
+/** How 8 in 10 changes start: those that start otherwise (sort, change, remove, rename...) are what the model sees least. */
+const COMMON_VERBS = new Set(['show', 'add', 'let', 'display', 'allow'])
+const verbOf = change => (String(change || '').trim().toLowerCase().match(/[a-z]+/) || [''])[0]
 
 const sameBodies = (a, b) => JSON.stringify(Object.entries(a || {}).sort()) === JSON.stringify(Object.entries(b || {}).sort())
 
 function main() {
+  const splitsFile = path.join(out, 'splits.json')
+  if (fs.existsSync(splitsFile)) splitsKept = JSON.parse(fs.readFileSync(splitsFile, 'utf8'))
   const familyOf = families()
   const verdictOf = verdicts()
   // tools/refusal-check.js: rules for a program's refusal, a strict judge for a section's; a person's verdict wins.
   const autoOf = verdicts('auto-verdicts.tsv')
   // tools/recheck-declines.js: whether the section a section refusal keeps compiles, runs and reads every field it sets.
   const sectionCheckOf = verdicts('section-decline-checks.tsv')
+  const madeOf = notMade()
   const rows = {train: [], validation: [], test: []}
   const review = []
   const seen = new Set()
@@ -262,7 +355,7 @@ function main() {
         step: next++, person: turn ? turn.turn : null, widget: Boolean(turn && turn.widget && reply.finish === 'stop'),
         teacher: reply.model || TEACHER, usage: reply.usage || null,
         checks: reply.finish === 'tool_calls' ? ['tool offered', 'arguments JSON'] : ['parseReply']}
-      rows[split].push({messages, tools: request.tools || [], metadata: Object.assign({family, split}, metadata)})
+      rows[split].push({messages, tools: request.tools || [], metadata: Object.assign({family, split, role: 'language'}, metadata)})
       count(stats.kept, 'chat ' + metadata.turn)
       count(stats.bySplit, split)
       count(stats.byFamily, family)
@@ -318,14 +411,21 @@ function main() {
     // carries the scene guide).
     if (SCENE.test(reply) || SCENE.test(user)) { drop(metadata.task + ': scene in the program'); return }
     if (system.includes(OLD_SECTION_RULE)) { drop(metadata.task + ': section contract of b01-b02'); return }
+    const [rules, old] = currentRules(system)
+    if (old && CAMERA_DECLINED.test(reply)) { drop(metadata.task + ': a camera declined under the old rules'); return }
+    system = rules
     const fault = editFault(user, reply, metadata.task)
     if (fault) { drop(metadata.task + ': ' + fault); return }
+    if (metadata.task === 'section-edit' && metadata.turn === 'refine' && sameSection(user, reply)) { drop('section-edit: it changes nothing'); return }
+    if (metadata.turn === 'refine' && madeOf.has([metadata.run, metadata.label, metadata.task, metadata.change].join('\u0000'))) {
+      drop(metadata.task + ': seen not to be made (tools/behaviour.js)'); return
+    }
     const key = crypto.createHash('sha256').update(system + '\u0000' + user).digest('hex')
     if (seen.has(key)) { drop('duplicate request'); return }
     seen.add(key)
     const split = splitOf(family)
     rows[split].push({messages: [{role: 'system', content: system}, {role: 'user', content: user}, {role: 'assistant', content: reply}],
-      metadata: Object.assign({family, split}, metadata)})
+      metadata: Object.assign({family, split}, roleFields(user, metadata.task), metadata)})
     count(stats.kept, metadata.task + ' ' + metadata.turn)
     count(stats.bySplit, split)
     count(stats.byFamily, family)
@@ -624,27 +724,128 @@ function main() {
       programRepair(group, run, family, label, language)
     }
   }
-  // Program edits are half of what the runs give (every change is asked both ways, and most are made by edits): in train
-  // they are kept to at most PROGRAM_EDIT_SHARE of it, the changes later in a chain let go first, then by a fixed hash.
-  // Validation and test keep every one.
+  // See EDITS_PER_APP: the changes that start otherwise first, then by a fixed hash.
+  const hashOf = r => crypto.createHash('sha256').update(r.messages[1].content).digest('hex')
+  for (const split of Object.keys(rows)) {
+    const byApp = new Map()
+    for (const r of rows[split]) {
+      if (r.metadata.turn !== 'refine' || (r.metadata.task !== 'program-edit' && r.metadata.task !== 'section-edit')) continue
+      const key = [r.metadata.task, r.metadata.run, r.metadata.label, r.metadata.depth ? 'chained' : 'first'].join('\u0000')
+      if (!byApp.has(key)) byApp.set(key, [])
+      byApp.get(key).push(r)
+    }
+    const letGo = new Set()
+    for (const [key, list] of byApp) {
+      const sorted = list.map(r => [hashOf(r), r]).sort((a, b) => a[0] < b[0] ? -1 : 1).map(x => x[1])
+      const rare = sorted.filter(r => !COMMON_VERBS.has(verbOf(r.metadata.change)))
+      const common = sorted.filter(r => COMMON_VERBS.has(verbOf(r.metadata.change)))
+      const kept = new Set(rare.slice(0, RARE_PER_APP))
+      const limit = key.endsWith('chained') ? CHAINED_PER_APP : EDITS_PER_APP
+      for (const r of common.slice(0, Math.max(0, limit - kept.size))) kept.add(r)
+      for (const r of list) if (!kept.has(r)) letGo.add(r)
+    }
+    if (letGo.size === 0) continue
+    rows[split] = rows[split].filter(r => !letGo.has(r))
+    for (const r of letGo) {
+      stats.kept[r.metadata.task + ' refine']--
+      stats.bySplit[split]--
+      stats.byFamily[r.metadata.family]--
+      count(stats.dropped, r.metadata.task + ': over its quota for the app')
+    }
+  }
+  // Program edits are most of what the runs give: in the refine set's train they are kept to PROGRAM_EDIT_SHARE of it, the
+  // chained let go first, then by a fixed hash. Validation and test keep every one.
   const isEdit = r => r.metadata.task === 'program-edit' && r.metadata.turn === 'refine'
-  const edits = rows.train.filter(isEdit)
-  const others = rows.train.length - edits.length
-  const room = Math.floor(PROGRAM_EDIT_SHARE / (1 - PROGRAM_EDIT_SHARE) * others)
+  const refineTrain = rows.train.filter(r => r.metadata.role === 'refine')
+  const edits = refineTrain.filter(isEdit)
+  const room = Math.floor(PROGRAM_EDIT_SHARE / (1 - PROGRAM_EDIT_SHARE) * (refineTrain.length - edits.length))
   if (edits.length > room) {
-    const order = r => (r.metadata.depth ? '1' : '0') + crypto.createHash('sha256').update(r.messages[1].content).digest('hex')
+    const order = r => (r.metadata.depth ? '1' : '0') + hashOf(r)
     const letGo = new Set(edits.slice().sort((a, b) => order(a) < order(b) ? -1 : 1).slice(room))
     rows.train = rows.train.filter(r => !letGo.has(r))
     stats.kept['program-edit refine'] -= letGo.size
     stats.bySplit.train -= letGo.size
     for (const r of letGo) stats.byFamily[r.metadata.family]--
-    stats.dropped['program-edit: over its share of train'] = letGo.size
+    stats.dropped['program-edit: over its share of refine'] = letGo.size
   }
   fs.mkdirSync(out, {recursive: true})
-  for (const [split, list] of Object.entries(rows)) {
-    fs.writeFileSync(path.join(out, split + '.jsonl'), list.map(r => JSON.stringify(r) + '\n').join(''))
+  if (app) {
+    const local = require('./render-local').load(app)
+    const {buildIndex} = require('./build-request-index')
+    // Before the index: what they call is found by the requests like them.
+    if (extra) {
+      for (const line of fs.readFileSync(extra, 'utf8').split('\n').filter(Boolean)) {
+        const r = JSON.parse(line)
+        const m = r.metadata
+        if (splitOf(m.family) !== m.split) throw Error('--extra: ' + m.family + ' is on the side ' + splitOf(m.family) + ', not ' + m.split)
+        const key = crypto.createHash('sha256').update(r.messages[0].content + '\u0000' + r.messages[1].content).digest('hex')
+        if (seen.has(key)) { drop('duplicate request'); continue }
+        seen.add(key)
+        rows[m.split].push(r)
+        count(stats.kept, m.task + ' ' + m.turn)
+        count(stats.bySplit, m.split)
+        count(stats.byFamily, m.family)
+      }
+    }
+    const raw = buildIndex(rows.train.filter(r => r.metadata.role !== 'repair'))
+    fs.writeFileSync(path.join(out, 'request-index.json'), JSON.stringify(raw) + '\n')
+    const index = local.readRequestIndex(JSON.stringify(raw))
+    const commit = require('node:child_process').execFileSync('git', ['-C', app, 'rev-parse', '--short', 'HEAD'], {encoding: 'utf8'}).trim() +
+      (require('node:child_process').execFileSync('git', ['-C', app, 'status', '--porcelain', '--', path.resolve(app, '../../entry/src/main/ets')], {encoding: 'utf8'}).trim() ? '+' : '')
+    for (const split of Object.keys(rows)) {
+      const kept = []
+      for (const r of rows[split]) {
+        const made = local.render(r, index, commit)
+        if (made.why) {
+          drop(made.why)
+          stats.kept[r.metadata.task + ' ' + r.metadata.turn]--
+          stats.bySplit[split]--
+          stats.byFamily[r.metadata.family]--
+        } else kept.push(made.row)
+      }
+      rows[split] = kept
+    }
+    // Two captures of one change, asked with other rules at the time, are one request now.
+    for (const split of Object.keys(rows)) {
+      const asked = new Set()
+      rows[split] = rows[split].filter(r => {
+        const key = JSON.stringify(r.messages.slice(0, -1))
+        if (!asked.has(key)) { asked.add(key); return true }
+        drop('the same request once written for the phone')
+        stats.kept[r.metadata.task + ' ' + r.metadata.turn]--
+        stats.bySplit[split]--
+        stats.byFamily[r.metadata.family]--
+        return false
+      })
+    }
+    stats.rag_version = raw.version
+    stats.app_commit = commit
+  }
+  for (const role of ROLES) {
+    const dir = path.join(out, role)
+    fs.mkdirSync(dir, {recursive: true})
+    const own = {examples: 0, bySplit: {}, byTask: {}, byFamily: {}, errorSource: {}, answerChars: {}}
+    for (const [split, list] of Object.entries(rows)) {
+      const mine = list.filter(r => r.metadata.role === role)
+      fs.writeFileSync(path.join(dir, split + '.jsonl'), mine.map(r => JSON.stringify(r) + '\n').join(''))
+      own.bySplit[split] = mine.length
+      for (const r of mine) {
+        const key = r.metadata.task + ' ' + r.metadata.turn
+        own.examples++
+        own.byTask[key] = own.byTask[key] || {train: 0, validation: 0, test: 0}
+        own.byTask[key][split]++
+        count(own.byFamily, r.metadata.family)
+        if (r.metadata.error_source) count(own.errorSource, r.metadata.error_source)
+        own.answerChars[split] = (own.answerChars[split] || 0) + String(r.messages[r.messages.length - 1].content || '').length
+      }
+    }
+    fs.writeFileSync(path.join(dir, 'stats.json'), JSON.stringify(own, null, 1) + '\n')
   }
   fs.writeFileSync(path.join(out, 'review.jsonl'), review.map(r => JSON.stringify(r) + '\n').join(''))
+  // Every family of the batch files, so one whose examples come later (a repair set) is already on a side.
+  const sides = Object.assign({}, splitsKept)
+  for (const f of familyOf.values()) if (!Object.prototype.hasOwnProperty.call(sides, f)) sides[f] = splitOf(f)
+  fs.writeFileSync(path.join(out, 'splits.json'), JSON.stringify(Object.fromEntries(Object.entries(sides).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n')
   stats.runs = runs.map(r => path.basename(r))
   stats.familiesBySplit = {}
   for (const f of Object.keys(stats.byFamily).sort()) (stats.familiesBySplit[splitOf(f)] = stats.familiesBySplit[splitOf(f)] || []).push(f)

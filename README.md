@@ -1,6 +1,6 @@
 # vera-tuning
 
-Data and training for a local Qwen2.5-Coder-0.5B that fills VERA holes on the phone in place of DeepSeek.
+Data and training for a local model (Qwen3.5-0.8B, before it Qwen2.5-Coder-0.5B) that fills VERA holes on the phone in place of DeepSeek.
 
 ## What the model is trained for
 
@@ -35,31 +35,47 @@ list and is never trained on.
 |---|---|
 | `prompts/` | the requests sent to the teacher: short English prompts, one family label each |
 | `capture/` | raw teacher runs, every ask with its reply and its checks (git-ignored) |
-| `data/` | exported chat examples, by task and split |
-| `eval/` | the held-out requests and the results of each model on them |
+| `data/v1` | exported chat examples in one set, by split: what the released models were trained on |
+| `data/v2` | three datasets, each trained on by itself: `language/`, `refine/`, `repair/`, each with its own splits and `stats.json`; `splits.json` puts a family on one side in all three; `eval/` is frozen (`tools/make-eval.py`), taken from their test splits |
+| `eval/` | the results of each model on the held-out requests |
+
+An example is in exactly one of the three by what the model is shown (`roleOf` in `tools/export.js`): a failure quoted back
+is `repair`, also when the right answer is a refusal; something that exists and a change asked of it is `refine`; the rest is
+`language`. A repair's `error_source` says whose error it is. `tools/check-data.py data/v2` holds the folders to this.
+
+`data/v2` is exported with `--app` (vera-probe-dynamic's `tools/vera-harness`), so its requests are the phone's own, byte for
+byte: the signatures picked for each (`LocalSignatures.ets`, from `data/v2/request-index.json`; a train example's own family
+never votes for it) and, for program edits, the program with `__PASSTHROUGH__` and edits written for it
+(`LocalPassthrough.ets`, `tools/render-local.js`). The answers are the teacher's. `tools/build-request-index.js data/v2 --phone
+FILE` makes the phone's copy of the index. `eval/run.js` holds a model's answers to the app's checks; `--reference` holds the
+teacher's to them.
 
 ## Training
 
-On a Linux machine with NVIDIA GPUs: `train/run.sh`, one command from a fresh clone to `runs/sft-v1/model-q4_k_m.gguf`.
-First `SMOKE=1 train/run.sh`: the whole chain in minutes on the 16 longest examples (4 updates), so a GPU short of
-memory for them says so at once. Steps, each also on its own with `STEP=setup|data|train|gguf`:
+On a Linux machine with NVIDIA GPUs, from a fresh clone:
 
-- **setup**: `.venv` (`train/requirements.txt`; stops when torch sees no GPU), llama.cpp of tag b10358 in
-  `runs/llama.cpp` with `llama-quantize` built;
-- **data**: `train/prepare.py` renders each example with the base model's own chat template (Qwen2.5, tools included; a
-  tool call's arguments as an object), the loss on the last assistant message alone, examples over 16384 tokens left
-  out, never cut;
-- **train**: `train/train.py`, a full fine-tune: bf16, gradient checkpointing, examples of a like length batched, 2
-  epochs at 1e-5, 16 examples an update over all GPUs (one process each, `torchrun`), the best validation loss kept. The
-  logits are computed only for the answer's positions (`logits_to_keep`): the same loss and gradients, without the ~10 GB
-  of fp32 logits a 16K-token request would take over Qwen's 152K vocabulary. Run again with the same `NAME`, it goes on
-  from its last checkpoint. `runs/$NAME/summary.json` has the validation loss and the checkpoint kept;
-- **gguf**: f16 and q4_k_m by llama.cpp.
+```bash
+git clone -b data-v2 https://github.com/Stan1slavssKy/vera-tuning && cd vera-tuning
+SMOKE=1 train/run.sh      # first: the whole chain on the 16 longest examples (4 updates), in minutes
+train/run.sh              # then: setup, data, training, a GGUF of each epoch in runs/v2/
+```
 
-Extra flags go to `train/train.py` (`NAME=lr2 train/run.sh --lr 2e-5`); `MODEL` is a hub name or a local copy. Without a
-GPU the training runs on a CPU at a small size: `train/train.py --limit 16 --max-len 1024 --max-steps 4`.
+It trains Qwen3.5-0.8B (a pinned revision, downloaded once) on `data/v2`, every parameter of it, 3 epochs at 1e-5, 16 examples
+an update over all GPUs, `refine` taken half as often as the rest. Needs a GPU with 24 GB (16 GB: `MAX_LEN=8192`), ~40 GB of disk.
+Started again, it goes on from its last checkpoint. Steps, each also on its own with `STEP=setup|data|train|gguf`:
 
-On a Mac with Apple Silicon: `train/mac.sh`, one command from a fresh clone to `runs/mlx-v1/model-q4_k_m.gguf`. It sets up
+- **setup**: `.venv` (`train/requirements.txt`; stops when torch sees no GPU), the base model in `runs/base`, llama.cpp of tag b10358 in `runs/llama.cpp`;
+- **data**: `train/prepare.py` renders each example with the phone's chat template (`train/qwen3.5-chat-template.jinja`: the model's own refuses a
+  system message later in a chat), the loss on the last assistant message alone, examples over 16384 tokens left out, never cut;
+- **train**: `train/train.py`: fp32 weights computed in bf16, gradient checkpointing, the logits only for the answer's positions. It stops when the
+  loss before training is not the model's (a wrong kernel), and when training did not lower the validation loss. The weights of each epoch
+  are in `runs/v2/epoch-N`;
+- **gguf**: `runs/v2/epoch-N-q4_k_m.gguf`, what the phone loads.
+
+Which epoch is taken is chosen by how the models answer `data/v2/eval` (`eval/run.js`), not by the loss: it has misled before. `ROLES=language NAME=language
+train/run.sh` trains one set alone; extra flags go to `train/train.py` (`NAME=lr2 train/run.sh --lr 2e-5`).
+
+On a Mac with Apple Silicon (still `data/v1` and Qwen2.5-Coder-0.5B): `train/mac.sh`, one command from a fresh clone to `runs/mlx-v1/model-q4_k_m.gguf`. It sets up
 `.venv-mac` (`train/requirements-mac.txt`), writes the data and config for MLX (`train/to_mlx.py`: the same template,
 mask and length rule, a full fine-tune, 2 epochs at 1e-5, 16 examples an update, a cosine schedule), trains with
 `mlx_lm lora`, fuses, and makes the GGUF with llama.cpp (Homebrew's `llama-quantize`, the converter of tag b10358). On a
