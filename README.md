@@ -56,24 +56,34 @@ On a Linux machine with NVIDIA GPUs, from a fresh clone:
 
 ```bash
 git clone -b data-v2 https://github.com/Stan1slavssKy/vera-tuning && cd vera-tuning
-SMOKE=1 train/run.sh      # first: the whole chain on the 16 longest examples (4 updates), in minutes
-train/run.sh              # then: setup, data, training, a GGUF of each epoch in runs/v2/
+SMOKE=1 train/run.sh      # FIRST: the whole chain on the 16 longest examples (4 updates), in minutes
+train/run.sh              # then: setup, data, language, refine, repair, gguf
 ```
 
-It trains Qwen3.5-0.8B (a pinned revision, downloaded once) on `data/v2`, every parameter of it, 3 epochs at 1e-5, 16 examples
-an update over all GPUs, `refine` taken half as often as the rest. Needs a GPU with 24 GB (16 GB: `MAX_LEN=8192`), ~40 GB of disk.
-Started again, it goes on from its last checkpoint. Steps, each also on its own with `STEP=setup|data|train|gguf`:
+**The three sets are trained separately, in this order, never mixed:**
 
-- **setup**: `.venv` (`train/requirements.txt`; stops when torch sees no GPU), the base model in `runs/base`, llama.cpp of tag b10358 in `runs/llama.cpp`;
+| step | what is trained | on | over |
+|---|---|---|---|
+| `language` | the whole model (full fine-tune, 3 epochs at 1e-5) | `data/v2/language` | Qwen3.5-0.8B (a pinned revision) |
+| `refine` | a LoRA adapter, rank 16 (3 epochs at 1e-4) | `data/v2/refine` | the trained `language` |
+| `repair` | a second LoRA adapter, rank 16 | `data/v2/repair` | the same `language`, not `refine` |
+
+`runs/out` then holds what the phone loads: `base-q4_k_m.gguf` (~530 MB), `refine-lora.gguf` and `repair-lora.gguf` (~20 MB each). The base is loaded
+once; an adapter is on for a change (refine) or for what failed (repair), and neither for a new section, chat or texts.
+
+Needs a GPU with 24 GB (16 GB: `MAX_LEN=8192`) and ~40 GB of disk. One step: `STEP=setup|data|language|refine|repair|gguf train/run.sh`.
+`language` goes on from its last checkpoint when started again. The adapters stand on its last epoch; another is
+`BASE=runs/language/epoch-2` on refine, repair and gguf (a changed base needs both adapters again; gguf refuses an adapter of another
+base). What the steps do:
+
 - **data**: `train/prepare.py` renders each example with the phone's chat template (`train/qwen3.5-chat-template.jinja`: the model's own refuses a
   system message later in a chat), the loss on the last assistant message alone, examples over 16384 tokens left out, never cut;
-- **train**: `train/train.py`: fp32 weights computed in bf16, gradient checkpointing, the logits only for the answer's positions. It stops when the
-  loss before training is not the model's (a wrong kernel), and when training did not lower the validation loss. The weights of each epoch
-  are in `runs/v2/epoch-N`;
-- **gguf**: `runs/v2/epoch-N-q4_k_m.gguf`, what the phone loads.
+- **training**: `train/train.py`: fp32 weights computed in bf16, gradient checkpointing, the logits only for the answer's positions, 16 examples an update
+  over all GPUs. The adapter (`train/lora.py`) covers the recurrent layers too. It stops when the loss before training is not the model's, and when
+  training did not lower the validation loss;
+- **gguf**: the base and the adapters by llama.cpp b10358.
 
-Which epoch is taken is chosen by how the models answer `data/v2/eval` (`eval/run.js`), not by the loss: it has misled before. `ROLES=language NAME=language
-train/run.sh` trains one set alone; extra flags go to `train/train.py` (`NAME=lr2 train/run.sh --lr 2e-5`).
+Which epoch is taken is better chosen by how the models answer `data/v2/eval` (`eval/run.js`) than by the loss: it has misled before.
 
 On a Mac with Apple Silicon (still `data/v1` and Qwen2.5-Coder-0.5B): `train/mac.sh`, one command from a fresh clone to `runs/mlx-v1/model-q4_k_m.gguf`. It sets up
 `.venv-mac` (`train/requirements-mac.txt`), writes the data and config for MLX (`train/to_mlx.py`: the same template,
