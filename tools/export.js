@@ -204,6 +204,59 @@ function currentRules(system) {
   return [system.slice(0, at) + CAMERA_RULE + NEW_NONE_FOUND + system.slice(at + OLD_NONE_FOUND.length), true]
 }
 
+/** Answers read and found wrong (an audit, 2026-12-01): review/wrong-answers.jsonl, one a line {task, run, label, user or answer, why}. */
+function readWrong() {
+  const file = path.join(root, 'review', 'wrong-answers.jsonl')
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : []
+}
+
+/** What a copy-to-the-clipboard button's request says. The phone gives the app no call that writes the clipboard, so an answer that makes one copies nothing. */
+const WRONG = readWrong()
+const COPIES = /\b(copy|copies|copied|copying)\b(?!.*\b(editable|editing)\b)|\bclipboard\b/i
+/** Why an exported row's answer is wrong though every check passed, '' when nothing says so. Live answers are mended in place. */
+function faulty(r) {
+  const m = r.metadata, user = r.messages[r.messages.length - 2].content || '', answer = r.messages[r.messages.length - 1].content || ''
+  const said = m.change || (m.needs || []).join(' ')
+  if (WRONG.some(w => w.task === m.task && w.run === m.run && w.label === m.label && (!w.change || w.change === m.change) && (w.answer ? answer.startsWith(w.answer) : user.startsWith(w.user)))) return 'read and found wrong (review/wrong-answers.jsonl)'
+  if (m.source !== 'small-edit' && COPIES.test(said) && !/<cannot/.test(answer)) {
+    const added = answer.includes('<<<<<<< SEARCH') ? [...answer.matchAll(/=======\n([\s\S]*?)>>>>>>> REPLACE/g)].map(x => x[1]).join('\n') : answer
+    if (/sdk\.call\(/.test(added) || /\b(clipboard|copy button|button to copy|copy (it|the|this|with))\b/i.test(said) || m.error_source === 'mutation') return 'a button that copies, which nothing here can do'
+  }
+  if (m.task === 'section' && m.turn === 'first') {
+    const base = (r.messages[1].content.split('The program so far')[1] || '')
+    const clock = t => /ui\.Button\("\w+", "Start"/.test(t) && /ui\.Button\("\w+", "Stop"/.test(t)
+    if (clock(base) && clock(answer)) return 'a second clock beside the program\'s own'
+  }
+  if (m.task === 'chat') {
+    const target = /"mode"\s*:\s*"refine"/.test(answer) ? /"targetMessageId"\s*:\s*(\d+)/.exec(answer) : null
+    if (target && !r.messages.slice(0, -1).some(x => { const c = x.content || ''; return c.includes('[widget messageId=' + target[1]) || (x.role === 'assistant' && c.startsWith('[messageId=' + target[1] + ']') && c.includes('<<app')) }))
+      return 'chat: a widget changed that is not one'
+  }
+  if (m.task === 'live-read') {
+    // The host reads the first line of a label that holds, and nobody asked for the others.
+    const asked = [...user.matchAll(/^(\d+)\. /gm)].map(x => x[1]), at = user.indexOf('\nResults:'), given = asked.filter((_l, i) => i < (at < 0 ? user : user.slice(0, at)).split('\n').filter(l => /^\d+\. /.test(l)).length)
+    const norm = t => t.replace(/[\s,]/g, '').toLowerCase(), all = norm(user), lines = answer.split('\n').filter(l => l.split('|').length >= 3)
+    const picked = given.map(l => { const own = lines.filter(x => x.split('|')[0].trim() === l); return own.find(x => all.includes(norm(x.split('|').slice(2).join('|')))) || own[0] }).filter(Boolean)
+    if (picked.length !== given.length) return 'live-read: a label without a line'
+    r.messages[r.messages.length - 1] = {role: 'assistant', content: picked.join('\n')}
+  }
+  return ''
+}
+
+/** Changes tools/behaviour.js looked at and was satisfied with: 'run\0label\0task\0change'. */
+function examined() {
+  const dir = path.join(root, 'review', 'behaviour')
+  const out = new Set()
+  if (!fs.existsSync(dir)) return out
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.jsonl'))) {
+    for (const line of fs.readFileSync(path.join(dir, f), 'utf8').split('\n').filter(Boolean)) {
+      const x = JSON.parse(line)
+      if (x.verdict !== 'skipped') out.add([x.run, x.label, x.task, x.change].join('\u0000'))
+    }
+  }
+  return out
+}
+
 /** Changes tools/behaviour.js found not made: 'run\0label\0task\0change'. */
 function notMade() {
   const dir = path.join(root, 'review', 'behaviour')
@@ -308,6 +361,7 @@ function main() {
   // tools/recheck-declines.js: whether the section a section refusal keeps compiles, runs and reads every field it sets.
   const sectionCheckOf = verdicts('section-decline-checks.tsv')
   const madeOf = notMade()
+const examinedOf = examined()
   const rows = {train: [], validation: [], test: []}
   const review = []
   const seen = new Set()
@@ -419,6 +473,10 @@ function main() {
     if (metadata.task === 'section-edit' && metadata.turn === 'refine' && sameSection(user, reply)) { drop('section-edit: it changes nothing'); return }
     if (metadata.turn === 'refine' && madeOf.has([metadata.run, metadata.label, metadata.task, metadata.change].join('\u0000'))) {
       drop(metadata.task + ': seen not to be made (tools/behaviour.js)'); return
+    }
+    // A section's change is wrong in one of seven: one nobody examined does not take the place of one let go.
+    if (metadata.turn === 'refine' && metadata.task === 'section-edit' && examinedOf.size > 0 && !examinedOf.has([metadata.run, metadata.label, metadata.task, metadata.change].join('\u0000'))) {
+      drop('section-edit: not examined (tools/behaviour.js)'); return
     }
     const key = crypto.createHash('sha256').update(system + '\u0000' + user).digest('hex')
     if (seen.has(key)) { drop('duplicate request'); return }
@@ -778,6 +836,8 @@ function main() {
         const r = JSON.parse(line)
         const m = r.metadata
         if (splitOf(m.family) !== m.split) throw Error('--extra: ' + m.family + ' is on the side ' + splitOf(m.family) + ', not ' + m.split)
+        // Broken on purpose out of an answer that does not do what was asked: mended, it still does not.
+        if (m.error_source === 'mutation' && madeOf.has([m.run, m.label, m.task, m.change].join('\u0000'))) { drop(m.task + ': a mutation of an answer seen not to be made'); continue }
         const key = crypto.createHash('sha256').update(r.messages[0].content + '\u0000' + r.messages[1].content).digest('hex')
         if (seen.has(key)) { drop('duplicate request'); continue }
         seen.add(key)
@@ -787,6 +847,23 @@ function main() {
         count(stats.byFamily, m.family)
       }
     }
+    for (const split of Object.keys(rows)) rows[split] = rows[split].filter(r => {
+      const why = faulty(r)
+      if (!why) return true
+      drop(r.metadata.task + ': ' + why)
+      stats.bySplit[split]--
+      stats.byFamily[r.metadata.family]--
+      return false
+    })
+    // An answer of some length that train has whole is no test of a model, whatever the topic around it.
+    const given = new Set(rows.train.map(r => (r.messages[r.messages.length - 1].content || '').trim()).filter(t => t.length >= 400))
+    for (const split of ['validation', 'test']) rows[split] = rows[split].filter(r => {
+      if (!given.has((r.messages[r.messages.length - 1].content || '').trim())) return true
+      drop(r.metadata.task + ': its whole answer is in train')
+      stats.bySplit[split]--
+      stats.byFamily[r.metadata.family]--
+      return false
+    })
     const raw = buildIndex(rows.train.filter(r => r.metadata.role !== 'repair'))
     fs.writeFileSync(path.join(out, 'request-index.json'), JSON.stringify(raw) + '\n')
     const index = local.readRequestIndex(JSON.stringify(raw))

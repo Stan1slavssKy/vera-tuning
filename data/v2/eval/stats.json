@@ -2,35 +2,39 @@
  "per": 40,
  "roles": {
   "language": {
-   "examples": 212,
+   "examples": 211,
    "byTask": {
     "ask-text write": 17,
     "catalogue-content first": 40,
     "catalogue-hole first": 4,
-    "chat answer": 40,
+    "chat answer": 39,
     "chat tool-call": 40,
     "section decline": 1,
     "section first": 40,
     "widget first": 30
    },
-   "families": 16
+   "families": 16,
+   "keys": 212,
+   "sha256": "1f555304d0d9acca"
   },
   "refine": {
-   "examples": 156,
+   "examples": 148,
    "byTask": {
     "program-edit refine": 40,
     "program-edit refine-decline": 40,
     "program-rewrite refine": 35,
-    "section-edit refine": 38,
+    "section-edit refine": 30,
     "section-edit refine-decline": 3
    },
-   "families": 14
+   "families": 14,
+   "keys": 158,
+   "sha256": "fa8346b5aad6fc36"
   },
   "repair": {
-   "examples": 103,
+   "examples": 102,
    "byTask": {
     "catalogue-hole repair": 3,
-    "program-edit refine-repair": 14,
+    "program-edit refine-repair": 13,
     "program-repair repair": 1,
     "program-rewrite refine-repair": 3,
     "section decline": 1,
@@ -39,7 +43,9 @@
     "section-edit refine-repair": 40,
     "widget repair": 8
    },
-   "families": 16
+   "families": 16,
+   "keys": 104,
+   "sha256": "0bcec48b067b3ad7"
   }
  }
 }

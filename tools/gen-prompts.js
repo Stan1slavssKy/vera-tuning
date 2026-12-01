@@ -2,7 +2,7 @@
 // More prompts for the topics that give holes: DeepSeek writes them from each topic's examples, none repeating a prompt
 // already in prompts/batches/. $ARKESTR_API_KEY.
 //
-//   node tools/gen-prompts.js -n PER_TOPIC -o prompts/batches/bNN-name.tsv [topic ...]
+//   node tools/gen-prompts.js -n PER_TOPIC -o prompts/batches/bNN-name.tsv [--lively] [topic ...]
 //
 // Topics come from prompts/topics.tsv; those marked *-none are skipped. Output: family<TAB>label<TAB>prompt.
 'use strict'
@@ -12,6 +12,8 @@ const root = path.join(__dirname, '..')
 const args = process.argv.slice(2)
 const option = (flag, fallback) => { const i = args.indexOf(flag); if (i < 0) return fallback; const v = args[i + 1]; args.splice(i, 2); return v }
 const perTopic = Number(option('-n', '8'))
+// --lively: as people write when they have something in mind -- longer, with a rule or a detail of their own.
+const lively = args.includes('--lively') ? (args.splice(args.indexOf('--lively'), 1), true) : false
 const out = option('-o', '')
 if (!out) { console.error('usage: gen-prompts.js -n PER_TOPIC -o OUT.tsv [topic ...]'); process.exit(2) }
 
@@ -32,11 +34,18 @@ const SYSTEM = 'You write requests people type into an app maker on their phone,
   'different twist -- never a different kind of app. All different from each other and from the examples. ' +
   'Reply with JSON only: {"prompts": ["...", "..."]}'
 
+const LIVELY = 'You write requests people type into an app maker on their phone, to get a small app made. Each is 8 to 24 words of plain ' +
+  'English as people type in a hurry: mostly lower case, some as "i want" or "something to", some as a bare list of what it should have, some as a question. ' +
+  'Each says one particular thing the app must work out, decide, sort or show by a rule of the person\'s own (a limit, an order, a threshold, what counts and what does not). ' +
+  'No names of real people, no brands. Every one asks for the same kind of app as the examples, on a different subject or with a different twist. ' +
+  'Only what a phone app can do by itself from what the person types: no camera, no live data, no map. All different from each other. ' +
+  'Reply with JSON only: {"prompts": ["...", "..."]}'
+
 async function ask(topic, why, examples) {
   const res = await fetch('https://api.deepseek.com/chat/completions', {method: 'POST',
     headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.ARKESTR_API_KEY},
-    body: JSON.stringify({model: 'deepseek-flash', temperature: 1.0, max_tokens: 800, thinking: {type: 'disabled'},
-      response_format: {type: 'json_object'}, messages: [{role: 'system', content: SYSTEM},
+    body: JSON.stringify({model: 'deepseek-flash', temperature: 1.0, max_tokens: lively ? 1600 : 800, thinking: {type: 'disabled'},
+      response_format: {type: 'json_object'}, messages: [{role: 'system', content: lively ? LIVELY : SYSTEM},
         {role: 'user', content: 'Kind of app: ' + topic.replace(/-/g, ' ') + ' (' + why + ')\nExamples: ' + examples.join('; ') +
           '\nWrite ' + Math.round(perTopic * 1.5) + ' requests.'}]})})
   const body = await res.json()
@@ -52,7 +61,7 @@ async function ask(topic, why, examples) {
     for (const p of got) {
       const text = String(p).trim().toLowerCase().replace(/[.!?]+$/, '')
       const words = text.split(/\s+/).length
-      if (kept >= perTopic || words < 2 || words > 9 || seen.has(norm(text)) || /\t/.test(text)) continue
+      if (kept >= perTopic || words < 2 || words > (lively ? 30 : 9) || seen.has(norm(text)) || /\t/.test(text)) continue
       seen.add(norm(text))
       lines.push(`${topic}\t${topic}-${String(++n).padStart(3, '0')}\t${text}`)
       kept++

@@ -201,6 +201,14 @@ def main():
                       data_collator=collate(tok.pad_token_id, not a.all_logits), processing_class=tok,
                       callbacks=[Epochs(train, keep, a.out)])
     ck = os.path.join(a.out, 'checkpoints')
+    # A checkpoint goes on only over the data it was trained on.
+    made_of = json.load(open(os.path.join(a.prep, 'lengths.json'))).get('fingerprint')
+    mark = os.path.join(a.out, 'data-fingerprint')
+    if os.path.exists(mark) and open(mark).read() != made_of and os.path.isdir(ck):
+        raise SystemExit(f'{a.out} has a checkpoint of other data: move or delete {a.out} and start again')
+    if first:
+        os.makedirs(a.out, exist_ok=True)
+        open(mark, 'w').write(made_of or '')
     resume = not a.lora and os.path.isdir(ck) and any(d.startswith('checkpoint-') for d in os.listdir(ck))
     before = trainer.evaluate()['eval_loss']
     if first:

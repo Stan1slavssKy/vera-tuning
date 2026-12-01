@@ -84,8 +84,11 @@ def main():
         with open(os.path.join(target, role + '.jsonl'), 'w', encoding='utf-8') as f:
             f.writelines(json.dumps(r, ensure_ascii=False) + '\n' for r in chosen)
         by = collections.Counter(r['metadata']['task'] + ' ' + r['metadata']['turn'] for r in chosen)
+        # A score is comparable only with one over the same examples as they are written now.
+        body = json.dumps(chosen, ensure_ascii=False, sort_keys=True)
         stats['roles'][role] = {'examples': len(chosen), 'byTask': dict(sorted(by.items())),
-                                'families': len({r['metadata']['family'] for r in chosen})}
+                                'families': len({r['metadata']['family'] for r in chosen}),
+                                'keys': len(frozen[role]), 'sha256': hashlib.sha256(body.encode()).hexdigest()[:16]}
     if not a.rerender:
         with open(keys_file, 'w', encoding='utf-8') as f:
             f.write(json.dumps(frozen, indent=1, ensure_ascii=False) + '\n')

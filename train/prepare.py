@@ -10,12 +10,15 @@ history, tool results) is masked with -100.
 --data is a set in roles (data/v2: language/, refine/, repair/; --roles takes some of them) or flat (data/v1). Splits are read
 from .jsonl, or from .jsonl.gz when there is no .jsonl beside it.
 
+Does nothing when <out> was made of the same data, template, tokenizer and length; makes it again when one of them changed.
+
 Writes <out>/<split>.npz (tokens, how many of them are the prompt, where each example starts, its role) and <out>/lengths.json; an
 example longer than --max-len is left out and counted, never cut: a cut answer teaches an answer that stops in the middle.
 """
 import argparse
 import collections
 import gzip
+import hashlib
 import json
 import os
 
@@ -67,6 +70,22 @@ def rows_of(data, role, split):
             yield from (json.loads(line) for line in f)
 
 
+def fingerprint(a, roles):
+    """What the prepared examples depend on: the data as read, the template, the length and the tokenizer."""
+    h = hashlib.sha256()
+    files = [os.path.join(a.data, r, s + '.jsonl') if r else os.path.join(a.data, s + '.jsonl') for r in roles for s in ('train', 'validation')]
+    for f in files:
+        raw = f if os.path.exists(f) else f + '.gz'
+        with (gzip.open(raw, 'rb') if raw.endswith('.gz') else open(raw, 'rb')) as fh:
+            for block in iter(lambda: fh.read(1 << 20), b''):
+                h.update(block)
+    for f in ([a.template] if a.template != 'model' else []) + [os.path.join(a.model, x) for x in ('tokenizer.json', 'tokenizer_config.json')]:
+        if os.path.exists(f):
+            h.update(open(f, 'rb').read())
+    h.update(json.dumps([a.max_len, roles, a.template]).encode() if a.template == 'model' else json.dumps([a.max_len, roles]).encode())
+    return h.hexdigest()[:16]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--model', required=True)
@@ -83,8 +102,13 @@ def main():
         raise SystemExit(f'the tokenizer ends a turn with {tok.eos_token}, the phone waits for <|im_end|>')
     in_roles = os.path.isdir(os.path.join(a.data, 'language'))
     roles = [r for r in a.roles.split(',')] if in_roles else ['']
+    made_of = fingerprint(a, roles)
+    lengths = os.path.join(a.out, 'lengths.json')
+    if os.path.exists(lengths) and json.load(open(lengths)).get('fingerprint') == made_of and all(os.path.exists(os.path.join(a.out, s + '.npz')) for s in ('train', 'validation')):
+        print(f'{a.out}: up to date')
+        return
     os.makedirs(a.out, exist_ok=True)
-    report = {'max_len': a.max_len, 'data': a.data, 'roles': roles, 'splits': {}}
+    report = {'fingerprint': made_of, 'max_len': a.max_len, 'data': a.data, 'roles': roles, 'splits': {}}
     for split in ('train', 'validation'):
         tokens, prompts, starts, role_of = [], [], [0], []
         kept, too_long, by_task = 0, collections.Counter(), collections.defaultdict(list)

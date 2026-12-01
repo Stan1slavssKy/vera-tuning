@@ -6,17 +6,16 @@
 //   node eval/run.js --local http://127.0.0.1:8091 -o eval/results/NAME [-j 3] [--seed 1] [--role refine] [--task a,b]
 //
 // --reference scores the dataset's own answers: a check that fails those fails no model, so it says how far a score can go.
-// --local asks llama-server as the phone does (LocalModel.ets): Qwen3.5's template, temperature 0.2, top_p 0.95, context
-// 16384 (a longer request is an error, as on the phone). The requests are the dataset's, whose system prompt is already cut.
+// --local asks llama-server as the phone does (eval/local.js): Qwen3.5's template, temperature 0.2, top_p 0.95, context 16384 (a
+// longer request is an error, as on the phone), and the adapter the phone would put on when the server was started with them. The requests are the dataset's, whose system prompt is already cut.
 // Writes OUT/answers.jsonl (a run goes on where it stopped) and OUT/summary.json. Not measured by it: whether the
 // change is the one asked for (tools/behaviour.js), chat and display text beyond their form.
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
 const crypto = require('node:crypto')
-const http = require('node:http')
 const root = path.join(__dirname, '..')
-const harness = path.resolve(process.env.VERA_HARNESS || path.join(root, '..', 'vera-probe-dynamic', 'tools', 'vera-harness'))
+const harness = path.resolve(process.env.VERA_HARNESS || path.join(root, '..', 'vera-probe-rag', 'tools', 'vera-harness'))
 const {loadVera} = require(path.join(harness, 'source-loader'))
 const {applyRepair} = loadVera('VeraRepair')
 const {compileVeraSource, spliceWidget} = loadVera('VeraCompiler')
@@ -25,9 +24,10 @@ const {parseSection, stillWorks, foundTargets} = loadVera('agent/AgentCustom')
 const {compositionFromJson, composeFrom} = loadVera('VeraComposition')
 const {writtenSectionAt} = loadVera('agent/AgentSectionEdit')
 const {checkWidgetProgram} = loadVera('agent/AgentWidget')
-const qwen = loadVera('QwenTemplate')
 // Not in an app before the on-device model edited collapsed programs.
 const fill = fs.existsSync(path.join(harness, '../../entry/src/main/ets/vera/LocalPassthrough.ets')) ? loadVera('LocalPassthrough').fillState : null
+// The programs of data/v2 are collapsed: without it every program edit would count as one that does not compile.
+if (!fill) { console.error(harness + ': this copy of the app has no LocalPassthrough.ets; set VERA_HARNESS to one that has'); process.exit(2) }
 
 const args = process.argv.slice(2)
 const option = (flag, fallback) => { const i = args.indexOf(flag); if (i < 0) return fallback; const v = args[i + 1]; args.splice(i, 2); return v }
@@ -41,7 +41,7 @@ const onlyRole = option('--role', '')
 const onlyTasks = option('--task', '')
 const reference = flag('--reference')
 if (!out || (!url && !reference) || args.length) { console.error('usage: run.js (--reference | --local URL) -o OUT [-j N] [--seed N] [--role R] [--task a,b] [--data DIR]'); process.exit(2) }
-const CONTEXT = 16384
+const model = url ? require('./local').load(harness, url) : null
 // A repair is answered by edits within 2000 tokens (EDIT_TOKENS in AgentRepair.ets and AgentCustom.ets), a widget's within its own.
 const BUDGET = {section: 6000, 'section-edit': 6000, 'program-edit': 8000, 'program-rewrite': 8000, 'program-repair': 2000, widget: 3000}
 
@@ -179,31 +179,10 @@ async function ask(row) {
     return c
   })
   const tools = row.tools && row.tools.length ? row.tools : null
-  const prompt = qwen.renderQwen35Prompt(messages, tools)
-  // node:http and not fetch: fetch gives up when the answer's first byte takes over five minutes.
-  const post = (where, body) => new Promise((resolve, reject) => {
-    const req = http.request(url + where, {method: 'POST', headers: {'Content-Type': 'application/json'}}, res => {
-      const parts = []
-      res.on('data', d => parts.push(d))
-      res.on('end', () => {
-        const text = Buffer.concat(parts).toString('utf8')
-        if (res.statusCode !== 200) reject(Error('llama-server HTTP ' + res.statusCode + ' ' + text.slice(0, 200)))
-        else try { resolve(JSON.parse(text)) } catch (e) { reject(e) }
-      })
-      res.on('error', reject)
-    })
-    req.on('error', reject)
-    req.end(JSON.stringify(body))
-  })
-  const n = (await post('/tokenize', {content: prompt, add_special: false, parse_special: true})).tokens.length
-  if (n > CONTEXT) return {reply: '', calls: [], finish: 'error', tokens: {prompt: n, out: 0}, error: 'longer than the context'}
   const {task, role} = row.metadata
   const budget = role === 'repair' && task !== 'widget' ? 2000 : BUDGET[task] || 2000
-  const body = await post('/completion', {prompt, n_predict: Math.min(budget, CONTEXT - n), temperature: 0.2, top_p: 0.95,
-    seed, cache_prompt: true, special: false})
-  const parsed = qwen.parseQwen35Reply(body.content, tools)
-  return {reply: parsed.toolCalls.length ? parsed.content : body.content, calls: parsed.toolCalls, finish: body.stop_type === 'limit' ? 'length' : 'stop',
-    tokens: {prompt: n, out: body.tokens_predicted}, ms: body.timings ? Math.round(body.timings.prompt_ms + body.timings.predicted_ms) : 0}
+  // The dataset's requests carry their signatures and call arguments already. The adapter is the one the phone would put on.
+  return model.complete(messages, tools, budget, seed)
 }
 
 async function main() {

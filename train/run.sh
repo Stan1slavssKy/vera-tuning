@@ -19,8 +19,8 @@
 # The epoch of an adapter that is taken is its last; another: REFINE=runs/refine/epoch-2 STEP=gguf train/run.sh
 #
 # Uses every GPU it sees (CUDA_VISIBLE_DEVICES to choose), one process each, still 16 examples an update in all. Needs python3 >= 3.10
-# (with venv), git, cmake, a C++ compiler, ~40 GB of disk and a GPU with 24 GB (16 GB: MAX_LEN=8192, which leaves the longest
-# examples out). The base model comes from the Hugging Face hub (REVISION, 1.7 GB), or MODEL=/a/local/copy. language goes on from its last
+# (with venv), git, cmake, a C++ compiler, ~40 GB of disk and a GPU with 24 GB (16 GB: MAX_LEN=8192, which leaves the longest examples
+# out, every home-screen widget among them). The base model comes from the Hugging Face hub (REVISION, 1.7 GB), or MODEL=/a/local/copy. language goes on from its last
 # checkpoint when started again; an adapter starts again from its beginning. Flags after the command go to train/train.py of the one
 # step given: STEP=language train/run.sh --lr 2e-5. FAST=1 takes the optimized kernels too (not needed, not checked).
 # LORA=16 is the adapters' rank.
@@ -57,7 +57,7 @@ train_set() {
   local name=$1 model=$2
   shift 2
   local run=runs/$P$name gpus flags launch
-  [ -f "$run/prep/lengths.json" ] || $PY train/prepare.py --model "$model" --data "$DATA" --roles "$name" --out "$run/prep" --max-len "$MAX_LEN"
+  $PY train/prepare.py --model "$model" --data "$DATA" --roles "$name" --out "$run/prep" --max-len "$MAX_LEN"
   gpus=$($PY -c 'import torch; print(torch.cuda.device_count())')
   flags=(--model "$model" --prep "$run/prep" --out "$run" --max-len "$MAX_LEN")
   [ -z "$SMOKE" ] || flags+=(--limit 16 --longest --max-steps 4)
@@ -103,7 +103,7 @@ fi
 
 if step data; then
   for name in language refine repair; do
-    [ -f "runs/$P$name/prep/lengths.json" ] || $PY train/prepare.py --model "$MODEL" --data "$DATA" --roles "$name" --out "runs/$P$name/prep" --max-len "$MAX_LEN"
+    $PY train/prepare.py --model "$MODEL" --data "$DATA" --roles "$name" --out "runs/$P$name/prep" --max-len "$MAX_LEN"
   done
 fi
 

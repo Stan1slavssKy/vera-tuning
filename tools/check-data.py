@@ -11,6 +11,7 @@ SEARCH part of an answer is found exactly once in what it edits; no phone target
 and split, and their length in tokens (chars / 3.23, the teacher's ratio on v1's answers).
 """
 import collections
+import gzip
 import json
 import os
 import re
@@ -80,11 +81,22 @@ def check_roles(root, roles, role_rows, users, must):
         print(f'program edits whose request has no __PASSTHROUGH__ (nothing to collapse): {whole}')
     for role in roles:
         path = os.path.join(root, 'eval', role + '.jsonl')
-        if os.path.exists(path):
+        if os.path.exists(path) or os.path.exists(path + '.gz'):
             held = {json.dumps(r['messages'][:-1]) for r in role_rows[(role, 'test')]}
-            chosen = [json.loads(line) for line in open(path, encoding='utf-8')]
+            chosen = read(path)
             must(all(json.dumps(r['messages'][:-1]) in held for r in chosen), f'eval/{role}: a row not in test')
             must(not any(json.dumps(r['messages'][:-1]) in users['train'] for r in chosen), f'eval/{role}: a row in train')
+
+
+def read(path):
+    """The rows of a split: from .jsonl, or from .jsonl.gz (what a fresh clone has); none when there is neither."""
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            return [json.loads(line) for line in f]
+    if os.path.exists(path + '.gz'):
+        with gzip.open(path + '.gz', 'rt', encoding='utf-8') as f:
+            return [json.loads(line) for line in f]
+    return []
 
 
 def main():
@@ -97,7 +109,7 @@ def main():
         rows[split] = []
         for role in roles or ['']:
             path = os.path.join(root, role, split + '.jsonl')
-            found = [json.loads(line) for line in open(path, encoding='utf-8')] if os.path.exists(path) else []
+            found = read(path)
             role_rows[(role, split)] = found
             rows[split] += found
     failed = []

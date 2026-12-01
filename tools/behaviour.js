@@ -4,6 +4,7 @@
 // A change whose check fails is read by a thinking judge shown both programs. $ARKESTR_API_KEY.
 //
 //   node tools/behaviour.js RAW_EXPORT -o OUT.jsonl [-n 200] [--split train] [-j 8] [--app HARNESS]
+//   node tools/behaviour.js RAW_EXPORT -o OUT.jsonl --task section-edit -n 5000   every change of one kind
 //   node tools/behaviour.js --rows FILE -o OUT.jsonl [-n 100]      first sections (tools/new-sections.js): does it do its need
 //
 // OUT: one line a change {key, label, task, change, verdict, checks, judge}; a run goes on where it stopped. Verdicts: ok (its
@@ -22,6 +23,9 @@ const split = option('--split', 'train')
 const jobs = Number(option('-j', '8'))
 const harness = path.resolve(option('--app', path.join(root, '..', 'vera-probe-rag', 'tools', 'vera-harness')))
 const rowsFile = option('--rows', '')
+/** Asks no more once this many tokens were spent. */
+const mostTokens = Number(option('--max-tokens', 'Infinity'))
+const onlyTask = option('--task', '')
 const data = args[0] || ''
 if (!out || (!data && !rowsFile)) { console.error('usage: behaviour.js RAW_EXPORT -o OUT.jsonl'); process.exit(2) }
 const {loadVera} = require(path.join(harness, 'source-loader'))
@@ -112,6 +116,13 @@ function programsOf(r) {
 // ---- asking ----
 
 let calls = 0, tokens = 0
+/** The lines two programs differ in: whole, and no line of either left out but those they share. */
+function differs(a, b) {
+  const f = ['a', 'b'].map((n, i) => { const p = path.join(require('node:os').tmpdir(), 'behaviour-' + process.pid + '-' + n + crypto.randomUUID()); fs.writeFileSync(p, [a, b][i]); return p })
+  const r = require('node:child_process').spawnSync('diff', ['-U1', f[0], f[1]], {encoding: 'utf8'})
+  f.forEach(p => fs.unlinkSync(p))
+  return r.stdout.split('\n').slice(2).filter(l => !/^@@/.test(l)).join('\n')
+}
 async function ask(system, user, think) {
   const res = await fetch('https://api.deepseek.com/chat/completions', {method: 'POST',
     headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.ARKESTR_API_KEY},
@@ -132,8 +143,8 @@ const CHECKS = 'You test a change made to a small phone app. You are shown the c
   'from what you typed, texts you typed, words of a label you can read on the screen after. Never guess a wording you were not shown. Each check should fail ' +
   'on the app before the change. Numbers are shown without thousands separators when compared. Reply with JSON only: ' +
   '{"checks": [{"why": "...", "steps": [{"handler": "name", "value": 1}], "see": ["..."], "notSee": ["..."]}]}'
-const JUDGE = 'You check whether a change asked for an app was made. You are shown the change, the program before it (VERA, a TypeScript-like language whose view() ' +
-  'builds the screen) and the program after it, which compiles and runs, and what an automatic check said. The check may itself be wrong. Answer done only when ' +
+const JUDGE = 'You check whether a change asked for an app was made. You are shown the change, the program after it (VERA, a TypeScript-like language whose view() ' +
+  'builds the screen; it compiles and runs), the lines in which it differs from the program before, and what an automatic check said. The check may itself be wrong. Answer done only when ' +
   'a person using the app would see the whole change working as asked: not half of it, not in a place it never shows, not something else instead. Reply with JSON only: ' +
   '{"done": true|false, "why": "one sentence"}'
 
@@ -157,7 +168,7 @@ async function examine(r) {
   let verdict = !run1.length ? 'asked' : !telling.length ? 'unseen' : telling.every(c => c.after === '') ? 'ok' : 'failed'
   if (verdict === 'ok') return {verdict, checks: run1}
   const said = telling.filter(c => c.after !== '').map(c => '- after ' + JSON.stringify(c.steps) + ' the screen ' + c.after + ' (' + c.why + ')').join('\n') || '- no check told the two programs apart'
-  const judge = await ask(JUDGE, 'The change: ' + m.change + '\n\nThe program before:\n' + before + '\n\nThe program after:\n' + after + '\n\nThe automatic check:\n' + said, true)
+  const judge = await ask(JUDGE, 'The change: ' + m.change + '\n\nThe program after:\n' + after + '\n\nWhat differs from the program before (- a line it had, + a line of the program after):\n' + differs(before, after) + '\n\nThe automatic check:\n' + said, true)
   if (judge.done === true) verdict = verdict === 'failed' ? 'check-wrong' : verdict
   else verdict = verdict === 'failed' ? 'wrong' : 'not made'
   return {verdict, checks: run1, judge: {done: judge.done === true, why: String(judge.why || '').slice(0, 300)}}
@@ -172,12 +183,12 @@ async function main() {
   // Three program edits to a section edit, as the data has them, one an app.
   const apps = new Set()
   const take = (task, n) => { const o = []; for (const [h, r] of all) { const k = task + r.metadata.run + r.metadata.label; if (r.metadata.task === task && !apps.has(k) && o.length < n) { apps.add(k); o.push([h, r]) } } return o }
-  const chosen = rowsFile ? take('section', wanted) : take('program-edit', Math.round(wanted * 0.75)).concat(take('section-edit', Math.round(wanted * 0.25)))
+  const chosen = onlyTask ? all.filter(([, r]) => r.metadata.task === onlyTask).slice(0, wanted) : rowsFile ? take('section', wanted) : take('program-edit', Math.round(wanted * 0.75)).concat(take('section-edit', Math.round(wanted * 0.25)))
   const done = new Map(fs.existsSync(out) ? fs.readFileSync(out, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).map(x => [x.key, x]) : [])
   const queue = chosen.filter(([h]) => !done.has(h))
   console.log(chosen.length + ' changes, ' + queue.length + ' to examine')
   await Promise.all(Array.from({length: jobs}, async () => {
-    while (queue.length) {
+    while (queue.length && tokens < mostTokens) {
       const [key, r] = queue.shift()
       try {
         const x = Object.assign({key, label: r.metadata.label, run: r.metadata.run, family: r.metadata.family, task: r.metadata.task, depth: r.metadata.depth || 0, change: r.metadata.change}, await examine(r))

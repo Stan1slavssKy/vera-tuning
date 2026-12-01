@@ -131,3 +131,51 @@ invoice	b10-new	line items, tax, total	invoice with items and tax	quote for a sm
 rent-due	b10-new	a monthly due day, paid or not	rent due date and paid status	monthly bills paid this month
 filament-log	b10-new	usage per job, amount left	3d printer filament usage log	grams of filament left on the spool
 plant-growth	b10-new	daily measurements, growth rate	seedling height log	how fast my plant is growing
+blood-sugar	b11-new	readings judged against ranges	blood sugar log with high and low	glucose readings by meal
+recipe-scale	b11-new	amounts scaled, units changed	scale a recipe to more people	halve my cake recipe
+bread-baking	b11-new	percentages, steps with times	sourdough hydration calculator	bread proofing steps with times
+coffee-brew	b11-new	ratios, pours by time	pour over ratio and timings	espresso shots log with taste
+chess-study	b11-new	results to ratings, win rates	elo after each game	chess results by opening
+darts	b11-new	scores down to zero, checkouts	darts 501 scorer	darts checkout helper
+bowling	b11-new	strikes and spares counted	bowling score sheet	bowling average of my games
+golf	b11-new	strokes against par, handicap	golf scorecard with par	golf handicap from last rounds
+spaced-repeat	b11-new	intervals that grow when right	words due for review today	study cards that come back later
+typing-code	b11-new	letters changed by rules	pig latin translator	secret message shift code
+zodiac	b11-new	dates to a sign or animal	chinese zodiac from birth year	star sign from birthday
+moon-phase	b11-new	cycles counted from a known day	moon phase today	days to the next full moon
+tide-cycle	b11-new	repeating cycles, next turn	next bin collection of three bins	which week is it a or b
+medication-taper	b11-new	doses that change by day	dose taper schedule	pill count until refill
+period-cycle	b11-new	cycle lengths, next estimate	cycle tracker with average length	next period estimate
+pregnancy	b11-new	weeks and days from a date	pregnancy week from due date	baby kick counter
+contraction-log	b11-new	gaps between entries	contraction timer with gaps	time between feeds
+headache-log	b11-new	counts by cause	headache log with most common trigger	allergy symptoms by day
+water-plants	b11-new	per item intervals, overdue ones	which plants are thirsty	fertilizer due by plant
+seed-start	b11-new	weeks counted back from a date	seed starting weeks before frost	when to sow my tomatoes
+compost	b11-new	ratio of two kinds	compost green to brown ratio	worm bin feeding log
+beehive	b11-new	inspections and what is due	beehive inspection log	honey harvest by hive
+chicken-eggs	b11-new	counts per day, rates	eggs per hen this week	egg log with best layer
+wine-cellar	b11-new	bottles with a window to drink	wine bottles to drink this year	beer tasting ratings
+board-games	b11-new	plays, winners, win rates	board game win rate by player	who won most this month
+secret-codes	b11-new	guesses with feedback	mastermind code breaker	guess the 4 digit code
+number-games	b11-new	arithmetic puzzles and results	make 24 from four numbers	nim game against phone
+word-ladder	b11-new	words checked by a rule	anagram game	word ladder one letter at a time
+trivia-duel	b11-new	two players, turns, scores	two player trivia	head to head math duel
+reaction	b11-new	times measured and compared	reaction time tester	tap fast when it turns green
+one-rep-max	b11-new	estimate from weight and reps	one rep max estimate	plates to load on the barbell
+calorie-burn	b11-new	per activity rates	calories burned by activity	steps to calories
+solar	b11-new	made against used	solar panel output log	days until panels pay off
+heating	b11-new	fuel used, days left	firewood left in days	oil tank days left
+wardrobe	b11-new	items, combinations, wear counts	outfit picker from my clothes	cost per wear of clothes
+travel-docs	b11-new	dates with a limit, days left	days left of visa free 90	passport and visa expiry
+jet-lag	b11-new	hours shifted per day	jet lag sleep shift plan	arrival time across time zones
+tip-pool	b11-new	shares by hours	split tips by hours worked	tip pool with roles
+freelance-tax	b11-new	brackets, amounts set aside	tax to set aside from invoices	progressive tax brackets calculator
+currency-cash	b11-new	coins and notes counted	count cash by notes and coins	change to give back
+elections	b11-new	ballots counted by a rule	ranked choice vote for dinner	approval voting for movie night
+debate	b11-new	speakers, times, turns	debate speaking times	meeting speaking time by person
+choir	b11-new	parts and people	choir attendance by voice	band setlist with total time
+guitar	b11-new	chords, transposing	transpose chords by semitones	capo chord helper
+color-mix	b11-new	parts and ratios	mix paint colors in ratio	hex to rgb with contrast
+sewing	b11-new	measurements to pieces	fabric needed for curtains	seam allowance calculator
+woodwork	b11-new	cuts from lengths	boards needed for shelves	cut list from 240 cm planks
+home-inventory	b11-new	values, warranties ending	warranty expiry of appliances	home inventory total value

@@ -71,7 +71,7 @@ train/run.sh              # then: setup, data, language, refine, repair, gguf
 `runs/out` then holds what the phone loads: `base-q4_k_m.gguf` (~530 MB), `refine-lora.gguf` and `repair-lora.gguf` (~20 MB each). The base is loaded
 once; an adapter is on for a change (refine) or for what failed (repair), and neither for a new section, chat or texts.
 
-Needs a GPU with 24 GB (16 GB: `MAX_LEN=8192`) and ~40 GB of disk. One step: `STEP=setup|data|language|refine|repair|gguf train/run.sh`.
+Needs a GPU with 24 GB (16 GB: `MAX_LEN=8192`, which leaves out every home-screen widget) and ~40 GB of disk. One step: `STEP=setup|data|language|refine|repair|gguf train/run.sh`.
 `language` goes on from its last checkpoint when started again. The adapters stand on its last epoch; another is
 `BASE=runs/language/epoch-2` on refine, repair and gguf (a changed base needs both adapters again; gguf refuses an adapter of another
 base). What the steps do:
