@@ -118,7 +118,9 @@ done
 if step gguf; then
   mkdir -p "$OUT"
   base=${BASE:-$(last_of language)}
-  PYTHONPATH=$LLAMA/gguf-py $PY "$LLAMA/convert_hf_to_gguf.py" "$base" --outtype f16 --outfile "$OUT/base-f16.gguf"
+  # --no-mtp: the base model's multi-token prediction block is not loaded, trained or saved; without the flag it is counted as a layer
+  # that is not there, and llama.cpp refuses the model.
+  PYTHONPATH=$LLAMA/gguf-py $PY "$LLAMA/convert_hf_to_gguf.py" "$base" --no-mtp --outtype f16 --outfile "$OUT/base-f16.gguf"
   "$LLAMA/build/bin/llama-quantize" "$OUT/base-f16.gguf" "$OUT/base-q4_k_m.gguf" q4_k_m
   rm -f "$OUT/base-f16.gguf"
   for name in refine repair; do

@@ -205,11 +205,12 @@ run on the phone. The app's index (`rawfile/local-requests.json`) must match `da
 
 | checked without training | not checked |
 |---|---|
-| the data is prepared from a fresh clone | training on a GPU |
-| LoRA over the real model: 150 layers, starts identical to the base | saving of epochs |
-| an adapter converts to GGUF, its tensors match the phone's model | building the base GGUF |
-| general dataset checks, no train → test leaks | adapters on the phone |
-| exporting again gives the same data | comparison with the previous model |
+| the data is prepared from a fresh clone | training on a GPU, its memory and its speed |
+| the loss over the answer's positions alone is the loss over all of them; gradients reach every parameter, and with an adapter only the adapter | the optimizer's steps, resuming from a checkpoint |
+| `train.py` from start to the saved weights with the training step itself left out, both ways | several GPUs at once |
+| a saved base converts to a GGUF with the phone model's 320 tensors and the same size, and an adapter over it loads and runs (the base is the untrained one) | a trained base in GGUF |
+| LoRA: 150 layers, starts identical to the base | adapters on the phone |
+| dataset checks, no train → test leaks; exporting again gives the same data | comparison with the previous model |
 
 ## 10. Changing the dataset
 

@@ -113,7 +113,14 @@ class Epochs(TrainerCallback):
 
 def save(model, tok, template, where):
     """The weights in bf16 with the tokenizer, for the converter to GGUF."""
-    state = {k: v.detach().to(torch.bfloat16 if v.is_floating_point() else v.dtype).cpu() for k, v in model.state_dict().items()}
+    # A tied weight is written once, as the base model's files have it: the output layer is the embedding, and a second copy of it
+    # would be in the GGUF too (670 MB for 530).
+    state, seen = {}, set()
+    for k, v in model.state_dict().items():
+        if v.data_ptr() in seen and k.startswith('lm_head.'):
+            continue
+        seen.add(v.data_ptr())
+        state[k] = v.detach().to(torch.bfloat16 if v.is_floating_point() else v.dtype).cpu()
     shutil.rmtree(where, ignore_errors=True)
     model.save_pretrained(where, state_dict=state)
     if template:
