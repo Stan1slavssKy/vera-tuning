@@ -1,0 +1,246 @@
+# Training the local VERA model
+
+How training works: the model, the data, what the scripts do, how the result is judged. Written for someone new to the project and for
+whoever continues the work. `README.md` has the short version of how to run it; this is the whole of it.
+
+The scripts and data described here are on the branch `data-v2`; some of the newest (the small edits, the cleaned section edits, the numbers
+below that include them) are not pushed there yet.
+
+Numbers are as of 1 December 2026. The `language` set is being extended; its numbers are marked \*.
+
+**Status:** the data and the scripts are ready and were checked without training. Training itself has not been run in this form yet, so there are no
+results of the new model. What was checked and what was not is in section 9.
+
+## 1. The task
+
+A HarmonyOS app turns a person's phrase ("workout tracker") into a small program in the VERA language and shows it as an ordinary screen. The screen is
+assembled from ready blocks, and a model writes what is missing. Today that is DeepSeek, in the cloud. We train **Qwen3.5-0.8B** to do it on the phone:
+new sections of a screen, changes to a finished program, repairs of errors, chat, texts, widgets. The plan of a screen stays with the cloud.
+
+DeepSeek is the teacher: the small model learns from its checked answers (distillation). It gets the same requests the app sends and answers in
+the form the app already parses.
+
+The previous model (`vera-qwen3.5-0.8b-epoch2`, a LoRA on `data/v1`) on a run of 31 apps: small program edits 16 of 45, rewriting a whole program 0 of 26,
+refusing the impossible 24 of 24. Supposed causes: it did not see function signatures, a third of the answer's text was copies of unchanged fields, it
+learned repair on another model's errors, and nearly all requests were "show" and "add". These are hypotheses; training will test them.
+
+## 2. What is trained
+
+One base and two switchable adapters. Each is trained separately; the sets are never mixed.
+
+```mermaid
+flowchart LR
+  Q[Qwen3.5-0.8B] -->|full fine-tune, language| B[base]
+  B -->|LoRA, refine| R[refine adapter]
+  B -->|LoRA, repair| P[repair adapter]
+```
+
+| part | training | data | when it is on, on the phone |
+|---|---|---|---|
+| base | every weight | `language` | always: new section, chat, texts, widgets |
+| `refine` | LoRA over the base | `refine` | a request to change something that exists |
+| `repair` | LoRA over **the same base**, not over `refine` | `repair` | the code did not pass a check |
+
+Why: the base is loaded once, an adapter is ~20 MB, and it can be retrained by itself (for example `repair` on the new model's errors). If the base changes,
+both adapters have to be trained again.
+
+The model: 752M parameters, 24 layers: 18 recurrent (linear attention) and 6 with ordinary attention (every fourth), hidden size 1,024, vocabulary 248,320.
+The revision is pinned in `train/run.sh`. On the phone: llama.cpp on the CPU, Q4_K_M, context of 16,384 tokens.
+
+## 3. Data
+
+### Which example goes in which set
+
+By what the model is shown (`roleOf` in `tools/export.js`): an error in the request is `repair`; something that exists and a change asked of it is `refine`; the rest is
+`language`. An example is in exactly one set. Train, validation and test are split by **topic** (family, `data/v2/splits.json`): a topic is on one side in all three sets.
+
+| set | train | validation | test |
+|---|---|---|---|
+| `language` \* | 4,702 | 297 | 435 |
+| `refine` | 7,106 | 593 | 999 |
+| `repair` | 3,465 | 127 | 180 |
+
+What train is made of:
+
+| set | contents |
+|---|---|
+| `language`\* | sections 3,031: added to a finished app 1,969, real first ones 550, from templates 512; chat 962; widgets 215; other 494 |
+| `refine` | program edits 4,855 (of them 880 small and 560 from templates); section edits 1,551 (of them 254 small); refusals 517; whole rewrites 183 |
+| `repair` | code broken on purpose 1,920; teacher's errors 829; errors made while writing new sections 544; previous model's errors 113; programs assembled wrong 59 |
+
+A "real first section" went the app's whole way, from the request and the plan to the section that was missing. "Added to a finished app": DeepSeek made up
+the request looking at a finished screen.
+
+### Where the examples come from
+
+```mermaid
+flowchart LR
+  A[request] --> B[the app's own path, on a computer] --> C[DeepSeek writes code] --> D{checks} -->|passed| E[dataset]
+```
+
+Checks: it compiles; it runs, with every handler tapped; it calls only phone functions that were found; a judge model (Jev) confirmed the request was met.
+**Section edits** are checked once more for behaviour (`tools/behaviour.js`): a model writes a test from the request and the screen, the test is run before and after
+the change, and a judge reads what is disputed. 1,877 were checked, 265 (14%) were rejected and removed. Unchecked section edits are not taken.
+
+Made without the teacher: small edits (`tools/small-edits.js`, screens before and after compared), templates (`tools/templates.js`, computations verified against JavaScript), and
+breakages for `repair` (`tools/mutate.js`: working code is broken, so the right answer is known).
+
+Known inaccuracies: by samples, about 8% of program edits (149 sampled) and 11% of new sections (120 sampled) do not do quite what was asked. The teacher's
+`repair` answers for sections were not checked for behaviour.
+
+### What is in a request
+
+- **Signatures by request (RAG).** The full reference of components does not fit in the context. Similar past requests are found and the calls of their checked
+  answers taken: 20 signatures, about 630 tokens. On held-out requests this finds 88% of the calls that are not already in the request; embeddings over
+  component descriptions gave 44%. The index is built from train only (`language` and `refine`), and an example's own topic is left out of its search. Signatures get into the
+  request only this way.
+- **`__PASSTHROUGH__`.** A handler returns the new state. Unchanged fields are replaced by this word and the app expands it:
+  `return {count: state.count + 1__PASSTHROUGH__};`. Program-edit answers became 44% shorter.
+- Requests match the phone's: they are assembled by the app's own code (`tools/render-local.js`, `LocalSignatures.ets`, `LocalPassthrough.ets`).
+
+### Examples (shortened)
+
+`language`, a new section. The request is `count words in text`, the section shows the number of words; the answer is a counting function and
+`ui.NumberStat("accent", "Words", ...)`.
+
+`refine`: the answer is find-and-replace blocks. The request is `Begin instead of Start on the button`:
+
+```
+<<<<<<< SEARCH
+   ... ui.Button("primary", "Start", "onStart", 0, !state.running) ...
+=======
+   ... ui.Button("primary", "Begin", "onStart", 0, !state.running) ...
+>>>>>>> REPLACE
+```
+
+`repair`: the request has a broken program and `33:28 E2019 expected number, found string`:
+
+```
+<<<<<<< SEARCH
+   let number: number = state.numberText;
+=======
+   let number: number = strings.toNumber(state.numberText, 0);
+>>>>>>> REPLACE
+```
+
+## 4. Preparing an example (`train/prepare.py`)
+
+1. The messages are rendered with **the phone's chat template** (`train/qwen3.5-chat-template.jinja`). The model's own does not do: it fails when a system
+   message is not the first.
+2. The text becomes tokens.
+3. The loss is computed **on the answer only** (the last assistant message); everything before it is masked.
+4. The answer ends with `<|im_end|>`, which the phone waits for.
+5. Examples over 16,384 tokens are **left out, never cut**: a cut answer teaches the model to stop in the middle.
+
+| set | kept | left out | tokens in all | trained on (answers) |
+|---|---|---|---|---|
+| `language` \* | 4,696 | 6 | 26.7M | 2.0M |
+| `refine` | 7,106 | 0 | 30.8M | 4.6M |
+| `repair` | 3,452 | 13 | 21.0M | 0.9M |
+
+## 5. Training (`train/train.py`, `train/lora.py`)
+
+| | base | adapters |
+|---|---|---|
+| what changes | all 752M parameters | 10.2M (1.4%) |
+| epochs | 3 | 3 |
+| learning rate | 1e-5 | 1e-4 |
+| examples per update | 16 (over all GPUs) | 16 |
+| updates | about 880\* | about 1,330 (`refine`), 650 (`repair`) |
+| schedule | 3% warmup, cosine | same |
+| gradient clipping, weight decay | 1.0 and 0 | same |
+| precision | fp32 weights, computed in bf16 | base bf16, adapter fp32 |
+
+- **fp32 for the base:** at so small a step, updates of bf16 weights would be lost to rounding.
+- **Memory:** gradient checkpointing, one example at a time with gradient accumulation, and logits only at the answer's positions (over a whole long request they
+  would take some 16 GB).
+- **LoRA:** rank 16, alpha 32, `layer(x) + (alpha/rank) · B(A(x))`. B starts at zero, so an adapter changes nothing at first. 150 layers are covered: 18 recurrent
+  x 3 (`in_proj_qkv`, `in_proj_z`, `out_proj`), 6 attention x 4, 24 MLPs x 3. It is our own implementation, saved in the PEFT format.
+- **Saving:** weights after each epoch in `runs/<set>/epoch-N`. An interrupted base run goes on from its last checkpoint; an adapter starts again. Adapters take the
+  base's last epoch; another can be given (`BASE=`).
+- **Stops:** loss before training above 2.5 (the model is built wrong); validation loss did not fall after training.
+
+## 6. Running it (`train/run.sh`)
+
+```bash
+SMOKE=1 train/run.sh        # first: the whole chain on the 16 longest examples, 4 updates
+train/run.sh                # everything: setup, data, language, refine, repair, gguf
+STEP=refine train/run.sh    # one step
+```
+
+Needs Linux, an NVIDIA GPU with 24 GB (16 GB: `MAX_LEN=8192`) and about 40 GB of disk. The GPU requirement is calculated, not tested on hardware.
+`BASE=`, `REFINE=` and `REPAIR=` choose an epoch. Without a trained base the adapters do not start, and the GGUF step refuses an adapter trained over another base.
+
+The result is in `runs/out`: `base-q4_k_m.gguf` (~530 MB), `refine-lora.gguf` and `repair-lora.gguf` (~20 MB each, fp16). The llama.cpp converter is pinned to b10358.
+
+## 7. On the phone
+
+The base is loaded once, an adapter is switched on by the kind of request, and the prompt cache is reset on a switch. **The app does not do this yet.**
+The code for RAG and `__PASSTHROUGH__` is in the branch `cortex/local-signatures` (working copy `vera-probe-rag`), uncommitted. The app's index
+(`rawfile/local-requests.json`) must match `data/v2/request-index.json`.
+
+## 8. Judging the result (`eval/run.js`)
+
+- `data/v2/eval/`: examples from test, with the list fixed in `keys.json` before any model was measured. The model has not seen their topics.
+- An answer goes through the app's checks: form, whether the edits applied, compilation, a run, invented functions, false refusals.
+- `--reference` runs the teacher's answers: 458 of 458 measurable ones pass, so the checks do not lower a score.
+- Choose the epoch by `eval`, not by the loss: the loss has misled before. For the previous model there is only a partial measurement: 109 of 474, on an earlier version of the set.
+- `eval` has almost nothing for `program-repair`, `catalogue-hole`, `live-read` and `source-find`: draw no conclusions there. The new small edits are not in it.
+
+## 9. What was checked
+
+| checked without training | not checked |
+|---|---|
+| the data is prepared from a fresh clone | training on a GPU |
+| LoRA over the real model: 150 layers, starts identical to the base | saving of epochs |
+| an adapter converts to GGUF, its tensors match the phone's model | building the base GGUF |
+| general dataset checks, no train → test leaks | loading adapters in the app |
+| exporting again gives the same data | comparison with the previous model |
+
+## 10. Changing the dataset
+
+Paths are relative to the repository. The app's working copy `../vera-probe-rag` sits next to it. `VERA_TYPESCRIPT_PATH` is needed (see the app's `CLAUDE.md`).
+Keys are in `.env`; never print them. Paid requests only with permission.
+
+1. **Collect teacher answers:** `tools/gen-prompts.js` (requests), then `agent-run.js -r --host-lookup capture/phone-files` in the app. Function lookup needs
+   `llama-embedding`, built in `vera-probe-dynamic`, not in `vera-probe-rag`. One process is limited by one core: run several, each with its own
+   embedding-cache folder.
+2. **Extra examples:** `capture/mutations/extra.jsonl` is the concatenation of `m2`, `l01-fixes`, `t2`, `ns1`, `se1`.
+3. **Raw export** (without `--app`) into `capture/v2-raw`: read by `templates.js`, `mutate.js`, `small-edits.js` and `behaviour.js`.
+4. **Behaviour check:** `tools/behaviour.js`; verdicts in `review/behaviour/`, which the export reads.
+5. **Export:** `tools/export.js -o OUT --app ../vera-probe-rag/tools/vera-harness --extra capture/mutations/extra.jsonl capture/<run> ...` (the list of runs is in
+   `data/v2/stats.json`). Export into a separate folder, with `eval/` copied into it first.
+6. **Update eval:** `tools/make-eval.py OUT --rerender` (the keys do not change; examples that disappeared are named).
+7. **Check:** `tools/check-data.py OUT`; exporting again gives the same files.
+8. **Move** into `data/v2` and compress with `gzip -9 -n -k` (only `.gz` is in git).
+9. **Update the app's index:** `tools/build-request-index.js data/v2 --phone .../rawfile/local-requests.json`, then `local-signatures-check.js` and
+   `local-passthrough-check.js`.
+10. **Check with the reference:** `node eval/run.js --reference`.
+
+Rules that are easy to break:
+
+- a topic stays on its side (`splits.json`); no new example goes into `eval`, and its keys do not change;
+- the RAG index is built from train only;
+- do not change DeepSeek's path in the app;
+- do not change `data/v1`: the previous model was trained on it;
+- `eval/run.js` needs a copy of the app with `LocalPassthrough.ets` and stops with any other (before, it silently counted every program edit as a failure).
+
+## 11. Next
+
+1. A `SMOKE=1` run, then full training.
+2. Measure on `eval`, compare with the previous model on the same examples.
+3. Adapter loading in the app.
+4. Collect 500–1,000 errors of **the new** model on train topics and retrain only `repair`: today 55% of it is code broken on purpose and only 3% is a model's own errors.
+5. If sections are weak, check the behaviour of new sections (about 11% inaccurate); if program edits are weak, check those (about 8%).
+
+## Terms
+
+| word | meaning |
+|---|---|
+| section | the part of a screen that the model writes |
+| distillation | a small model learns from a large one's checked answers |
+| epoch | one pass over all the examples |
+| loss | a measure of the model's error on the answer's tokens; lower is better |
+| LoRA, adapter | a small add-on; the base does not change |
+| GGUF, Q4_K_M | the model file format for the phone, compressed to 4 bits |
+| recurrent layer | carries a short state instead of looking at the whole text |
