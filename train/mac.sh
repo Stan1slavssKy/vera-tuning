@@ -19,7 +19,7 @@ STEP=${STEP:-all}
 OUT=runs/$NAME
 LLAMA_TAG=b10358  # the llama.cpp release whose convert_hf_to_gguf.py made this repo's GGUF on Linux
 
-[ "$(uname -s)/$(uname -m)" = "Darwin/arm64" ] || { echo "This is for a Mac with Apple Silicon; on Linux with a GPU use train/run.sh"; exit 1; }
+[ "$(uname -s)/$(uname -m)" = "Darwin/arm64" ] || { echo "This is for a Mac with Apple Silicon; on Linux with NVIDIA GPUs use train/run.sh"; exit 1; }
 if [ ! -x .venv-mac/bin/python ]; then
   python3 -m venv .venv-mac
   .venv-mac/bin/pip install -q --upgrade pip

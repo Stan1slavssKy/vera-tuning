@@ -1,6 +1,6 @@
 # vera-tuning
 
-Data and training for a local Qwen2.5-Coder-0.5B that fills VERA holes on the phone in place of DeepSeek.
+Data and training for a local model (Qwen3.5-0.8B, before it Qwen2.5-Coder-0.5B) that fills VERA holes on the phone in place of DeepSeek.
 
 ## What the model is trained for
 
@@ -35,21 +35,59 @@ list and is never trained on.
 |---|---|
 | `prompts/` | the requests sent to the teacher: short English prompts, one family label each |
 | `capture/` | raw teacher runs, every ask with its reply and its checks (git-ignored) |
-| `data/` | exported chat examples, by task and split |
-| `eval/` | the held-out requests and the results of each model on them |
+| `data/v1` | exported chat examples in one set, by split: what the released models were trained on |
+| `data/v2` | three datasets, each trained on by itself: `language/`, `refine/`, `repair/`, each with its own splits and `stats.json`; `splits.json` puts a family on one side in all three; `eval/` is frozen (`tools/make-eval.py`), taken from their test splits |
+| `eval/` | the results of each model on the held-out requests |
+
+An example is in exactly one of the three by what the model is shown (`roleOf` in `tools/export.js`): a failure quoted back
+is `repair`, also when the right answer is a refusal; something that exists and a change asked of it is `refine`; the rest is
+`language`. A repair's `error_source` says whose error it is. `tools/check-data.py data/v2` holds the folders to this.
+
+`data/v2` is exported with `--app` (vera-probe-dynamic's `tools/vera-harness`), so its requests are the phone's own, byte for
+byte: the signatures picked for each (`LocalSignatures.ets`, from `data/v2/request-index.json`; a train example's own family
+never votes for it) and, for program edits, the program with `__PASSTHROUGH__` and edits written for it
+(`LocalPassthrough.ets`, `tools/render-local.js`). The answers are the teacher's. `tools/build-request-index.js data/v2 --phone
+FILE` makes the phone's copy of the index. `eval/run.js` holds a model's answers to the app's checks; `--reference` holds the
+teacher's to them.
 
 ## Training
 
-**The current training (Qwen3.5-0.8B, `data/v2`) is on the branch `data-v2`**: `git clone -b data-v2 https://github.com/Stan1slavssKy/vera-tuning`, then
-[docs/training.md](docs/training.md), section 6. What follows here is the previous model's, on `data/v1`.
+Step by step, with choosing an epoch and what to do when it fails: [docs/training.md](docs/training.md), section 6.
 
-`train/run.sh` on a GPU machine: `train/prepare.py` renders each example with the base model's own chat template (Qwen2.5,
-tools included; a tool call's arguments as an object), the loss on the last assistant message alone, examples over 16384
-tokens left out, never cut; `train/train.py` is a full fine-tune (bf16, gradient checkpointing, examples of a like length
-batched, 2 epochs at 1e-5, 16 examples an update, the best validation loss kept); then GGUF f16 and q4_k_m by llama.cpp.
-The same runs on a CPU at a small size to check the chain: `train/train.py --limit 16 --max-len 1024 --max-steps 4`.
+On a Linux machine with NVIDIA GPUs, from a fresh clone:
 
-On a Mac with Apple Silicon: `train/mac.sh`, one command from a fresh clone to `runs/mlx-v1/model-q4_k_m.gguf`. It sets up
+```bash
+git clone -b data-v2 https://github.com/Stan1slavssKy/vera-tuning && cd vera-tuning
+SMOKE=1 train/run.sh      # FIRST: the whole chain on the 16 longest examples (4 updates), in minutes
+train/run.sh              # then: setup, data, language, refine, repair, gguf
+```
+
+**The three sets are trained separately, in this order, never mixed:**
+
+| step | what is trained | on | over |
+|---|---|---|---|
+| `language` | the whole model (full fine-tune, 3 epochs at 1e-5) | `data/v2/language` | Qwen3.5-0.8B (a pinned revision) |
+| `refine` | a LoRA adapter, rank 16 (3 epochs at 1e-4) | `data/v2/refine` | the trained `language` |
+| `repair` | a second LoRA adapter, rank 16 | `data/v2/repair` | the same `language`, not `refine` |
+
+`runs/out` then holds what the phone loads: `base-q4_k_m.gguf` (~530 MB), `refine-lora.gguf` and `repair-lora.gguf` (~20 MB each). The base is loaded
+once; an adapter is on for a change (refine) or for what failed (repair), and neither for a new section, chat or texts.
+
+Needs a GPU with 24 GB (16 GB: `MAX_LEN=8192`, which leaves out every home-screen widget) and ~40 GB of disk. One step: `STEP=setup|data|language|refine|repair|gguf train/run.sh`.
+`language` goes on from its last checkpoint when started again. The adapters stand on its last epoch; another is
+`BASE=runs/language/epoch-2` on refine, repair and gguf (a changed base needs both adapters again; gguf refuses an adapter of another
+base). What the steps do:
+
+- **data**: `train/prepare.py` renders each example with the phone's chat template (`train/qwen3.5-chat-template.jinja`: the model's own refuses a
+  system message later in a chat), the loss on the last assistant message alone, examples over 16384 tokens left out, never cut;
+- **training**: `train/train.py`: fp32 weights computed in bf16, gradient checkpointing, the logits only for the answer's positions, 16 examples an update
+  over all GPUs. The adapter (`train/lora.py`) covers the recurrent layers too. It stops when the loss before training is not the model's, and when
+  training did not lower the validation loss;
+- **gguf**: the base and the adapters by llama.cpp b10358.
+
+Which epoch is taken is better chosen by how the models answer `data/v2/eval` (`eval/run.js`) than by the loss: it has misled before.
+
+On a Mac with Apple Silicon (still `data/v1` and Qwen2.5-Coder-0.5B): `train/mac.sh`, one command from a fresh clone to `runs/mlx-v1/model-q4_k_m.gguf`. It sets up
 `.venv-mac` (`train/requirements-mac.txt`), writes the data and config for MLX (`train/to_mlx.py`: the same template,
 mask and length rule, a full fine-tune, 2 epochs at 1e-5, 16 examples an update, a cosine schedule), trains with
 `mlx_lm lora`, fuses, and makes the GGUF with llama.cpp (Homebrew's `llama-quantize`, the converter of tag b10358). On a

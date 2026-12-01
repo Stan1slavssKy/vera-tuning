@@ -1,0 +1,307 @@
+# family	label	prompt -- written by tools/gen-prompts.js from prompts/topics.tsv
+quiz	quiz-019	quiz on planets, only counts answers right if exact spelling
+quiz	quiz-020	i want a quiz about animals and it should show my score at the end
+quiz	quiz-021	a history quiz where hard questions are worth more points than easy ones
+quiz	quiz-022	something to test me on music notes, stop after ten wrong answers
+quiz	quiz-023	spell words quiz, show the ones i got wrong at the end
+quiz	quiz-024	a quiz for kids about colors, only five questions and pass needs four right
+flashcards	flashcards-019	flashcards for french verbs where i mark each card right or wrong
+flashcards	flashcards-020	math flashcards that only show ones i got wrong last time
+flashcards	flashcards-021	guitar chord flashcards with flip and a count of missed ones
+flashcards	flashcards-022	flashcards for state capitals sorted by how often i miss them
+flashcards	flashcards-023	medical terms flashcards that hide the ones i know well
+flashcards	flashcards-024	flashcards where cards i miss come back sooner than the rest
+date-math	date-math-019	days between two dates i type in
+date-math	date-math-020	how many days until a date i set
+date-math	date-math-021	something to count days from today to a chosen day
+date-math	date-math-022	i want days left before an exam date i enter
+date-math	date-math-023	count days since a date i saved
+date-math	date-math-024	how many days between my start and end date
+streak	streak-019	i want a streak tracker for days i read at least ten pages
+streak	streak-020	streak app that breaks if i miss a day of practice
+streak	streak-021	count my streak of days with no soda and show longest
+streak	streak-022	track consecutive days i walk outside, reset if i skip
+streak	streak-023	something to count how many days in a row i journal
+streak	streak-024	streak for days i wake before seven, keeps longest run
+challenge	challenge-019	make me a 30 day water drinking challenge where i tick each day and it says how many days i have left
+challenge	challenge-020	i want a reading streak challenge, 20 minutes a day, keep count of my best run and reset when i miss
+challenge	challenge-021	simple 21 day no sugar challenge tracker with a check for each day and days remaining
+challenge	challenge-022	something to track a 100 day drawing challenge, show which days i did and my longest streak
+challenge	challenge-023	a squat challenge for 30 days that counts how many days i still have to go
+challenge	challenge-024	daily stretch challenge tracker, mark each of 14 days and tell me percent done
+category	category-019	i want something that tells me if my score is good or bad based on a limit i set
+category	category-020	a thing to label my monthly spend as low medium or high where i pick the cutoffs
+category	category-021	sort my books into short medium long by page count i choose
+category	category-022	check my water intake and say if i hit my daily goal
+category	category-023	band my sleep hours into poor okay great with numbers i type
+category	category-024	i want to log my savings and see if it counts as on track toward a target
+custom-filter	custom-filter-019	i want a list of my recipes and only show the ones with 5 ingredients or fewer
+custom-filter	custom-filter-020	something to track my plants and hide the ones i watered in the last 3 days
+custom-filter	custom-filter-021	a list of movies i own, show only ones under 90 minutes
+custom-filter	custom-filter-022	i want to log my daily spending and only see entries over 20
+custom-filter	custom-filter-023	a reading list where only books i haven't finished show up
+custom-filter	custom-filter-024	something to keep my songs and filter to only the sad ones by rating
+text-tools	text-tools-019	i want a thing that counts how many times each word shows up in text i paste and puts the top ones first
+text-tools	text-tools-020	something to check if what i type is a palindrome ignoring spaces and capitals
+text-tools	text-tools-021	app that takes my text and tells me the reading time based on words per minute i set
+text-tools	text-tools-022	need a tool that strips out duplicate lines from a list i paste and keeps the order
+text-tools	text-tools-023	want to paste a paragraph and see which sentences are longer than a limit i choose
+text-tools	text-tools-024	a checker that scores how many of my chosen keywords appear in a block of text
+ciphers	ciphers-019	something that turns a sentence into pig latin but leaves words starting with vowels alone
+ciphers	ciphers-020	i want a thing that shifts every letter by a number i pick and wraps around the alphabet
+ciphers	ciphers-021	app that turns text into leetspeak but only swaps some letters not all
+ciphers	ciphers-022	tool to convert a word to its nato phonetic alphabet spelling, one word per letter
+ciphers	ciphers-023	i want to type text and get it backwards word by word but keep the sentence order
+ciphers	ciphers-024	something that encodes a message in a1z26 numbers with dashes between the letters
+rotation	rotation-019	we take turns picking the movie, who's next this week
+rotation	rotation-020	keep track of whose turn it is to choose the music in the car
+rotation	rotation-021	show next person to buy coffee for the group in order
+rotation	rotation-022	i want a rotating list of who feeds the cat each morning
+rotation	rotation-023	track turns for who walks the dog, sorted by last done
+rotation	rotation-024	who is next to host game night, rotating through the list
+loans	loans-019	i want a loan payoff schedule showing each month's payment split into interest and principal
+loans	loans-020	something to track my loan balance month by month and show how much interest i pay each month
+loans	loans-021	a loan schedule where extra payments shorten the payoff and show the months saved
+loans	loans-022	show month by month how much of my loan is left after each payment
+loans	loans-023	i want a loan payoff plan that applies any extra money to the highest interest loan first
+loans	loans-024	a schedule showing what i still owe each month if i pay a set amount every month
+next-due	next-due-019	i want an app that tells me the next oil change date from my last one and the months between
+next-due	next-due-020	something to show next car service due date using km interval and last km
+next-due	next-due-021	track when each pet gets flea treatment and tell me the next date
+next-due	next-due-022	app that works out next bill due date from a repeating monthly cycle
+next-due	next-due-023	i want next dentist visit date from last visit plus months i set
+next-due	next-due-024	next time to flip compost based on last turn and days interval
+since-last	since-last-019	how long since my last cigarette, show days and hours
+since-last	since-last-020	time since last oil change, warn me past 90 days
+since-last	since-last-021	track hours since last water change for my fish tank
+since-last	since-last-022	how many days since i last called my mom, sort newest first
+since-last	since-last-023	track time since last haircut and flag when over 6 weeks
+since-last	since-last-024	hours since last painkiller dose, block me under 4 hours
+uneven-split	uneven-split-019	split the cost of a gift by how much each person said they'd chip in
+uneven-split	uneven-split-020	divide the road trip gas by how many miles each person drove
+uneven-split	uneven-split-021	split a shared dinner bill by number of drinks each had
+uneven-split	uneven-split-022	work out each flatmate's share of the internet bill by how many devices they have
+uneven-split	uneven-split-023	split a group holiday rental by how many nights each person stayed
+uneven-split	uneven-split-024	divide the cost of a shared present by how close each person is to the birthday person, ranked in a list
+tournament	tournament-020	knockout bracket for 16 players in my chess club, byes for the top seeds
+tournament	tournament-021	round robin table for six friends' board game night, points decide the winner
+tournament	tournament-022	group stage then knockout for my 12-team office foosball cup
+tournament	tournament-023	double elimination bracket for eight people at my ping pong tournament
+tournament	tournament-024	swiss pairing standings for my weekend card tournament, rank by wins
+tournament	tournament-025	bracket where the lower seed always advances on a tie, for eight teams
+seating	seating-020	seating chart for a dinner party, keep two people apart and everyone else wherever
+seating	seating-021	i want to seat 30 guests at 5 tables, each table max 8, families together
+seating	seating-022	classroom seats, students who failed last test sit in front row, rest random
+seating	seating-023	assign team members to desks so nobody sits next to their manager
+seating	seating-024	seat 12 at a long table, alternate quiet and chatty people, ends reserved
+seating	seating-025	something to place guests by table keeping couples together but splitting exes
+rewards	rewards-018	i want a points app where my kids earn stars for chores and trade them for treats
+rewards	rewards-019	something to track my reading minutes and unlock a prize every 5 hours
+rewards	rewards-020	a points tracker for household tasks that levels me up at 100 points
+rewards	rewards-021	reward chart app where each kid needs 20 points before any screen time
+rewards	rewards-022	i want to log good behavior and cash points in for small rewards at 50
+rewards	rewards-023	app that gives me points per workout and lets me spend them on rest days
+envelopes	envelopes-020	envelope budget where each pot has a limit and moving money between pots shows what's left
+envelopes	envelopes-021	three savings pots for goals, money moved between them, and it tells me which goal is closest to done
+envelopes	envelopes-022	simple envelopes for bills, with a rule that a pot over its limit turns red
+envelopes	envelopes-023	budget with envelopes that splits my paycheck by priority order and shows what's short
+envelopes	envelopes-024	savings pots for holiday, car and rainy day, moves leftovers to the smallest pot first
+envelopes	envelopes-025	envelope app where each pot has a cap and deposits over the cap spill into the next pot
+language-drill	language-drill-020	i want a german noun gender drill that checks my answer and keeps score
+language-drill	language-drill-021	french adjective agreement practice, show me only the ones i get wrong
+language-drill	language-drill-022	spanish preterite tense drill with a timer limit per question
+language-drill	language-drill-023	japanese hiragana to romaji quiz, no repeats until i finish all
+language-drill	language-drill-024	italian verb drill that hides the answer until i tap reveal
+language-drill	language-drill-025	practice app for english phrasal verbs, needs 8 out of 10 to pass
+voting	voting-020	voting app for best office snack, most votes wins, ties broken by fewest vetoes
+voting	voting-021	something to vote on weekend chores, each person ranks three, lowest total points wins
+voting	voting-022	tally votes for family game night, needs more than half to win or it's a runoff
+voting	voting-023	poll for book club pick where only votes from people who finished last book count
+voting	voting-024	vote on dinner takeout, show options sorted by votes, hide any with zero after an hour
+voting	voting-025	i want a vote for which chore nobody does, list everyone's picks and mark the majority
+calendar-math	calendar-math-019	how many days between two dates i type
+calendar-math	calendar-math-020	which weekday does a date fall on
+calendar-math	calendar-math-021	is a year a leap year or not
+calendar-math	calendar-math-022	add days to a date and show the new date
+calendar-math	calendar-math-023	count weekdays left until a date i enter
+calendar-math	calendar-math-024	what date is 90 days from today
+number-tools	number-tools-020	check if a number is prime, tell me why not if it isn't
+number-tools	number-tools-021	find the greatest common divisor of two numbers i type
+number-tools	number-tools-022	i want something to tell me if a number is a perfect square
+number-tools	number-tools-023	give me all the factors of a number, sorted smallest to largest
+number-tools	number-tools-024	convert a number to binary but only if it's under 256
+number-tools	number-tools-025	something that adds up all the digits of a big number
+fitness-calcs	fitness-calcs-018	something to work out my one rep max from weight and reps and show a table
+fitness-calcs	fitness-calcs-019	i want a running pace calculator that shows split times by distance
+fitness-calcs	fitness-calcs-020	app that works out bmi and tells me which category i fall into
+fitness-calcs	fitness-calcs-021	calculate how many calories i burn by picking an activity and minutes
+fitness-calcs	fitness-calcs-022	a macro split calculator that divides my protein carbs and fat by goal
+fitness-calcs	fitness-calcs-023	want something that works out my target heart rate zones from my age
+branching-story	branching-story-020	a branching story where choices lead to different endings, but only three good endings are reachable
+branching-story	branching-story-021	a mystery story with four suspects, and the ending depends on which clues you pick up
+branching-story	branching-story-022	an adventure story where each choice costs courage points and you lose if they run out
+branching-story	branching-story-023	a story where the path splits every scene, but some choices are locked until you find a key item
+branching-story	branching-story-024	a branching tale where the ending you get depends on how many kind choices you made
+branching-story	branching-story-025	a choose your own adventure where picking the same option type twice in a row changes the outcome
+expiry	expiry-020	app that tracks days left on subscriptions sorted by soonest renewal
+expiry	expiry-021	i want a list of library book due dates sorted by which is overdue first
+expiry	expiry-022	something to log how many days until each gym membership freezes expire
+expiry	expiry-023	track expiry of gift cards and show the ones closest to expiring on top
+expiry	expiry-024	a list of passport and licence renewal dates with days left counting down
+expiry	expiry-025	i want to add medicine bottles and see which runs out first by date
+baby-log	baby-log-020	baby sleep log that shows longest stretch last night
+baby-log	baby-log-021	how many times baby woke up after midnight
+baby-log	baby-log-022	feed log where i tap which side and it counts minutes per side
+baby-log	baby-log-023	tummy time tracker that sums minutes today and flags if under target
+baby-log	baby-log-024	baby medicine log that only counts doses in the last 24 hours
+baby-log	baby-log-025	diaper log that separates wet from dirty and totals each
+fuel-log	fuel-log-020	fuel log that shows miles per gallon for each fill up and average
+fuel-log	fuel-log-021	i want a fuel log that tells me which fill ups were worse than my last one
+fuel-log	fuel-log-022	fuel log with a target mpg and it shows how far off each fill up was
+fuel-log	fuel-log-023	something to log gas fills and flag any tank over a set cost limit
+fuel-log	fuel-log-024	fuel log where i type litres and distance and it works out the best and worst tank
+fuel-log	fuel-log-025	keep a fuel log and show only the fill ups that beat my best mpg so far
+player-stats	player-stats-018	i want a soccer player stats table where each player has goals and assists and it shows who has the most goal contributions
+player-stats	player-stats-019	something to track my bowling scores per person and show the highest average at the top
+player-stats	player-stats-020	a simple app for tracking each player's rebounds and points and it should flag anyone averaging under ten
+player-stats	player-stats-021	i want a stats sheet for our volleyball team sorted by spikes and it should only show players above five spikes
+player-stats	player-stats-022	app that keeps a list of players with their strikeouts and walks and ranks them by least strikeouts first
+player-stats	player-stats-023	something to record each player's goals per game and tell me who is the top scorer of the season
+music-theory	music-theory-019	i want an app that shows the notes of any natural minor scale i pick
+music-theory	music-theory-020	something to list the chords in a key and mark which are minor
+music-theory	music-theory-021	app that tells me the interval between two notes i type
+music-theory	music-theory-022	i want to see the circle of fifths and which keys have which sharps
+music-theory	music-theory-023	something to work out the notes in a triad and say if it is major or minor
+music-theory	music-theory-024	app that shows which capo fret lets me play open chords in a given key
+game-clocks	game-clocks-018	two player turn timer where each gets three minutes total and switches when tapped
+game-clocks	game-clocks-019	i want a chess clock with ten minutes each and a warning beep at one minute left
+game-clocks	game-clocks-020	board game turn timer that adds five seconds per turn but never goes over two minutes
+game-clocks	game-clocks-021	word game timer alternating between two people, loser is whoever runs out first
+game-clocks	game-clocks-022	need a timer for two players where each move capped at thirty seconds and total shown
+game-clocks	game-clocks-023	something to time turns for a card game where each player starts with five minutes and gets ten extra per round
+projections	projections-018	i want to see my reading pages pile up week by week at my current pace
+projections	projections-019	project how many words i will know in a new language over 6 months if i learn 5 a day
+projections	projections-020	something to show my running distance total each month if i add a little more every week
+projections	projections-021	show me how tall my plant will get each week if it grows a set amount daily
+projections	projections-022	i want a forecast of my sleep debt over the next month from my nightly hours
+projections	projections-023	project my jar of saved coins by month with a fixed amount dropped in every day
+math-practice	math-practice-020	mental math quiz where you pick easy medium or hard and it checks answers
+math-practice	math-practice-021	i want subtraction practice with three levels and a score at the end
+math-practice	math-practice-022	multiplication drill that only counts answers right if typed exactly
+math-practice	math-practice-023	times tables test that moves to the next table when i get ten right
+math-practice	math-practice-024	division practice where wrong answers get shown the right one and a point off
+math-practice	math-practice-025	math practice that hides the hard questions until i pass the easy set
+countdowns	countdowns-020	countdown to my trips sorted by soonest
+countdowns	countdowns-021	list of my deadlines with days left in order
+countdowns	countdowns-022	days until each family birthday, nearest first
+countdowns	countdowns-023	countdown to my exams, closest at top
+countdowns	countdowns-024	how many days until each bill is due, sorted
+countdowns	countdowns-025	my concert dates and days remaining in order
+subscriptions	subscriptions-016	i want a tracker for my streaming and gym subs with monthly total and renewal dates
+subscriptions	subscriptions-017	something to list all my subscription renewals this week and warn me before each one
+subscriptions	subscriptions-018	subscription list where i put the cost and renewal day and it shows the yearly total
+subscriptions	subscriptions-019	app that adds up everything i pay monthly and flags the ones costing over 15 a month
+subscriptions	subscriptions-020	track my memberships and apps i pay for, sorted by next renewal date soonest first
+subscriptions	subscriptions-021	something that tells me which subscriptions renew in the next 7 days and the total due
+pet-care	pet-care-016	i want a log for my rabbit's feedings and when hay runs out
+pet-care	pet-care-017	something to track my dog's flea treatment and show when the next one is due
+pet-care	pet-care-018	pet meds log that flags any dose given less than 12 hours after the last
+pet-care	pet-care-019	track my cat's litter box cleaning and remind me when 3 days pass
+pet-care	pet-care-020	i want to log my parrot's water changes and how many days since the last
+pet-care	pet-care-021	dog walk log sorted by date with total minutes per day over 30
+sleep-log	sleep-log-016	sleep log where nights count as one sleep even when bedtime is past midnight, weekly average hours
+sleep-log	sleep-log-017	track bedtime and wake time, show only nights i got under six hours
+sleep-log	sleep-log-018	sleep diary that sorts nights by how late i went to bed, worst first
+sleep-log	sleep-log-019	log sleep times and flag any night shorter than the one before it
+sleep-log	sleep-log-020	i want a sleep log that averages hours but skips nights i forgot to enter wake time
+sleep-log	sleep-log-021	bedtime tracker that shows my longest streak of nights under seven hours
+carbon-log	carbon-log-016	i want to log my car trips and see the co2 each month
+carbon-log	carbon-log-017	track flights and train rides and total my carbon each month
+carbon-log	carbon-log-018	something to enter my heating bills and work out monthly co2
+carbon-log	carbon-log-019	log what i eat and show the carbon of each meal
+carbon-log	carbon-log-020	i want a carbon log for my shopping receipts by month
+carbon-log	carbon-log-021	track my electricity use and total co2 per month
+car-care	car-care-016	app that tracks my motorbike oil changes by km and tells me when the next one is due
+car-care	car-care-017	log tyre rotations by date and distance, show which tyre is next by soonest due
+car-care	car-care-018	i want a tyre pressure check log that flags any reading below my set limit
+car-care	car-care-019	app to log each car wash and tell me how many days since the last one
+car-care	car-care-020	track brake pad changes and warn me when i pass my km limit for the next set
+car-care	car-care-021	something to note my two cars service dates and show the one due first
+homework	homework-016	i want a homework tracker that shows which subject has the most overdue work first
+homework	homework-017	homework list sorted by due date but only show the next 3 days
+homework	homework-018	something to log homework hours per subject and flag any subject over 5 hours
+homework	homework-019	track assignments by subject, mark done ones, show count left per subject
+homework	homework-020	homework app that puts tests above regular homework in the list
+homework	homework-021	i want to see my total study time this week per subject, highest first
+grocery-list	grocery-list-015	grocery list that groups items by store section and remembers what i buy
+grocery-list	grocery-list-016	shopping list app where i check things off and it keeps them for next time
+grocery-list	grocery-list-017	i want a grocery list sorted by aisle with checkboxes and saved staples
+grocery-list	grocery-list-018	list that shows items under headings like produce and dairy, checks off, keeps past items
+grocery-list	grocery-list-019	grocery list grouped by where things are in the store, i tick off what i got
+grocery-list	grocery-list-020	something to make a shopping list that keeps checked items at the bottom for reuse
+health-log	health-log-015	blood sugar log that shows average for the week and change since first entry
+health-log	health-log-016	mood log where i rate each day and it shows my best and worst week
+health-log	health-log-017	sleep hours log with average per week and whether im improving or not
+health-log	health-log-018	water intake log that adds up each day and flags days i hit my goal
+health-log	health-log-019	headache log tracking how bad it was and showing my worst day this month
+health-log	health-log-020	steps log where i type my daily count and it shows my best week average
+debt-payoff	debt-payoff-016	app that orders my debts smallest balance first and shows months to zero
+debt-payoff	debt-payoff-017	i want a payoff planner that pays highest interest card first, extra cash goes there
+debt-payoff	debt-payoff-018	something to track four loans and show total months till im debt free
+debt-payoff	debt-payoff-019	debt tracker that splits my extra payment by balance and counts down months
+debt-payoff	debt-payoff-020	bare list: balances, min payments, interest rates, snowball order, payoff date
+debt-payoff	debt-payoff-021	which debt should i clear first if i want fewest months total
+fishing-log	fishing-log-016	fishing log where i only count fish over 5 pounds as keepers
+fishing-log	fishing-log-017	log my catches and show my best of the season so far
+fishing-log	fishing-log-018	i want a fishing diary that rankles my top three catches by weight
+fishing-log	fishing-log-019	track each trip and flag any fish under the legal size
+fishing-log	fishing-log-020	fishing log showing my heaviest catch each month
+fishing-log	fishing-log-021	something to log fish and warn me when i beat my personal best
+running-log	running-log-016	running log that flags any run slower than my usual pace
+running-log	running-log-017	log runs and show weekly km against last week's total
+running-log	running-log-018	track runs, warn me when a week passes 50 km
+running-log	running-log-019	running log sorting my fastest 5k times first
+running-log	running-log-020	jog log with a rest day marker if i skip two days
+running-log	running-log-021	run diary that counts only runs over 5 km toward weekly total
+garden-planner	garden-planner-016	when to start tomato seeds indoors so they're ready to plant out after last frost
+garden-planner	garden-planner-017	i want a sowing calendar that tells me what to plant each month from my zip code frost dates
+garden-planner	garden-planner-018	show days from sowing to harvest for each veg i type in, sorted soonest first
+garden-planner	garden-planner-019	which of my crops need starting indoors before the others, ordered by weeks before last frost
+garden-planner	garden-planner-020	something to plan fall crops backward from the first frost date
+garden-planner	garden-planner-021	a planting schedule that only includes crops i can sow within 6 weeks
+lifting-log	lifting-log-016	lifting log that flags a new personal best when weight times reps beats my old best
+lifting-log	lifting-log-017	i want a lifting log that only counts sets of five or more reps toward my best
+lifting-log	lifting-log-018	lifting log showing my heaviest set each week and whether it beat last week
+lifting-log	lifting-log-019	something to log squats and deadlifts and tell me if i beat my best single
+lifting-log	lifting-log-020	lifting log where a set only counts if i did at least 3 sets that day
+lifting-log	lifting-log-021	track my bench sets and show the top weight i hit each month
+aquarium	aquarium-016	aquarium log that flags any reading outside my safe ranges
+aquarium	aquarium-017	i want a log for my tank readings and it shows which ones are too high
+aquarium	aquarium-018	test results log with my own safe limits, red when out of range
+aquarium	aquarium-019	something to record ph and hardness and mark anything past my limits
+aquarium	aquarium-020	tank readings where i set the safe range and it sorts good from bad
+aquarium	aquarium-021	aquarium diary that keeps readings in order and shows the last one out of range
+kanban	kanban-016	a kanban board for my house hunt with columns for viewing, offer, mortgage, done
+kanban	kanban-017	i want a simple board to move job applications from sent to interview to offer to rejected
+kanban	kanban-018	chore board with columns today, this week, someday and a limit of five in today
+kanban	kanban-019	kanban for packing for a trip, move items between must pack, optional, packed
+kanban	kanban-020	a board to track my reading, columns to read, reading, finished, with only three allowed in reading
+kanban	kanban-021	simple kanban for university assignments, move cards by due date order into now, next, later
+dog-training	dog-training-016	dog training log that shows which commands have under 50 percent success rate
+dog-training	dog-training-017	i want to track my dog training attempts and see the success rate per command
+dog-training	dog-training-018	puppy training sessions where i count tries and wins and it sorts by worst command
+dog-training	dog-training-019	log dog tricks practiced and it shows commands i get right more than 8 out of 10 times
+dog-training	dog-training-020	track daily dog training, mark pass or fail, and show a success percentage for each command
+dog-training	dog-training-021	something to record training reps and only show commands still below 70 percent
+punch-card	punch-card-016	i want a stamp card for my smoothie stand, every 8th one free
+punch-card	punch-card-017	app that tracks stamps at my car wash, free wash after 10
+punch-card	punch-card-018	loyalty card where the 12th haircut is on the house
+punch-card	punch-card-019	something to count visits to my bakery, 6th loaf free
+punch-card	punch-card-020	punch card for my sandwich shop, buy 9 get the 10th free
+punch-card	punch-card-021	track my yoga class attendance, free class every 7 visits
+rent-due	rent-due-016	rent due each month with a due day and a paid or not toggle
+rent-due	rent-due-017	i want to track which months rent is paid and which are late
+rent-due	rent-due-018	monthly rent log showing paid status and due date
+rent-due	rent-due-019	show rent due day and mark each month paid or unpaid
+rent-due	rent-due-020	something to see if this month's rent is paid yet
+rent-due	rent-due-021	rent tracker: due day, paid checkbox, and what's still owed

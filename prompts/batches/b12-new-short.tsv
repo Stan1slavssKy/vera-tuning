@@ -1,0 +1,241 @@
+# family	label	prompt -- written by tools/gen-prompts.js from prompts/topics.tsv
+blood-sugar	blood-sugar-101	blood pressure log with normal range
+blood-sugar	blood-sugar-102	heart rate readings by activity
+blood-sugar	blood-sugar-103	temperature log with fever warning
+blood-sugar	blood-sugar-104	weight tracking against goal range
+blood-sugar	blood-sugar-105	sleep hours compared to target
+recipe-scale	recipe-scale-101	scale chili recipe for a crowd
+recipe-scale	recipe-scale-102	cut soup recipe in half
+recipe-scale	recipe-scale-103	convert bread recipe to grams
+recipe-scale	recipe-scale-104	double cookie recipe measurements
+recipe-scale	recipe-scale-105	scale curry down for two people
+bread-baking	bread-baking-101	pizza dough hydration calculator
+bread-baking	bread-baking-102	bagel boiling and baking steps with times
+bread-baking	bread-baking-103	croissant lamination schedule with rests
+bread-baking	bread-baking-104	rye starter feeding percentages
+bread-baking	bread-baking-105	brioche butter ratio calculator
+coffee-brew	coffee-brew-101	french press steep timer and scoop ratio
+coffee-brew	coffee-brew-102	cold brew concentrate dilution calculator log
+coffee-brew	coffee-brew-103	aeropress recipe timer with stir steps
+coffee-brew	coffee-brew-104	moka pot brew log and grind notes
+coffee-brew	coffee-brew-105	v60 pour schedule with water weights
+chess-study	chess-study-101	win rate against each opponent
+chess-study	chess-study-102	rating change after every match
+chess-study	chess-study-103	results by time control
+chess-study	chess-study-104	win rate as white vs black
+chess-study	chess-study-105	performance rating per tournament
+darts	darts-101	darts 301 scorer
+darts	darts-102	darts 701 score tracker
+darts	darts-103	darts cricket score counter
+darts	darts-104	darts double out checker
+darts	darts-105	darts 501 score tracker
+bowling	bowling-101	bowling score for league night
+bowling	bowling-102	track my bowling strikes and spares
+bowling	bowling-103	bowling frame by frame scorer
+bowling	bowling-104	calculate my bowling handicap score
+bowling	bowling-105	bowling practice game tracker
+golf	golf-101	bowling score against par and average
+golf	golf-102	disc golf score versus course par
+golf	golf-103	mini golf scorecard with par per hole
+golf	golf-104	tennis games won against handicap rating
+golf	golf-105	darts score versus target average
+spaced-repeat	spaced-repeat-101	exercises due for review today
+spaced-repeat	spaced-repeat-102	guitar chords to practice again
+spaced-repeat	spaced-repeat-103	math facts that come back later
+spaced-repeat	spaced-repeat-104	vocab words i keep forgetting
+spaced-repeat	spaced-repeat-105	spellings due for a retest
+typing-code	typing-code-101	reverse alphabet code
+typing-code	typing-code-102	backwards word writer
+typing-code	typing-code-103	vowel swap secret code
+typing-code	typing-code-104	letter flip mirror text
+typing-code	typing-code-105	leetspeak message maker
+zodiac	zodiac-101	native american zodiac from birth year
+zodiac	zodiac-102	celtic tree sign from birthday
+zodiac	zodiac-103	egyptian god sign from birth date
+zodiac	zodiac-104	mayan animal sign from birthday
+zodiac	zodiac-105	japanese blood type zodiac from birth month
+moon-phase	moon-phase-101	moon phase right now
+moon-phase	moon-phase-102	how many days to the next new moon
+moon-phase	moon-phase-103	what moon phase is tonight
+moon-phase	moon-phase-104	time until the next full moon
+moon-phase	moon-phase-105	current moon phase and percent lit
+tide-cycle	tide-cycle-101	next recycling pickup of four bins
+tide-cycle	tide-cycle-102	which fortnight is it red or blue
+tide-cycle	tide-cycle-103	next watering day for three plants
+tide-cycle	tide-cycle-104	which shift am i on a or b
+tide-cycle	tide-cycle-105	next laundry slot for two flats
+medication-taper	medication-taper-101	dose taper schedule
+medication-taper	medication-taper-102	pill count until refill
+medication-taper	medication-taper-103	weekly dose step down plan
+medication-taper	medication-taper-104	taper calendar with reminders
+medication-taper	medication-taper-105	half pill split tracker
+period-cycle	period-cycle-101	cycle tracker with average length
+period-cycle	period-cycle-102	predict my next period date
+period-cycle	period-cycle-103	track period start and end days
+period-cycle	period-cycle-104	show my cycle history chart
+period-cycle	period-cycle-105	calculate my average cycle length
+pregnancy	pregnancy-101	pregnancy week from conception date
+pregnancy	pregnancy-102	count baby movements today
+pregnancy	pregnancy-103	how many weeks pregnant am i
+pregnancy	pregnancy-104	baby kick timer and count
+pregnancy	pregnancy-105	pregnancy progress from last period
+contraction-log	contraction-log-101	gap between headaches log
+contraction-log	contraction-log-102	time between coughing fits
+contraction-log	contraction-log-103	space between sneezes tracker
+contraction-log	contraction-log-104	interval between hiccups diary
+contraction-log	contraction-log-105	gaps between dizzy spells
+headache-log	headache-log-101	migraine log by trigger
+headache-log	headache-log-102	back pain tracker by cause
+headache-log	headache-log-103	stomach ache log by food
+headache-log	headache-log-104	anxiety episode log by trigger
+headache-log	headache-log-105	acne breakout tracker by cause
+water-plants	water-plants-101	which pets need feeding today
+water-plants	water-plants-102	car maintenance due by vehicle
+water-plants	water-plants-103	which bills are overdue this month
+water-plants	water-plants-104	medicine schedule by family member
+water-plants	water-plants-105	chores overdue by person
+seed-start	seed-start-101	count back weeks from last frost
+seed-start	seed-start-102	seed starting timeline for herbs
+seed-start	seed-start-103	how early to start onion seeds
+seed-start	seed-start-104	flower seed sowing countdown
+seed-start	seed-start-105	weeks before frost to plant squash
+compost	compost-101	compost green to brown ratio tracker
+compost	compost-102	worm bin feeding log
+compost	compost-103	compost pile temperature journal
+compost	compost-104	bokashi bucket layer tracker
+compost	compost-105	tumbler compost turn reminder
+beehive	beehive-101	beehive inspection tracker
+beehive	beehive-102	hive health check reminder
+beehive	beehive-103	varroa mite treatment schedule
+beehive	beehive-104	honey flow progress per hive
+beehive	beehive-105	swarm capture record log
+chicken-eggs	chicken-eggs-101	duck eggs collected each morning
+chicken-eggs	chicken-eggs-102	goose egg tally per nest
+chicken-eggs	chicken-eggs-103	quail egg count by day
+chicken-eggs	chicken-eggs-104	eggs gathered from each coop
+chicken-eggs	chicken-eggs-105	track egg sizes and counts
+wine-cellar	wine-cellar-101	whiskey bottles to open soon
+wine-cellar	wine-cellar-102	cigar humidor aging tracker
+wine-cellar	wine-cellar-103	board games to play this month
+wine-cellar	wine-cellar-104	cheese wheels ready to eat
+wine-cellar	wine-cellar-105	vinyl records to listen next
+board-games	board-games-101	card game win rate by player
+board-games	board-games-102	who wins most at darts each week
+board-games	board-games-103	pool match wins tracked per person
+board-games	board-games-104	chess game win loss record per player
+board-games	board-games-105	trivia night scores and winners list
+secret-codes	secret-codes-101	crack the vault combination
+secret-codes	secret-codes-102	guess my color sequence
+secret-codes	secret-codes-103	break the secret word lock
+secret-codes	secret-codes-104	guess the three symbol code
+secret-codes	secret-codes-105	crack the safe digits code
+number-games	number-games-101	multiply digits to reach a target score
+number-games	number-games-102	guess the next number in a sequence
+number-games	number-games-103	make 100 from six random numbers
+number-games	number-games-104	matchstick math puzzles to solve
+number-games	number-games-105	countdown timer mental arithmetic challenge
+word-ladder	word-ladder-101	word ladder changing one letter
+word-ladder	word-ladder-102	make a word ladder game
+word-ladder	word-ladder-103	letter by letter word chain game
+word-ladder	word-ladder-104	word ladder where each word is a fruit
+word-ladder	word-ladder-105	word ladder using only four letter words
+trivia-duel	trivia-duel-101	two player animal quiz duel
+trivia-duel	trivia-duel-102	head to head spelling battle
+trivia-duel	trivia-duel-103	versus history trivia game
+trivia-duel	trivia-duel-104	two player geography quiz
+trivia-duel	trivia-duel-105	turn based science trivia duel
+reaction	reaction-101	how fast can you react to a sound
+reaction	reaction-102	tap when the screen flashes white
+reaction	reaction-103	reaction test with animal pictures
+reaction	reaction-104	measure how quick you spot the odd one
+reaction	reaction-105	click the moment a shape appears
+one-rep-max	one-rep-max-101	estimate my max bench from a set
+one-rep-max	one-rep-max-102	calculate one rep max for squats
+one-rep-max	one-rep-max-103	how much can i lift for one rep
+one-rep-max	one-rep-max-104	deadlift max from reps and weight
+one-rep-max	one-rep-max-105	find my overhead press one rep max
+calorie-burn	calorie-burn-101	calories burned by exercise
+calorie-burn	calorie-burn-102	calories burned walking distance
+calorie-burn	calorie-burn-103	calories burned by cycling
+calorie-burn	calorie-burn-104	calories burned by swimming
+calorie-burn	calorie-burn-105	calories burned by housework
+solar	solar-101	log how much solar i make vs use
+solar	solar-102	track solar savings against power bill
+solar	solar-103	days left until solar system pays off
+solar	solar-104	compare solar output morning and evening
+solar	solar-105	record daily solar generated and consumed
+heating	heating-101	propane tank days remaining
+heating	heating-102	charcoal bags left in weeks
+heating	heating-103	pellet stove fuel days left
+heating	heating-104	diesel for heater how long
+heating	heating-105	wood pellets remaining this winter
+wardrobe	wardrobe-101	random outfit from my closet
+wardrobe	wardrobe-102	track how often i wear shoes
+wardrobe	wardrobe-103	combine tops and bottoms into outfits
+wardrobe	wardrobe-104	cost per wear for jackets
+wardrobe	wardrobe-105	what did i wear last week
+travel-docs	travel-docs-101	days left on my tourist visa
+travel-docs	travel-docs-102	how many days until passport expires
+travel-docs	travel-docs-103	days remaining of my 6 month stay
+travel-docs	travel-docs-104	track my visa free days left
+travel-docs	travel-docs-105	countdown to residency permit expiry
+jet-lag	jet-lag-101	jet lag recovery schedule for night shift
+jet-lag	jet-lag-102	adjust sleep after flying east
+jet-lag	jet-lag-103	jet lag plan for a short trip
+jet-lag	jet-lag-104	body clock reset after travel
+jet-lag	jet-lag-105	jet lag meal and light timing
+tip-pool	tip-pool-101	divide tips by shift length
+tip-pool	tip-pool-102	share tips by hours each person did
+tip-pool	tip-pool-103	tip pool split by time on floor
+tip-pool	tip-pool-104	split tips by hours and seniority
+tip-pool	tip-pool-105	tip jar divided by hours worked
+freelance-tax	freelance-tax-101	tax set aside from freelance earnings
+freelance-tax	freelance-tax-102	quarterly tax payment estimator
+freelance-tax	freelance-tax-103	self employed tax bracket calculator
+freelance-tax	freelance-tax-104	how much to save for taxes
+freelance-tax	freelance-tax-105	tax owed on gig income
+currency-cash	currency-cash-101	count my tips jar coins by type
+currency-cash	currency-cash-102	total up my wallet notes and coins
+currency-cash	currency-cash-103	count coins for a school fundraiser
+currency-cash	currency-cash-104	split cash into envelopes by denomination
+currency-cash	currency-cash-105	count my savings jar every month
+elections	elections-101	ranked choice vote for team mascot
+elections	elections-102	approval voting for weekend chores
+elections	elections-103	ranked choice for book club pick
+elections	elections-104	score voting on pizza toppings
+elections	elections-105	ranked choice for vacation spot
+debate	debate-101	debate timers for two speakers
+debate	debate-102	track turns in a classroom discussion
+debate	debate-103	speech time split between teams
+debate	debate-104	speaker queue with countdown timer
+debate	debate-105	time each person in a panel talk
+choir	choir-101	choir rehearsal attendance by voice
+choir	choir-102	orchestra section seating chart
+choir	choir-103	band practice schedule with times
+choir	choir-104	choir song rotation list
+choir	choir-105	small group rehearsal budget tracker
+guitar	guitar-101	convert chords for alternate tuning
+guitar	guitar-102	find easier chord shapes for hard chords
+guitar	guitar-103	shift song key up or down
+guitar	guitar-104	map piano chords to guitar chords
+guitar	guitar-105	show chord fingerings for ukulele
+color-mix	color-mix-101	mix ink colors in ratio
+color-mix	color-mix-102	blend rgb values with opacity
+color-mix	color-mix-103	combine two paint colors half and half
+color-mix	color-mix-104	convert hsl to hex with contrast check
+color-mix	color-mix-105	mix dye colors in parts
+sewing	sewing-101	fabric needed for a quilt
+sewing	sewing-102	yarn needed for a sweater
+sewing	sewing-103	fabric for cushion covers
+sewing	sewing-104	fabric for a circle skirt
+sewing	sewing-105	how much bias tape to make
+woodwork	woodwork-101	pipe pieces from 6m stock
+woodwork	woodwork-102	fence slats from long timber
+woodwork	woodwork-103	glass strips from one sheet
+woodwork	woodwork-104	rope lengths from 50m coil
+woodwork	woodwork-105	metal rods from 3m bars
+home-inventory	home-inventory-101	track serial numbers of electronics at home
+home-inventory	home-inventory-102	insurance value of furniture and fixtures
+home-inventory	home-inventory-103	receipts for big home purchases stored
+home-inventory	home-inventory-104	which gadgets are still under warranty
+home-inventory	home-inventory-105	list jewelry with purchase prices

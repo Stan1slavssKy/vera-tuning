@@ -75,3 +75,107 @@ tally	b06-nohole	several counters	bird count tally by species	people counter in 
 score-history	b06-nohole	rounds and totals	card game scores by round	darts practice averages
 schedule-gen	b06-hole	schedule from rules	study schedule before an exam	medication schedule from start time
 countdowns	b06-hole	several dates, sorted	countdowns to my events	days until holidays list
+home-measure	b10-new	areas and amounts from room sizes	paint calculator for a room	floor tiles needed for a bathroom
+subscriptions	b10-new	recurring costs, renewal dates, totals	subscription tracker with monthly total	which subscriptions renew this week
+pet-care	b10-new	care log, next due date	dog feeding and walk log	cat vet visits and next vaccine
+plant-care	b10-new	per-item intervals, due today	houseplant watering schedule	plants that need water today
+sleep-log	b10-new	times across midnight, averages	sleep log with weekly average	bedtime and wake time tracker
+carbon-log	b10-new	per-entry factors, monthly sums	carbon footprint of my trips	co2 of my commute this week
+car-care	b10-new	odometer intervals, next service	car maintenance log	km until the next oil change
+watchlist	b10-new	list with status and rating	movies to watch list	tv series episode tracker
+garage-sale	b10-new	items marked sold, running total	garage sale price list	yard sale cash box total
+homework	b10-new	items by subject, due dates, hours	homework tracker by subject	study hours per subject this week
+practice-log	b10-new	minutes per day, weekly goal	instrument practice log	guitar practice minutes weekly goal
+time-zones	b10-new	times in other places	meeting time planner for three cities	what time is it for my friend abroad
+bill-estimate	b10-new	readings to costs, shares	electricity bill from meter readings	split the water bill by days stayed
+potluck	b10-new	sign-ups and counts	potluck sign-up who brings what	dinner guest list with rsvp
+shift-plan	b10-new	hours, rates, extra pay rules	overtime pay calculator	night shift pay for the week
+lent-items	b10-new	who has what, since when, overdue	things i lent to friends	who has my books right now
+trip-budget	b10-new	spending against a budget per day	daily spending log for a trip	trip budget left per day
+attendance	b10-new	per-person counts over sessions	class attendance with absences	who missed football practice
+grocery-list	b10-new	grouped list, check-off, kept items	grocery list by store section	shopping list that remembers items
+parking	b10-new	a place and a time remaining	where i parked and time paid until	parking meter minutes left
+health-log	b10-new	readings over days, average, change	blood pressure log with average	weight log change since day one
+time-tracking	b10-new	start/stop per project, billing	freelance time tracking with rate	timer per client and amount to bill
+reading-goal	b10-new	progress toward a yearly or dated goal	books read this year vs goal	pages per day to finish by a date
+savings-jar	b10-new	deposits toward a target, weeks left	savings jar for a new bike	how many weeks until i reach 500
+debt-payoff	b10-new	balances, payments, months to zero	credit card payoff planner	pay off debts smallest first
+commute-log	b10-new	times per weekday, averages	commute time log by weekday	bike vs bus commute times
+cooking-temps	b10-new	reference values, time by weight	meat doneness temperatures	roast cooking time by weight
+fishing-log	b10-new	catches with weight, season best	fishing catch log	biggest fish this season
+running-log	b10-new	distance, time, pace, weekly totals	running log with pace per km	weekly km compared to last week
+swim-laps	b10-new	tap to count, totals in meters	swim lap counter	swim sets and total distance
+allowance	b10-new	a balance with money in and out	kids allowance tracker	pocket money saved each week
+screen-time	b10-new	daily minutes against a limit	daily screen time log with limit	phone free hours each day
+meeting-cost	b10-new	people times rates times minutes	meeting cost calculator	what this meeting costs so far
+mileage-claim	b10-new	trips times a rate, totals	business mileage claim	work trips log for expenses
+wishlist	b10-new	items with price and priority	gift wishlist with prices	things to buy when on sale
+baby-growth	b10-new	measurements over time	baby height and weight log	growth since last checkup
+temperature-log	b10-new	readings with time, highest	fever temperature log	room temperature readings
+medicine-log	b10-new	doses taken, pills left	medicine log with doses taken	pills left in the pack
+garden-planner	b10-new	dates from sowing, harvest estimate	vegetable sowing calendar	days until harvest for my seeds
+bar-games	b10-new	scoring rules of a game	darts 501 counter	bowling score sheet with frames
+metronome	b10-none	close to a held-out family	beats per minute, tap tempo	metronome with bpm	tap tempo counter
+volunteer-hours	b10-new	hours per place toward a goal	volunteer hours log	hours toward my 40 hour goal
+lifting-log	b10-new	sets, reps, weight, personal best	lifting log with personal records	bench press progress
+aquarium	b10-new	readings against safe ranges	aquarium water test log	ph and nitrate within range
+bike-care	b10-new	distance since last service	bike chain lube reminder by km	bike service log
+game-night	b10-none	close to a held-out family	games played, winners, win counts	board game night winners	who won the most games
+kanban	b10-new	items moving between columns	to do doing done board	simple project task board
+action-items	b10-new	tasks with owner and due date	meeting action items	follow ups with owners
+dog-training	b10-new	attempts and success rate	dog training commands log	sit and stay success rate
+punch-card	b10-new	stamps toward a free item	coffee loyalty stamp card	tenth one free counter
+laundry	b10-new	timers and which load is where	laundry timer for washer and dryer	which load is in the machine
+caffeine-log	b10-new	amounts against a daily limit	caffeine intake today	coffee cups and mg of caffeine
+invoice	b10-new	line items, tax, total	invoice with items and tax	quote for a small job
+rent-due	b10-new	a monthly due day, paid or not	rent due date and paid status	monthly bills paid this month
+filament-log	b10-new	usage per job, amount left	3d printer filament usage log	grams of filament left on the spool
+plant-growth	b10-new	daily measurements, growth rate	seedling height log	how fast my plant is growing
+blood-sugar	b11-new	readings judged against ranges	blood sugar log with high and low	glucose readings by meal
+recipe-scale	b11-new	amounts scaled, units changed	scale a recipe to more people	halve my cake recipe
+bread-baking	b11-new	percentages, steps with times	sourdough hydration calculator	bread proofing steps with times
+coffee-brew	b11-new	ratios, pours by time	pour over ratio and timings	espresso shots log with taste
+chess-study	b11-new	results to ratings, win rates	elo after each game	chess results by opening
+darts	b11-new	scores down to zero, checkouts	darts 501 scorer	darts checkout helper
+bowling	b11-new	strikes and spares counted	bowling score sheet	bowling average of my games
+golf	b11-new	strokes against par, handicap	golf scorecard with par	golf handicap from last rounds
+spaced-repeat	b11-new	intervals that grow when right	words due for review today	study cards that come back later
+typing-code	b11-new	letters changed by rules	pig latin translator	secret message shift code
+zodiac	b11-new	dates to a sign or animal	chinese zodiac from birth year	star sign from birthday
+moon-phase	b11-new	cycles counted from a known day	moon phase today	days to the next full moon
+tide-cycle	b11-new	repeating cycles, next turn	next bin collection of three bins	which week is it a or b
+medication-taper	b11-new	doses that change by day	dose taper schedule	pill count until refill
+period-cycle	b11-new	cycle lengths, next estimate	cycle tracker with average length	next period estimate
+pregnancy	b11-new	weeks and days from a date	pregnancy week from due date	baby kick counter
+contraction-log	b11-new	gaps between entries	contraction timer with gaps	time between feeds
+headache-log	b11-new	counts by cause	headache log with most common trigger	allergy symptoms by day
+water-plants	b11-new	per item intervals, overdue ones	which plants are thirsty	fertilizer due by plant
+seed-start	b11-new	weeks counted back from a date	seed starting weeks before frost	when to sow my tomatoes
+compost	b11-new	ratio of two kinds	compost green to brown ratio	worm bin feeding log
+beehive	b11-new	inspections and what is due	beehive inspection log	honey harvest by hive
+chicken-eggs	b11-new	counts per day, rates	eggs per hen this week	egg log with best layer
+wine-cellar	b11-new	bottles with a window to drink	wine bottles to drink this year	beer tasting ratings
+board-games	b11-new	plays, winners, win rates	board game win rate by player	who won most this month
+secret-codes	b11-new	guesses with feedback	mastermind code breaker	guess the 4 digit code
+number-games	b11-new	arithmetic puzzles and results	make 24 from four numbers	nim game against phone
+word-ladder	b11-new	words checked by a rule	anagram game	word ladder one letter at a time
+trivia-duel	b11-new	two players, turns, scores	two player trivia	head to head math duel
+reaction	b11-new	times measured and compared	reaction time tester	tap fast when it turns green
+one-rep-max	b11-new	estimate from weight and reps	one rep max estimate	plates to load on the barbell
+calorie-burn	b11-new	per activity rates	calories burned by activity	steps to calories
+solar	b11-new	made against used	solar panel output log	days until panels pay off
+heating	b11-new	fuel used, days left	firewood left in days	oil tank days left
+wardrobe	b11-new	items, combinations, wear counts	outfit picker from my clothes	cost per wear of clothes
+travel-docs	b11-new	dates with a limit, days left	days left of visa free 90	passport and visa expiry
+jet-lag	b11-new	hours shifted per day	jet lag sleep shift plan	arrival time across time zones
+tip-pool	b11-new	shares by hours	split tips by hours worked	tip pool with roles
+freelance-tax	b11-new	brackets, amounts set aside	tax to set aside from invoices	progressive tax brackets calculator
+currency-cash	b11-new	coins and notes counted	count cash by notes and coins	change to give back
+elections	b11-new	ballots counted by a rule	ranked choice vote for dinner	approval voting for movie night
+debate	b11-new	speakers, times, turns	debate speaking times	meeting speaking time by person
+choir	b11-new	parts and people	choir attendance by voice	band setlist with total time
+guitar	b11-new	chords, transposing	transpose chords by semitones	capo chord helper
+color-mix	b11-new	parts and ratios	mix paint colors in ratio	hex to rgb with contrast
+sewing	b11-new	measurements to pieces	fabric needed for curtains	seam allowance calculator
+woodwork	b11-new	cuts from lengths	boards needed for shelves	cut list from 240 cm planks
+home-inventory	b11-new	values, warranties ending	warranty expiry of appliances	home inventory total value

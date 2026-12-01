@@ -1,0 +1,2 @@
+{"run": "b05", "label": "next-due-009", "task": "program-edit", "change": "Add a reminder notification when rotation is due", "verdict": "not made", "why": "a notification while the app is closed, refused everywhere else"}
+{"run": "b10r1", "label": "laundry-001", "task": "section-edit", "change": "Show time remaining as a notification badge on the app icon.", "verdict": "not made", "why": "a notification while the app is closed, refused everywhere else"}

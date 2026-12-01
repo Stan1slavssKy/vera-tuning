@@ -22,8 +22,11 @@ const {applyRepair} = loadVera('VeraRepair')
 const {compileVeraSource} = loadVera('VeraCompiler')
 
 const data = process.argv[2] || path.join(root, 'data', 'v1')
-const rows = ['train', 'validation', 'test'].flatMap(s => fs.existsSync(path.join(data, s + '.jsonl')) ?
-  fs.readFileSync(path.join(data, s + '.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : [])
+// Flat splits (data/v1), or those of each role (data/v2): a refusal may be in refine or, after a failure, in repair.
+const dirs = [data].concat(['language', 'refine', 'repair'].map(r => path.join(data, r)))
+const files = dirs.flatMap(d => ['train', 'validation', 'test'].map(s => path.join(d, s + '.jsonl'))).filter(f => fs.existsSync(f))
+if (files.length === 0) { console.error('no splits under ' + data + ' (gunzip -k them first?)'); process.exit(2) }
+const rows = files.flatMap(f => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)))
   .filter(r => r.metadata.task === 'section-edit' && r.metadata.turn === 'refine-decline')
 // Refusals read before (review.jsonl of an export) are checked too, so the file holds every one export may meet.
 const reviewFile = path.join(data, 'review.jsonl')

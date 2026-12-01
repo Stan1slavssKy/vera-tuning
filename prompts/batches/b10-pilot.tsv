@@ -1,0 +1,45 @@
+# family	label	prompt -- batch 10 pilot: new topics, written by Claude, two each (one plain, one as people type)
+home-measure	home-measure-p01	paint calculator for a room: wall sizes in meters, how many liters of paint
+home-measure	home-measure-p02	how many floor tiles do i need for a 3.2 x 2.5 m bathroom, tiles 30cm, plus 10% spare
+subscriptions	subscriptions-p01	subscription tracker with monthly total
+subscriptions	subscriptions-p02	list my subscriptions (netflix, gym, spotify...) and show which ones renew this week
+pet-care	pet-care-p01	dog feeding and walk log for today
+pet-care	pet-care-p02	keep track of my cat's vet visits and when the next vaccine is due
+plant-care	plant-care-p01	houseplant watering schedule: which plants need water today
+plant-care	plant-care-p02	i keep forgetting to water my plants, each one has its own number of days between waterings
+sleep-log	sleep-log-p01	sleep log with average hours this week
+sleep-log	sleep-log-p02	write down when i go to bed and wake up, tell me if i slept less than 7h
+carbon-log	carbon-log-p01	carbon footprint of my trips by car, bus and train this month
+carbon-log	carbon-log-p02	how much co2 did my commute make this week, i drive 18 km each way
+car-care	car-care-p01	car maintenance log, oil change every 10000 km
+car-care	car-care-p02	log my car services with the odometer reading and say how many km until the next one
+watchlist	watchlist-p01	movies to watch list, mark watched and rate them
+watchlist	watchlist-p02	tv series tracker: which episode am i on for each show
+garage-sale	garage-sale-p01	garage sale price list with a running total of what sold
+garage-sale	garage-sale-p02	yard sale: tap an item when it sells, show cash in the box
+homework	homework-p01	homework tracker by subject with due dates
+homework	homework-p02	how many hours did i study each subject this week, goal is 5 per subject
+practice-log	practice-log-p01	instrument practice log with total hours per instrument
+practice-log	practice-log-p02	guitar practice minutes each day, weekly goal 150 min, show what's left
+time-zones	time-zones-p01	meeting time planner for London, New York and Tokyo
+time-zones	time-zones-p02	when its 9 am here what time is it for my friend in sydney
+bill-estimate	bill-estimate-p01	electricity bill estimate from meter readings in kWh
+bill-estimate	bill-estimate-p02	split the water bill between flatmates by the number of days each one stayed
+potluck	potluck-p01	potluck sign-up: who brings what
+potluck	potluck-p02	dinner guest list with RSVP yes/no/maybe and a headcount
+shift-plan	shift-plan-p01	overtime pay: hours over 40 a week are paid 1.5x
+shift-plan	shift-plan-p02	night shift pay: hours after 10pm pay 25% more, show my pay for the week
+lent-items	lent-items-p01	tracker of things i lent to friends and when they should give them back
+lent-items	lent-items-p02	who has my books right now and since when
+trip-budget	trip-budget-p01	daily spending log for a 10 day trip with budget left per day
+trip-budget	trip-budget-p02	trip budget 1500 euro, log what i spend, how much can i still spend each day
+attendance	attendance-p01	class attendance with absence count per student
+attendance	attendance-p02	mark who came to football practice today, show who missed 3 or more
+grocery-list	grocery-list-p01	grocery list grouped by store section with check-off
+grocery-list	grocery-list-p02	shopping list, tap to cross off, items i buy often stay for next time
+parking	parking-p01	where i parked: level, spot and time paid until
+parking	parking-p02	parking meter reminder, how many minutes left on my ticket
+health-log	health-log-p01	blood pressure readings log with the average
+health-log	health-log-p02	log my weight every morning and show the change since the first day
+time-tracking	time-tracking-p01	time tracking for freelance projects with an hourly rate
+time-tracking	time-tracking-p02	start/stop timer per client and how much to bill them this month

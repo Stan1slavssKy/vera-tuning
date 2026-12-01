@@ -1,20 +1,135 @@
 #!/bin/bash
-# On a GPU machine: the exported data (data/v1) to a q4_k_m GGUF the phone can load.
+# On a Linux machine with NVIDIA GPUs, from a fresh clone: the base model and the two adapters the phone loads, one command.
 #
-#   MODEL=Qwen/Qwen2.5-Coder-0.5B-Instruct LLAMA=~/llama.cpp train/run.sh [extra train.py flags]
+#   SMOKE=1 train/run.sh        # FIRST: the whole chain in minutes (the 16 longest examples, 4 updates): memory, speed, GGUF
+#   train/run.sh                # then everything: setup, data, language, refine, repair, gguf
+#   STEP=refine train/run.sh    # one step: setup | data | language | refine | repair | gguf
 #
-# MODEL is a hub name or a local copy; LLAMA a llama.cpp checkout with build/bin/llama-quantize. Everything goes to
-# runs/<name>/ (git-ignored): prep/ (tokenized, train/prepare.py), the checkpoints, final/, model-f16.gguf, model-q4_k_m.gguf.
+# What is trained, and on what:
+#   1. language  Qwen3.5-0.8B itself, every parameter, on data/v2/language. This is the base.
+#   2. refine    a LoRA adapter (rank 16) over that base, on data/v2/refine. The base is not changed.
+#   3. repair    a second LoRA adapter over the same base, on data/v2/repair. Not over refine.
+# The sets are never mixed. On the phone the base is loaded once, and an adapter is switched on for a change (refine) or for what
+# failed (repair); a new section, chat and texts use the base alone.
+#
+# Result, in runs/out (or runs/smoke-out):  base-q4_k_m.gguf (~530 MB), refine-lora.gguf and repair-lora.gguf (~20 MB each).
+#
+# The base that the adapters stand on is the last epoch of language; another: BASE=runs/language/epoch-2 STEP=refine train/run.sh, then
+# the same BASE for repair and gguf (the adapters belong to the base they were trained on: a changed one needs both again).
+# The epoch of an adapter that is taken is its last; another: REFINE=runs/refine/epoch-2 STEP=gguf train/run.sh
+#
+# Uses every GPU it sees (CUDA_VISIBLE_DEVICES to choose), one process each, still 16 examples an update in all. Needs python3 >= 3.10
+# (with venv), git, cmake, a C++ compiler, ~40 GB of disk and a GPU with 24 GB (16 GB: MAX_LEN=8192, which leaves the longest examples
+# out, every home-screen widget among them). The base model comes from the Hugging Face hub (REVISION, 1.7 GB), or MODEL=/a/local/copy. language goes on from its last
+# checkpoint when started again; an adapter starts again from its beginning. Flags after the command go to train/train.py of the one
+# step given: STEP=language train/run.sh --lr 2e-5. FAST=1 takes the optimized kernels too (not needed, not checked).
+# LORA=16 is the adapters' rank.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-MODEL=${MODEL:-Qwen/Qwen2.5-Coder-0.5B-Instruct}
-LLAMA=${LLAMA:?set LLAMA to a llama.cpp checkout}
-NAME=${NAME:-sft-v1}
-OUT=runs/$NAME
-[ -x .venv/bin/python ] || { python3 -m venv .venv && .venv/bin/pip install -q -r train/requirements.txt; }
-for s in train validation test; do [ -f data/v1/$s.jsonl ] || gunzip -k data/v1/$s.jsonl.gz; done
-.venv/bin/python train/prepare.py --model "$MODEL" --data data/v1 --out $OUT/prep --max-len 16384
-.venv/bin/python train/train.py --model "$MODEL" --prep $OUT/prep --out $OUT "$@"
-PYTHONPATH=$LLAMA/gguf-py .venv/bin/python $LLAMA/convert_hf_to_gguf.py $OUT/final --outtype f16 --outfile $OUT/model-f16.gguf
-$LLAMA/build/bin/llama-quantize $OUT/model-f16.gguf $OUT/model-q4_k_m.gguf q4_k_m
-ls -la $OUT/*.gguf
+REPO=Qwen/Qwen3.5-0.8B
+REVISION=2fc06364715b967f1860aea9cf38778875588b17
+DATA=${DATA:-data/v2}
+MAX_LEN=${MAX_LEN:-16384}
+STEP=${STEP:-all}
+SMOKE=${SMOKE:-}
+LORA=${LORA:-16}
+P=$([ -n "$SMOKE" ] && echo smoke- || true)
+MODEL=${MODEL:-runs/base/Qwen3.5-0.8B}
+LLAMA=${LLAMA:-runs/llama.cpp}
+LLAMA_TAG=b10358  # the llama.cpp release whose convert_hf_to_gguf.py made this repo's GGUF (as train/mac.sh)
+PY=.venv/bin/python
+OUT=runs/${P}out
+case "$STEP" in all|setup|data|language|refine|repair|gguf) ;; *) echo "STEP is one of: setup data language refine repair gguf (or all)" >&2; exit 2 ;; esac
+[ "$STEP" != all ] || [ $# -eq 0 ] || { echo "extra flags go with one step: STEP=language|refine|repair train/run.sh ..." >&2; exit 2; }
+step() { [ "$STEP" = all ] || [ "$STEP" = "$1" ]; }
+
+# The last epoch a set was trained to; its final weights when there is none (a run cut short of one).
+last_of() {
+  local d
+  d=$(ls -d "runs/$P$1"/epoch-* 2>/dev/null | sort -V | tail -1 || true)
+  if [ -z "$d" ] && [ -d "runs/$P$1/final" ]; then d=runs/$P$1/final; fi
+  [ -n "$d" ] || { echo "nothing in runs/$P$1 yet: STEP=$1 train/run.sh first" >&2; exit 1; }
+  echo "$d"
+}
+
+# train_set NAME MODEL FLAG...
+train_set() {
+  local name=$1 model=$2
+  shift 2
+  local run=runs/$P$name gpus flags launch
+  $PY train/prepare.py --model "$model" --data "$DATA" --roles "$name" --out "$run/prep" --max-len "$MAX_LEN"
+  gpus=$($PY -c 'import torch; print(torch.cuda.device_count())')
+  flags=(--model "$model" --prep "$run/prep" --out "$run" --max-len "$MAX_LEN")
+  [ -z "$SMOKE" ] || flags+=(--limit 16 --longest --max-steps 4)
+  if [ "$gpus" -gt 1 ]; then launch=($PY -m torch.distributed.run --standalone --nproc_per_node "$gpus"); else launch=($PY); fi
+  mkdir -p "$run"
+  "${launch[@]}" train/train.py "${flags[@]}" "$@" 2>&1 | tee -a "$run/train.log"
+}
+
+if step setup; then
+  if [ ! -x $PY ]; then
+    python3 -m venv .venv
+    $PY -m pip install -q --upgrade pip
+    $PY -m pip install -q -r train/requirements.txt
+  fi
+  $PY - <<'EOF'
+import torch
+if not torch.cuda.is_available():
+    raise SystemExit(f'torch {torch.__version__} sees no GPU: install the CUDA build for this machine '
+                     '(https://pytorch.org/get-started/locally/) into .venv, or check the driver (nvidia-smi)')
+if not torch.cuda.is_bf16_supported():
+    raise SystemExit('this GPU does not compute in bf16')
+for i in range(torch.cuda.device_count()):
+    p = torch.cuda.get_device_properties(i)
+    print(f'GPU {i}: {p.name}, {p.total_memory / 2**30:.0f} GB')
+EOF
+  if [ -n "${FAST:-}" ]; then
+    # --no-deps: they must not bring another torch. A wrong build of them is caught by train.py's loss before training.
+    $PY -m pip install -q --no-deps flash-linear-attention causal-conv1d || echo 'the optimized kernels did not install: the plain ones are used, slower'
+  fi
+  if [ "$MODEL" = runs/base/Qwen3.5-0.8B ] && [ ! -f "$MODEL/config.json" ]; then
+    $PY - "$REPO" "$REVISION" "$MODEL" <<'EOF'
+import sys
+from huggingface_hub import snapshot_download
+snapshot_download(sys.argv[1], revision=sys.argv[2], local_dir=sys.argv[3])
+EOF
+  fi
+  if [ ! -x "$LLAMA/build/bin/llama-quantize" ]; then
+    [ -f "$LLAMA/convert_hf_to_gguf.py" ] || git clone -q --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp "$LLAMA"
+    cmake -S "$LLAMA" -B "$LLAMA/build" -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF >/dev/null
+    cmake --build "$LLAMA/build" --target llama-quantize -j "$(nproc)" >/dev/null
+  fi
+fi
+
+if step data; then
+  for name in language refine repair; do
+    $PY train/prepare.py --model "$MODEL" --data "$DATA" --roles "$name" --out "runs/$P$name/prep" --max-len "$MAX_LEN"
+  done
+fi
+
+if step language; then train_set language "$MODEL" "$@"; fi
+for name in refine repair; do
+  if step $name; then
+    base=${BASE:-$(last_of language)}
+    train_set $name "$base" --lora "$LORA" "$@"
+  fi
+done
+
+if step gguf; then
+  mkdir -p "$OUT"
+  base=${BASE:-$(last_of language)}
+  # --no-mtp: the base model's multi-token prediction block is not loaded, trained or saved; without the flag it is counted as a layer
+  # that is not there, and llama.cpp refuses the model.
+  PYTHONPATH=$LLAMA/gguf-py $PY "$LLAMA/convert_hf_to_gguf.py" "$base" --no-mtp --outtype f16 --outfile "$OUT/base-f16.gguf"
+  "$LLAMA/build/bin/llama-quantize" "$OUT/base-f16.gguf" "$OUT/base-q4_k_m.gguf" q4_k_m
+  rm -f "$OUT/base-f16.gguf"
+  for name in refine repair; do
+    case $name in refine) adapter=${REFINE:-$(last_of refine)} ;; repair) adapter=${REPAIR:-$(last_of repair)} ;; esac
+    # An adapter is only right over the base it was trained on.
+    trained_on=$($PY -c 'import json, sys; print(json.load(open(sys.argv[1] + "/adapter_config.json"))["base_model_name_or_path"])' "$adapter")
+    [ "$trained_on" = "$(realpath "$base")" ] || { echo "$adapter was trained over $trained_on, not over $base" >&2; exit 1; }
+    PYTHONPATH=$LLAMA/gguf-py $PY "$LLAMA/convert_lora_to_gguf.py" "$adapter" --base "$base" --outtype f16 --outfile "$OUT/$name-lora.gguf"
+  done
+  ls -la "$OUT"/*.gguf
+  echo "Done: $OUT -- base-q4_k_m.gguf, refine-lora.gguf, repair-lora.gguf"
+fi

@@ -1,0 +1,385 @@
+# family	label	prompt -- written by tools/gen-prompts.js from prompts/topics.tsv
+blood-sugar	blood-sugar-001	blood sugar log that flags readings over 180 and under 70
+blood-sugar	blood-sugar-002	i want to track glucose readings and see which meals spike them
+blood-sugar	blood-sugar-003	blood sugar diary that sorts readings into low normal and high
+blood-sugar	blood-sugar-004	something to log my sugar checks and count how many were out of range
+blood-sugar	blood-sugar-005	glucose log where i mark before and after meals and it highlights highs
+blood-sugar	blood-sugar-006	blood sugar tracker that shows my highest reading each day
+blood-sugar	blood-sugar-007	i want readings stored and a warning when two in a row are high
+blood-sugar	blood-sugar-008	sugar log that averages morning and evening checks separately
+recipe-scale	recipe-scale-001	scale a recipe up or down for a different number of servings
+recipe-scale	recipe-scale-002	i want to double my soup recipe and see the new amounts
+recipe-scale	recipe-scale-003	recipe converter that changes grams to cups and halves portions
+recipe-scale	recipe-scale-004	scale my bread recipe from 8 slices to 12 and show amounts
+recipe-scale	recipe-scale-005	something to cut a recipe in half when i only cook for two
+recipe-scale	recipe-scale-006	app that adjusts ingredient amounts when i change serving count
+recipe-scale	recipe-scale-007	make my curry recipe for 6 instead of 4 and convert units
+recipe-scale	recipe-scale-008	scale a cake recipe down to a smaller tin and show the weights
+bread-baking	bread-baking-001	i want a bread dough calculator that shows hydration percentage from flour and water weights
+bread-baking	bread-baking-002	something to track my sourdough starter feedings and tell me when it's ready to bake
+bread-baking	bread-baking-003	a bread recipe timer that lists each step with how long until the next one
+bread-baking	bread-baking-004	i want to log my loaves and see which ones rose the most by height
+bread-baking	bread-baking-005	an app that scales a bread recipe up or down by how many loaves i want
+bread-baking	bread-baking-006	something to decide if my dough is proofed enough based on how long it's been sitting
+bread-baking	bread-baking-007	a calculator that works out salt amount from the total flour weight at any percentage
+bread-baking	bread-baking-008	i want a step list for baking bread with countdown timers between each stage
+coffee-brew	coffee-brew-001	app for aeropress ratios with a timer that tells me when to stir and press
+coffee-brew	coffee-brew-002	i want a french press log that tracks grams of coffee to water and steep time
+coffee-brew	coffee-brew-003	cold brew concentrate calculator showing how much to dilute each batch
+coffee-brew	coffee-brew-004	track my espresso dial-in attempts and flag the best tasting one by my rating
+coffee-brew	coffee-brew-005	something to plan pour over pours by weight and show a countdown between them
+coffee-brew	coffee-brew-006	ratio helper for batch brewing that scales my recipe up to any liters i type
+coffee-brew	coffee-brew-007	log each coffee i brew and mark which grind setting gave the best cup
+coffee-brew	coffee-brew-008	moka pot ratio app that decides when i've used too much water for the basket
+chess-study	chess-study-001	i want an app that takes my chess results and shows my win rate by color
+chess-study	chess-study-002	something to log games and see my rating change after each one
+chess-study	chess-study-003	track my win rate against each opening as black
+chess-study	chess-study-004	app that records games and tells me my best and worst openings by score
+chess-study	chess-study-005	i want to see how my rating moves after wins and losses over a month
+chess-study	chess-study-006	something that sorts my games by result and shows which openings i lose most with
+chess-study	chess-study-007	log each game with opponent rating and show my score against higher rated players
+chess-study	chess-study-008	app to track chess results and show streak of wins and losses in order
+darts	darts-001	darts scorer that only counts scores under 180 and flags busts
+darts	darts-002	i want a darts app where double out is required to win
+darts	darts-003	cricket darts scorer that shows who has closed all numbers first
+darts	darts-004	darts practice app that tracks my average over 10 turns
+darts	darts-005	app to score 301 darts with a limit of 9 darts per leg
+darts	darts-006	darts scorer that sorts players by legs won and shows the leader
+darts	darts-007	something to count darts thrown and warn me when i pass 100 in a session
+darts	darts-008	question: which darts checkout should i use if i only have one dart left
+bowling	bowling-001	bowling score sheet that flags open frames
+bowling	bowling-002	track my bowling games and show average per game
+bowling	bowling-003	scorecard that counts strikes and spares but calls splits
+bowling	bowling-004	keep league bowling scores and show my handicap total
+bowling	bowling-005	bowling score app that tells me if i beat my best series
+bowling	bowling-006	i want a bowling log that shows spare conversion rate
+bowling	bowling-007	score my bowling games and order best to worst by series
+bowling	bowling-008	bowling tracker that warns me when i roll three opens in a row
+golf	golf-001	golf scorecard that adds my strokes and compares to par each hole
+golf	golf-002	i want to track my last 20 golf rounds and work out my handicap
+golf	golf-003	app to log golf scores and show which holes i played over par
+golf	golf-004	keep my golf scores and tell me my best round by score to par
+golf	golf-005	golf scoring where i enter par and strokes and it shows my total against par
+golf	golf-006	track golf rounds and show my average score versus par over last ten
+golf	golf-007	golf app that flags holes where i took more than two over par
+golf	golf-008	something to record golf scores and rank my five best rounds
+spaced-repeat	spaced-repeat-001	i want flashcards that come back later the more i get them right
+spaced-repeat	spaced-repeat-002	spaced repeat for vocabulary words, show only ones due today
+spaced-repeat	spaced-repeat-003	study cards that grow the gap each time i answer correctly
+spaced-repeat	spaced-repeat-004	something to quiz me and repeat wrong answers sooner than right ones
+spaced-repeat	spaced-repeat-005	i want my revision cards ordered so the ones i keep missing show first
+spaced-repeat	spaced-repeat-006	an app where facts i got right come back after longer and longer gaps
+spaced-repeat	spaced-repeat-007	flashcards that push the next review further out each time i nail it
+spaced-repeat	spaced-repeat-008	i want a deck that hides cards i know and keeps drilling the ones i miss
+typing-code	typing-code-001	something to turn words into backwards talk by flipping the letters of each word
+typing-code	typing-code-002	i want an app that shifts each letter three spots down the alphabet to make a secret code
+typing-code	typing-code-003	text encoder that swaps every vowel for the next one so messages look scrambled
+typing-code	typing-code-004	app that turns my sentence into pig latin by moving first letters to the end
+typing-code	typing-code-005	something that replaces each letter with its number in the alphabet to hide a message
+typing-code	typing-code-006	make a code where every letter becomes the one after it and spaces stay put
+typing-code	typing-code-007	i want to type a message and see it in leetspeak with numbers for letters
+typing-code	typing-code-008	app that reverses the whole sentence letter by letter word order kept
+zodiac	zodiac-001	i want an app that tells me my chinese zodiac animal from my birth year
+zodiac	zodiac-002	star sign from my birthday please, just type the date and it shows the sign
+zodiac	zodiac-003	something to work out my zodiac sign from the day and month i was born
+zodiac	zodiac-004	app that shows which chinese animal i am based on the year i was born
+zodiac	zodiac-005	give me my western star sign, i enter my birthday
+zodiac	zodiac-006	which zodiac sign am i, using just my date of birth
+zodiac	zodiac-007	i want it to tell me the animal for any year i type in
+zodiac	zodiac-008	enter a birthday and it says the sign, also whether i'm an early or late one
+moon-phase	moon-phase-001	show the moon phase for any date i pick
+moon-phase	moon-phase-002	days until the next new moon from today
+moon-phase	moon-phase-003	what moon phase was it on my birthday
+moon-phase	moon-phase-004	count lunar cycles from a date i enter
+moon-phase	moon-phase-005	next full moon date and how many days away
+moon-phase	moon-phase-006	moon phase name for each day this month
+moon-phase	moon-phase-007	tell me the phase and percent lit for tonight
+moon-phase	moon-phase-008	how many days since the last full moon
+tide-cycle	tide-cycle-001	i want an app that shows which of my two workout routines is next today, routine a or b, switching every other day
+tide-cycle	tide-cycle-002	something to tell me which of three laundry loads is due next in rotation
+tide-cycle	tide-cycle-003	app that tracks my four-week meal plan rotation and shows which week it is now
+tide-cycle	tide-cycle-004	which of my two car service intervals is next, every 6 months or 12 months
+tide-cycle	tide-cycle-005	i want to see the next turn in a repeating 3-day watering cycle for my plants
+tide-cycle	tide-cycle-006	app that shows whose turn it is in a 4-person chore rota, cycling daily
+tide-cycle	tide-cycle-007	something that tells me if it's an a week or b week for my kids school lunches
+tide-cycle	tide-cycle-008	app to track a repeating 10-day medication break cycle and show the next rest day
+medication-taper	medication-taper-001	i want a taper plan that drops my dose a little each day and shows the date i stop
+medication-taper	medication-taper-002	app that makes a taper schedule where i lower the dose every third day until zero
+medication-taper	medication-taper-003	i want a pill count that tells me when i run out if i take fewer each week
+medication-taper	medication-taper-004	something to work out how many days my supply lasts when the dose goes down weekly
+medication-taper	medication-taper-005	a schedule that shows my morning and evening doses stepping down over 8 weeks
+medication-taper	medication-taper-006	i want to see each day's dose and have it flagged when it hits the halfway point
+medication-taper	medication-taper-007	make a taper where i cut by a quarter pill every 5 days and show each step
+medication-taper	medication-taper-008	app that counts down my leftover pills as the daily dose tapers off
+period-cycle	period-cycle-001	i want a period tracker that averages my last few cycle lengths and shows the next date
+period-cycle	period-cycle-002	cycle tracker where i log start dates and it works out my average length and next period
+period-cycle	period-cycle-003	something to track my periods, it should count days since last one and estimate the next
+period-cycle	period-cycle-004	period app, put in each start date, it shows my usual gap and when the next is due
+period-cycle	period-cycle-005	track my cycle start days and tell me my longest and shortest gaps and the next one
+period-cycle	period-cycle-006	i want an app that takes my period dates and predicts the next using the average of the last three
+period-cycle	period-cycle-007	period log that flags a cycle as late if it goes past my average by a few days
+period-cycle	period-cycle-008	cycle diary, show days between periods and warn me when a gap is way longer than usual
+pregnancy	pregnancy-001	how far along am i from my due date, show weeks and days
+pregnancy	pregnancy-002	i want something to count baby kicks and tell me if it's enough in two hours
+pregnancy	pregnancy-003	show my pregnancy week and day from the date i got pregnant
+pregnancy	pregnancy-004	app that tracks contractions and tells me when they're close enough to go in
+pregnancy	pregnancy-005	i want a kick counter where i tap and it decides if i should call the midwife
+pregnancy	pregnancy-006	work out how many weeks and days pregnant i am from my last period date
+pregnancy	pregnancy-007	something to log my weight each week of pregnancy and flag if i gain too fast
+pregnancy	pregnancy-008	count my baby's movements in an hour and tell me if it's below the safe number
+contraction-log	contraction-log-001	contraction timer that shows gaps between each one
+contraction-log	contraction-log-002	log feeds and show time since last feed
+contraction-log	contraction-log-003	track contractions and tell me when they are five minutes apart
+contraction-log	contraction-log-004	something to log start and end times and work out the gap
+contraction-log	contraction-log-005	i want to record each contraction and see the spacing
+contraction-log	contraction-log-006	baby kick counter that spaces sessions an hour apart
+contraction-log	contraction-log-007	log tightenings and show average gap over the last hour
+contraction-log	contraction-log-008	simple timer that stores gaps between entries and flags regular ones
+headache-log	headache-log-001	headache log that ranks my top three triggers each month
+headache-log	headache-log-002	i want a headache diary that shows which cause happens most on weekends
+headache-log	headache-log-003	track headaches and flag any cause that hits more than three times a week
+headache-log	headache-log-004	headache log sorted by how bad each one was, worst first
+headache-log	headache-log-005	something to log headaches and tell me my worst day of the week for them
+headache-log	headache-log-006	headache tracker that only counts ones over a 5 and shows the usual cause
+headache-log	headache-log-007	log my headaches with a cause and show the top cause for each week
+headache-log	headache-log-008	i want a headache log that hides causes with fewer than two entries
+water-plants	water-plants-001	which plants are overdue for water based on each one's days since last watered
+water-plants	water-plants-002	i want a plant watering list that flags anything past its own interval
+water-plants	water-plants-003	something to track when i last watered each plant and show thirsty ones first
+water-plants	water-plants-004	plant care log sorted by how overdue each plant is for water
+water-plants	water-plants-005	show plants needing water where each has its own days limit
+water-plants	water-plants-006	which of my plants are due for fertilizer based on weeks since fed
+water-plants	water-plants-007	a list of houseplants with watering gaps and a red mark when overdue
+water-plants	water-plants-008	something to decide which plants to water today by each plant's schedule
+seed-start	seed-start-001	when to start my pepper seeds counting back from last frost date
+seed-start	seed-start-002	i want to know how many weeks before a date to plant garlic
+seed-start	seed-start-003	something to count back weeks from a wedding date for flower bulbs
+seed-start	seed-start-004	bare list: seed name, weeks before frost, planting day shown
+seed-start	seed-start-005	how early should i start seeds before the frost date
+seed-start	seed-start-006	count back from a set date and show which seeds to start each week
+seed-start	seed-start-007	i want a sow schedule that works backward from my last frost day
+seed-start	seed-start-008	remind me how many weeks ahead to begin tomato and basil seeds
+compost	compost-001	compost bin app that shows green to brown ratio and tells me when it's off
+compost	compost-002	i want to log what i add to my compost and see if greens outweigh browns
+compost	compost-003	track kitchen scraps and dry leaves so my pile stays two parts brown one part green
+compost	compost-004	something to record worm bin feedings and flag when i've fed them too often
+compost	compost-005	compost log that counts green items vs brown items and warns when greens pile up
+compost	compost-006	keep a tally of grass clippings and cardboard so the mix stays balanced
+compost	compost-007	i want to enter each addition and have it decide if i need more browns
+compost	compost-008	worm bin diary that shows days since last feeding and stops me overfeeding
+beehive	beehive-001	beehive inspection log that flags any hive not checked in 14 days
+beehive	beehive-002	i want a hive log that sorts hives by days since last inspection
+beehive	beehive-003	beekeeping notes with hives due for inspection today
+beehive	beehive-004	track hive inspections and show which hives are overdue
+beehive	beehive-005	hive record app that warns when a queen check is past due
+beehive	beehive-006	log swarm checks per hive and list the ones not seen in 10 days
+beehive	beehive-007	i want hive inspections ordered oldest first with overdue marked
+beehive	beehive-008	hive health notes where anything flagged gets shown at the top
+chicken-eggs	chicken-eggs-001	i want to log eggs each day and see which hen laid the most this week
+chicken-eggs	chicken-eggs-002	something to track daily egg counts with a running weekly total and flag my best layer
+chicken-eggs	chicken-eggs-003	egg log where i type each hen's eggs and it shows the top producer
+chicken-eggs	chicken-eggs-004	track eggs collected per day and work out the average per hen
+chicken-eggs	chicken-eggs-005	i want to record eggs by hen and see who is below half the flock average
+chicken-eggs	chicken-eggs-006	egg count app that sorts hens from best to worst layer each week
+chicken-eggs	chicken-eggs-007	log morning and evening eggs per hen and show a daily rate
+chicken-eggs	chicken-eggs-008	something to compare this week's eggs per hen against last week
+wine-cellar	wine-cellar-001	i want a wine cellar app that shows which bottles are ready to drink this year
+wine-cellar	wine-cellar-002	bottles i should open before they go past their window
+wine-cellar	wine-cellar-003	something to track my wine bottles and flag the ones past their peak
+wine-cellar	wine-cellar-004	list of wines sorted by drink-from date with ones to open first on top
+wine-cellar	wine-cellar-005	wine log where each bottle has a start and end year and shows ready now
+wine-cellar	wine-cellar-006	which of my bottles need drinking this month, sorted oldest window first
+wine-cellar	wine-cellar-007	a cellar app that hides bottles still too young and only shows ready ones
+wine-cellar	wine-cellar-008	track bottles with a year range and count how many are drinkable
+board-games	board-games-001	track who wins each board game night and show win rate per player
+board-games	board-games-002	board game scores where highest score wins and ties count as draws
+board-games	board-games-003	log game plays and show which player has best win percentage
+board-games	board-games-004	keep a list of games and who won, rank players by total wins
+board-games	board-games-005	board game tracker that only counts games with 3 or more players
+board-games	board-games-006	i want to record winners and see who has the longest win streak
+board-games	board-games-007	track plays per game and show which game gets played most often
+board-games	board-games-008	record each game result, show win rate but ignore the first 5 games
+secret-codes	secret-codes-001	guess my 4 color code, tell me how many are right and how many in the right spot
+secret-codes	secret-codes-002	i want a word code game where i get told which letters are correct but not where
+secret-codes	secret-codes-003	make a number code breaker where each guess says higher or lower for each digit
+secret-codes	secret-codes-004	something to crack a 5 symbol code using only how many symbols are right
+secret-codes	secret-codes-005	guess the secret 3 digit pin, feedback says how many digits match exactly
+secret-codes	secret-codes-006	i want a code game with 4 shapes, tells me count of correct shapes and correct positions
+secret-codes	secret-codes-007	password cracking game: guess the 4 letter code, each try shows which letters belong
+secret-codes	secret-codes-008	a lock code game where wrong guesses tell me how many numbers are in the code at all
+number-games	number-games-001	make 24 from four numbers i type in, tell me if it's possible
+number-games	number-games-002	nim game against phone with a pile size i choose
+number-games	number-games-003	guess my number game where phone narrows it with higher lower
+number-games	number-games-004	enter five numbers and game finds which add to a target
+number-games	number-games-005	quick maths quiz where i set how many questions and time
+number-games	number-games-006	make 100 from six digits, show one solution or say none
+number-games	number-games-007	phone picks a secret three digit code, i guess, count bulls and cows
+number-games	number-games-008	dice roll game where i set how many dice and what total wins
+word-ladder	word-ladder-001	word ladder app where i type a start word and end word and it checks each step is one letter apart
+word-ladder	word-ladder-002	a game where you change one letter at a time to get from one word to another and it tells me if my step is wrong
+word-ladder	word-ladder-003	make a word chain thing that only accepts real words of the same length differing by a single letter
+word-ladder	word-ladder-004	i want a word ladder that shows a hint when i get stuck and counts my moves
+word-ladder	word-ladder-005	something to build word ladders in and it tells me the shortest number of steps between two words
+word-ladder	word-ladder-006	word ladder game that rejects a word if it is not the same length or changes more than one letter
+word-ladder	word-ladder-007	app where two players each type a word and it decides if a ladder can connect them
+word-ladder	word-ladder-008	check my chain of words and tell me the exact step where the ladder broke
+trivia-duel	trivia-duel-001	two player trivia game where questions get harder each round
+trivia-duel	trivia-duel-002	i want a quiz duel for two people keeping score on one phone
+trivia-duel	trivia-duel-003	head to head trivia where wrong answers pass the turn
+trivia-duel	trivia-duel-004	something to play with a friend: category quiz, first to five wins
+trivia-duel	trivia-duel-005	two player quiz night, 10 questions, closest score shows winner
+trivia-duel	trivia-duel-006	bare bones: question bank, two names, alternating turns, scores, end screen
+trivia-duel	trivia-duel-007	trivia duel but each player picks their own category before starting
+trivia-duel	trivia-duel-008	i want a two player quiz where you lose a point for answering too slow
+reaction	reaction-001	tap when the screen flashes, show my best and worst times
+reaction	reaction-002	how fast am i? tap the circle as soon as it appears
+reaction	reaction-003	a reflex game that tells me my average of ten tries
+reaction	reaction-004	something to test my reaction speed and rank each attempt
+reaction	reaction-005	i want a tap-fast test, only count taps under a quarter second
+reaction	reaction-006	green dot appears, tap quick, save my fastest reaction
+reaction	reaction-007	reaction timer that shows slowest and fastest taps side by side
+reaction	reaction-008	measure how long i take to tap, warn me if over a second
+one-rep-max	one-rep-max-001	estimate my one rep max from the weight and reps i type in
+one-rep-max	one-rep-max-002	i want something to figure out how much i could lift once from a set i did
+one-rep-max	one-rep-max-003	max lift calculator that caps reps at 10 for accuracy
+one-rep-max	one-rep-max-004	show my estimated 1rm and round it down to the nearest 5
+one-rep-max	one-rep-max-005	i want to type weight and reps and see my strength score
+one-rep-max	one-rep-max-006	estimate one rep max but warn me if reps are over 12
+one-rep-max	one-rep-max-007	one rep max thing that also shows percentage table for training
+one-rep-max	one-rep-max-008	give me my max from a set, but only count full reps
+calorie-burn	calorie-burn-001	calorie burn per activity with my own rates for each one
+calorie-burn	calorie-burn-002	something to log activities and show calories burned using rates i set
+calorie-burn	calorie-burn-003	i want a daily calorie burn tally from activities and minutes at my own rates
+calorie-burn	calorie-burn-004	app that adds up calories by activity where each has a fixed rate
+calorie-burn	calorie-burn-005	track workouts and show calories burned, sorted highest first
+calorie-burn	calorie-burn-006	calorie burn tracker where i enter minutes and it uses my per minute rates
+calorie-burn	calorie-burn-007	show which activity burned most today from my saved rates
+calorie-burn	calorie-burn-008	log activities, multiply minutes by my rate, total the day
+solar	solar-001	log solar output each day and show the best day this month
+solar	solar-002	track panels vs what we use and tell me when we made more than we used
+solar	solar-003	i want a log of sunny days and how much power we made
+solar	solar-004	something to compare morning and evening solar readings and mark the higher
+solar	solar-005	record meter readings and flag any day we used more than we generated
+solar	solar-006	keep a list of panel readings and show the total we saved this week
+solar	solar-007	i want to type daily solar made and used, and see the running gap
+solar	solar-008	track output and if it drops below last week show a warning
+heating	heating-001	how many days of firewood i have left based on daily use
+heating	heating-002	logs left and burning two a day, when do i run out
+heating	heating-003	coal sacks left, show days remaining at my rate
+heating	heating-004	i want to track how many days my kerosene lasts
+heating	heating-005	pellets in the hopper, days left if i burn a set amount
+heating	heating-006	show me days of heating oil left from tank level and daily use
+heating	heating-007	wood stove: cords left and days until empty
+heating	heating-008	how long will my briquettes last at so many per evening
+wardrobe	wardrobe-001	app that picks my outfit from clothes i haven't worn in 10 days, lower case list
+wardrobe	wardrobe-002	i want a thing that tracks wear count per item and flags anything over 30 wears
+wardrobe	wardrobe-003	something to log every outfit and tell me which items i never combine
+wardrobe	wardrobe-004	tell me cost per wear, only count items i've worn at least 3 times
+wardrobe	wardrobe-005	app that ranks my clothes by how long since last worn and shows top 5
+wardrobe	wardrobe-006	wardrobe app: mark items as work or weekend, only suggest matching sets
+wardrobe	wardrobe-007	i want it to block repeating the same outfit within 7 days
+wardrobe	wardrobe-008	list my clothes sorted by wear count, show the ones under 5 first
+travel-docs	travel-docs-001	days left before my travel insurance runs out, show dates
+travel-docs	travel-docs-002	passport expiry countdown for family, warn when under 6 months left
+travel-docs	travel-docs-003	count days left on my 30 day tourist visa from the date i entered
+travel-docs	travel-docs-004	track my 90 day schengen limit and show days remaining
+travel-docs	travel-docs-005	when my visa expires, sorted by soonest first
+travel-docs	travel-docs-006	list of trips with days left until each one starts
+travel-docs	travel-docs-007	remind me flights where check in opens before the date
+travel-docs	travel-docs-008	how many days left until my passport needs renewing for travel
+jet-lag	jet-lag-001	something to work out my jet lag bedtime shift each day after a 9 hour flight
+jet-lag	jet-lag-002	jet lag plan showing what time to sleep each night until i adjust
+jet-lag	jet-lag-003	i want an app that tells me how many hours to shift my sleep per day for a 6 hour time difference
+jet-lag	jet-lag-004	how many days until my body clock catches up after flying across 8 time zones
+jet-lag	jet-lag-005	jet lag helper: bedtime moves 1 hour later each night till i reach the new zone
+jet-lag	jet-lag-006	app that plans my sleep and wake times over a week to beat a 5 hour jet lag
+jet-lag	jet-lag-007	bare list: hours difference, shift per day, days to adjust, new bedtime each night
+jet-lag	jet-lag-008	i want something to split a 7 hour time change into daily sleep shifts and show the schedule
+tip-pool	tip-pool-001	i want an app to split tips by hours worked each shift
+tip-pool	tip-pool-002	tip pool where each role gets a different share
+tip-pool	tip-pool-003	something to divide tip money by hours and show who gets most
+tip-pool	tip-pool-004	split tips by hours and keep a record per night
+tip-pool	tip-pool-005	app that pools tips and shares by hours, rounding down to whole dollars
+tip-pool	tip-pool-006	i want to enter hours and tips and see everyone's cut by rule
+tip-pool	tip-pool-007	split tips by hours but anyone under four hours gets nothing
+tip-pool	tip-pool-008	divide the tip pool by hours, show top earner first
+freelance-tax	freelance-tax-001	i want an app that works out how much tax to set aside from each invoice i type in
+freelance-tax	freelance-tax-002	something to calculate my freelance tax bracket from a yearly income i enter
+freelance-tax	freelance-tax-003	app that splits my income into tax brackets and shows what i owe in each
+freelance-tax	freelance-tax-004	i want to type invoices and see a running total i should keep for tax
+freelance-tax	freelance-tax-005	calculate how much of each payment is mine after tax set aside
+freelance-tax	freelance-tax-006	app that takes my monthly earnings and tells me the tax portion to hold back
+freelance-tax	freelance-tax-007	something that shows which tax bracket i land in from what i earn
+freelance-tax	freelance-tax-008	i want to enter several jobs income and see combined tax owed by bracket
+currency-cash	currency-cash-001	count my cash by notes and coins and show total
+currency-cash	currency-cash-002	i want to add up coins and notes and see the sum
+currency-cash	currency-cash-003	track notes and coins in my wallet with a running total
+currency-cash	currency-cash-004	work out change to give from a price and cash handed over
+currency-cash	currency-cash-005	sort coins into piles by value and total each pile
+currency-cash	currency-cash-006	something to count mixed notes and coins and tell me the grand total
+currency-cash	currency-cash-007	how many ways can i make an amount using coins and notes
+currency-cash	currency-cash-008	add coins and notes but only count notes over a set value
+elections	elections-001	ranked choice vote for our group trip destination, drop lowest each round
+elections	elections-002	i want approval voting for three book club picks, show which gets most marks
+elections	elections-003	something to run a ranked ballot for office snacks and show winner after eliminations
+elections	elections-004	vote for team names, each person ranks three, remove the one with fewest firsts
+elections	elections-005	i want a ballot where we each pick up to two lunch spots, tally and show the top
+elections	elections-006	ranked choice for which chore chart rotation wins, show round by round
+elections	elections-007	we each rank four party themes, eliminate last place until one has majority
+elections	elections-008	approval vote on five meeting times, count yes marks and flag any tie
+debate	debate-001	debate timer that gives each speaker equal time and warns at 30 seconds left
+debate	debate-002	i want a debate app that tracks turns and only lets the next speaker go after the last one
+debate	debate-003	something to time two sides of an argument with a fixed limit per turn and a bell at the end
+debate	debate-004	a debate timer where each person gets 2 minutes and the app cuts them off automatically
+debate	debate-005	keep speaking order and time for a classroom debate, show who has spoken and who is left
+debate	debate-006	i want to set a total debate time and have it split evenly between however many speakers i add
+debate	debate-007	debate app that flags anyone who goes over their turn by more than ten seconds
+debate	debate-008	time keeper for a debate with an opening round and a closing round, different limits each
+choir	choir-001	choir app that sorts members into voice parts by the range they type
+choir	choir-002	keep track of which choristers showed up to rehearsal and flag anyone under 80 percent
+choir	choir-003	i want something to split our singers into soprano alto tenor bass and show how many per part
+choir	choir-004	list of choir songs with how many times we have sung each one, order by most sung
+choir	choir-005	track each singer's voice part and warn when a part has fewer than three people
+choir	choir-006	choir rehearsal planner that gives each song a slot based on how long it runs, total under 90 minutes
+choir	choir-007	something that ranks choir members by attendance streak and shows the longest current streak
+choir	choir-008	sort our hymn list by how many parts they have, show only the four part ones
+guitar	guitar-001	i want to see what chords become if i put the capo on fret 3
+guitar	guitar-002	something to transpose a chord list up or down by any number of semitones
+guitar	guitar-003	show guitar chords for a song but shifted down 2 steps cause singer is lower
+guitar	guitar-004	a chord helper where i type chords and it tells me capo position for easier shapes
+guitar	guitar-005	i need an app that turns sharp chords into flat ones and can shift keys
+guitar	guitar-006	put in my chords and a semitone number and show the new chords in order
+guitar	guitar-007	something that tells me what capo fret makes these hard chords playable as open chords
+guitar	guitar-008	transpose all chords in my list by minus one semitone and show both versions
+color-mix	color-mix-001	mix two paint colors in a 3 to 2 ratio and show the result
+color-mix	color-mix-002	i want to blend colors by parts like 4 parts blue 1 part white
+color-mix	color-mix-003	something to combine two colors at a chosen ratio and preview it
+color-mix	color-mix-004	color mixer where i set how many parts of each color to use
+color-mix	color-mix-005	how do i get the shade if i mix 5 parts yellow with 2 parts red
+color-mix	color-mix-006	convert hex to rgb and tell me if text on it should be black or white
+color-mix	color-mix-007	hex to rgb converter that flags low contrast for readable text
+color-mix	color-mix-008	enter a hex color and see rgb values plus whether white or black text shows better
+sewing	sewing-001	app that tells me how many squares of fabric to cut for a quilt of set size
+sewing	sewing-002	something to work out binding strips needed from quilt edge length and strip width
+sewing	sewing-003	how many yards of fabric for a dress given chest and length measurements
+sewing	sewing-004	thing that decides if my scrap is big enough for a pattern piece
+sewing	sewing-005	i want a calculator for bias tape length from a circle's circumference
+sewing	sewing-006	app that sorts my fabric stash by size and shows what fits a project
+sewing	sewing-007	convert body measurements into pattern sizes across a chart i set
+sewing	sewing-008	how much elastic i need for a waistband based on waist measurement and overlap
+woodwork	woodwork-001	i want a cut list for shelves from 240 cm planks showing how many boards i need
+woodwork	woodwork-002	work out how many 180 cm boards i need for a list of shelf lengths with as little waste as possible
+woodwork	woodwork-003	something to decide which cuts come off each plank and how many planks to buy
+woodwork	woodwork-004	bare list: plank length, cut lengths, kerf width, waste per plank
+woodwork	woodwork-005	app that tells me if my cuts all fit on the planks i already have
+woodwork	woodwork-006	i have 6 boards of 200 cm, sort my shelf pieces onto them and count what's left over
+woodwork	woodwork-007	plan cuts for 12 shelves but only buy more timber when the offcuts can't cover a piece
+woodwork	woodwork-008	which plank should each cut go on so the leftover pieces stay long enough to reuse
+home-inventory	home-inventory-001	app to list home items with value and warranty end date, show total value of items still under warranty
+home-inventory	home-inventory-002	home inventory where i add each item cost and warranty months, it works out which warranties end this year
+home-inventory	home-inventory-003	something to track appliances, their purchase price and warranty expiry, and tell me total value covered
+home-inventory	home-inventory-004	list my furniture with price and warranty date, sort by soonest warranty ending and show total value
+home-inventory	home-inventory-005	i want a home inventory that flags items whose warranty ends within 60 days and sums their values
+home-inventory	home-inventory-006	app showing all my stuff with value, warranty end date, and a running total of expired versus active
+home-inventory	home-inventory-007	track items in my house, each with a value and warranty length, it decides which are still covered
+home-inventory	home-inventory-008	home inventory list where i type item, price, warranty end month, and it shows total per room
