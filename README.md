@@ -52,6 +52,8 @@ teacher's to them.
 
 ## Training
 
+Step by step, with choosing an epoch and what to do when it fails: [docs/training.md](docs/training.md), section 6.
+
 On a Linux machine with NVIDIA GPUs, from a fresh clone:
 
 ```bash

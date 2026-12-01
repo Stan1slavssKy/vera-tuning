@@ -178,6 +178,67 @@ Needs Linux, an NVIDIA GPU with 24 GB (16 GB: `MAX_LEN=8192`, which leaves out e
 
 The result is in `runs/out`: `base-q4_k_m.gguf` (~530 MB), `refine-lora.gguf` and `repair-lora.gguf` (~20 MB each, fp16). The llama.cpp converter is pinned to b10358.
 
+### Step by step
+
+On the GPU machine, from a fresh clone:
+
+```bash
+git clone -b data-v2 https://github.com/Stan1slavssKy/vera-tuning && cd vera-tuning
+SMOKE=1 train/run.sh          # 1. memory, speed and every conversion, on the 16 longest examples; ends with "Done: runs/smoke-out"
+STEP=setup train/run.sh       # 2. the environment, the base model, llama.cpp (the smoke run did most of it)
+STEP=language train/run.sh    # 3. the base; prepares its data itself
+```
+
+4. **Choose the base's epoch.** `train/run.sh` by itself takes the last one. The previous model's lowest validation loss was at its second epoch and the third was
+   worse, but the loss has misled before, so ask each what it answers. Each epoch as a file for llama.cpp:
+
+   ```bash
+   for n in 1 2 3; do
+     PYTHONPATH=runs/llama.cpp/gguf-py .venv/bin/python runs/llama.cpp/convert_hf_to_gguf.py runs/language/epoch-$n --no-mtp --outtype f16 --outfile e$n-f16.gguf
+     runs/llama.cpp/build/bin/llama-quantize e$n-f16.gguf language-epoch-$n-q4_k_m.gguf q4_k_m && rm e$n-f16.gguf
+   done
+   ```
+
+   Serve one with `llama-server -m language-epoch-1-q4_k_m.gguf -c 32768 -np 2 --port 8091` (llama.cpp b10358; to build it add `-DLLAMA_BUILD_SERVER=ON
+   -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF` to cmake) and, where the app's working copy and `capture/` are (section 10), run
+
+   ```bash
+   node eval/run.js --local http://127.0.0.1:8091 -o eval/results/language-epoch-1 --role language
+   ```
+
+   Only `--role language`: the base is trained on nothing else, so changes and repairs say nothing about it yet. Use the code tasks (`--task section,widget,catalogue-hole`) if
+   time is short. On a computer's CPU a request took over a minute with the previous model; the server may run on the GPU machine, reached through `ssh -L 8091:localhost:8091`
+   (not tried). Run nothing else beside it on a CPU: it starves.
+
+5. **Train the adapters over that epoch, and put the files together:**
+
+   ```bash
+   BASE=runs/language/epoch-2 STEP=refine train/run.sh
+   BASE=runs/language/epoch-2 STEP=repair train/run.sh
+   BASE=runs/language/epoch-2 STEP=gguf train/run.sh     # runs/out: three files; REFINE= and REPAIR= for another epoch of an adapter
+   ```
+
+   The same `BASE` in all three: the last refuses an adapter of another base.
+
+6. **Judge the whole:** `llama-server -m runs/out/base-q4_k_m.gguf --lora runs/out/refine-lora.gguf,runs/out/repair-lora.gguf --lora-init-without-apply -c 32768 -np 2 --port 8091`, then
+   `node eval/run.js --local ... -o eval/results/NAME` and `node eval/scenarios.js --local ... -o eval/results/NAME` (section 8).
+
+To skip the choice, `train/run.sh` alone does steps 2, 3, 5 with the last epoch.
+
+### When something fails
+
+| what is seen | what it means |
+|---|---|
+| `sees no GPU` or `does not compute in bf16` | the wrong PyTorch build or a GPU too old; nothing was trained |
+| out of memory | `MAX_LEN=8192` (loses every widget), or a GPU with more memory; a smoke run shows it in minutes |
+| `the loss before training is ...` above 2.5 | the model is not what it should be: remove flash-linear-attention and causal_conv1d from `.venv`, run again |
+| `the validation loss did not fall: do not use this model` | the run is kept, but the model is no better than it began: check the data, then the learning rate |
+| `has a checkpoint of other data` | the data changed since: move `runs/<set>` away and start again |
+| `was trained over ..., not over ...` | the adapter belongs to another base: give the same `BASE`, or train the adapter again |
+| interrupted | `STEP=language` goes on from its last checkpoint; an adapter starts again |
+
+Send the last 30 lines of `runs/<set>/train.log` and the command.
+
 ## 7. On the phone
 
 The base is loaded once with both adapters beside it (`LocalModelRelease.adapters` in `LocalModel.ets`, filled in when a release has them), and each request says which is on:
