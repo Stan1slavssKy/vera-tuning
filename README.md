@@ -40,6 +40,9 @@ list and is never trained on.
 
 ## Training
 
+**The current training (Qwen3.5-0.8B, `data/v2`) is on the branch `data-v2`**: `git clone -b data-v2 https://github.com/Stan1slavssKy/vera-tuning`, then
+[docs/training.md](docs/training.md), section 6. What follows here is the previous model's, on `data/v1`.
+
 `train/run.sh` on a GPU machine: `train/prepare.py` renders each example with the base model's own chat template (Qwen2.5,
 tools included; a tool call's arguments as an object), the loss on the last assistant message alone, examples over 16384
 tokens left out, never cut; `train/train.py` is a full fine-tune (bf16, gradient checkpointing, examples of a like length
