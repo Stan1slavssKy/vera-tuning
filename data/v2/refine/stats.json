@@ -163,7 +163,7 @@
  },
  "errorSource": {},
  "answerChars": {
-  "train": 14948383,
+  "train": 14948387,
   "validation": 1201029,
   "test": 2426395
  }
