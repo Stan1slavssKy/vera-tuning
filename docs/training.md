@@ -91,6 +91,14 @@ that is no widget, and a held-out answer that train has whole. A live answer is 
 Known inaccuracies: by samples, about 8% of program edits (149 sampled) and 11% of new sections (120 sampled) do not do quite what was asked. The teacher's
 `repair` answers for sections were not checked for behaviour.
 
+A targeted follow-up on the exported v2 train split reviewed 11 program edits and 12 new sections with Inkling 2 Mini.
+The app harness verified three revised answers: room selection filters the intended group, step distance displays two
+decimal places, and frame margin appears as a single figure. The checks use the same program and inputs for the original
+and revised answers. [Reviewed answer manifest](../review/answer-fixes.jsonl)
+
+The phone-format exporter applies these replacements to exact training rows after rendering. Each entry records the SHA-256
+of the original messages, the revised assistant content and the observed behavior.
+
 ### What is in a request
 
 - **Signatures by request (RAG).** The full reference of components does not fit in the context. Similar past requests are found and the calls of their checked
