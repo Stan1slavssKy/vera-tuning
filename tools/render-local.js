@@ -1,6 +1,6 @@
 // An exported example as the on-device model is asked it and answers: the program collapsed and its edits written again for
 // it (LocalPassthrough.ets), the signatures its request carries on the phone (LocalSignatures.ets), the required parameters of
-// the phone functions found for it (LocalCallHints.ets). The app's own code, so an
+// the intents found for it in their call lines, as the phone's search writes them now (call-hints.js). The app's own code, so an
 // example is what the phone would send; the answers stay the teacher's, only how they are written changes.
 //
 //   const local = require('./render-local').load(HARNESS_DIR)     // vera-probe-dynamic's tools/vera-harness; VERA_TYPESCRIPT_PATH
@@ -16,7 +16,7 @@ function load(harness) {
   const {loadVera} = require(path.join(path.resolve(harness), 'source-loader'))
   const {collapseState, fillState} = loadVera('LocalPassthrough')
   const {signaturesFor, readRequestIndex, callsIn, SHOWN} = loadVera('LocalSignatures')
-  const {withCallHints} = loadVera('LocalCallHints')
+  const {withCallHints} = require('./call-hints')
   const {applyRepair, quoteDiagnostics} = loadVera('VeraRepair')
   const {EDIT_SYSTEM} = loadVera('LocalPrompt')
   const {compileVeraSource} = loadVera('VeraCompiler')
@@ -189,7 +189,7 @@ function load(harness) {
         signatures_named: made.named.length, signatures_missed: missed, app_commit: appCommit})})}
   }
 
-  /** With the phone functions found for it written as the phone writes them (LocalCallHints.ets); the answer is left as it is. */
+  /** With the intents found for it written as the phone's search writes them (call-hints.js); the answer is left as it is. */
   function renderHints(row, index, appCommit = '') {
     const made = render(row, index, appCommit)
     if (!made.row) return made

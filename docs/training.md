@@ -101,7 +101,7 @@ Known inaccuracies: by samples, about 8% of program edits (149 sampled) and 11% 
   `return {count: state.count + 1__PASSTHROUGH__};`. Program-edit answers became 44% shorter.
 - **Call arguments.** A search for phone functions always shows `sdk.call("target", [], ...)`, also when the description says which parameters are required. On the way to the
   local model (not to DeepSeek) the required ones are written into it: `["switchFlag", "<switchFlag>"]` (`LocalCallHints.ets`).
-- Requests match the phone's: they are assembled by the app's own code (`tools/render-local.js`, `LocalSignatures.ets`, `LocalPassthrough.ets`, `LocalCallHints.ets`).
+- Requests match the phone's: they are assembled by the app's own code (`tools/render-local.js`, `LocalSignatures.ets`, `LocalPassthrough.ets`; intents' call lines as the phone's search writes them, `tools/call-hints.js`).
 
 ### Examples (shortened)
 

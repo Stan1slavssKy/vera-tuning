@@ -11,7 +11,7 @@ function load(harness, url) {
   const {loadVera} = require(path.join(path.resolve(harness), 'source-loader'))
   const prompts = loadVera('LocalPrompt')
   const signatures = loadVera('LocalSignatures')
-  const {withCallHints} = loadVera('LocalCallHints')
+  const {withCallHints} = require('../tools/call-hints')
   const qwen = loadVera('QwenTemplate')
   signatures.setRequestIndexText(fs.readFileSync(path.join(path.resolve(harness), '../../entry/src/main/resources/rawfile/local-requests.json'), 'utf8'))
   // node:http and not fetch: fetch gives up when the answer's first byte takes over five minutes.
