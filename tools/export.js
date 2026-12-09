@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // Training examples from capture runs: only the hole writers' replies the app kept, in chat form.
 //
-//   node tools/export.js -o data/<name> [--app HARNESS [--extra FILE]] capture/<run> [capture/<run> ...]
+//   node tools/export.js -o data/<name> [--app HARNESS [--extra FILE] [--phone-files DIR]] capture/<run> [capture/<run> ...]
 //
 // --app: vera-probe-dynamic's tools/vera-harness (VERA_TYPESCRIPT_PATH set): each example is written as the phone asks the
 // on-device model, with its signatures and the program collapsed (tools/render-local.js). Without it, as the teacher was asked.
 // --extra FILE: ready rows (tools/mutate.js) added to the sets their metadata names; only with --app.
+// --phone-files DIR: what was pulled from the phone (capture/phone-files): the phone functions found for each section's needs
+// are looked up again with the app's search as it is now (its threshold, its lines), and an example whose answer calls one no
+// longer found is let go; only with --app. Without it the recorded ones are kept.
 //
 // Each run is what vera-probe-dynamic's tools/vera-harness/agent-run.js wrote: <run>/language.txt and
 // <run>/<label>/asks.jsonl, where `ask` events are the calls in the order they were made and `hole` events say how the
@@ -15,7 +18,9 @@
 // quotes an earlier failure. A hole reported as not possible goes to review.jsonl, to be read before it is trained on.
 //
 // The system prompt is shortened: the language (the skill with the catalogue, <run>/language.txt) is cut from its
-// front, leaving the section contract and its rules. The phone must send the local model exactly that.
+// front, leaving what the teacher was told after it (the section contract and its rules). With --app, render-local.js then
+// turns that into the app's form-only system (LocalPrompt.ets's localForm: LOCAL_SECTION_SYSTEM, the app's form,
+// LOCAL_WIDGET_SYSTEM; the rules are learned from the answers), which is what the phone sends a model with formOnly.
 //
 // Families come from prompts/batches/*.tsv (family<TAB>label<TAB>prompt); the split is a fixed hash of the family, written
 // down in <out>/splits.json the first time a family is met and read from there after (see splitOf).
@@ -35,7 +40,11 @@ const appAt = args.indexOf('--app')
 const app = appAt < 0 ? '' : args[appAt + 1]
 const extraAt = args.indexOf('--extra')
 const extra = extraAt < 0 ? '' : args[extraAt + 1]
-const runs = args.filter((_, i) => (extraAt < 0 || (i !== extraAt && i !== extraAt + 1)) && i !== outAt && i !== outAt + 1 && (appAt < 0 || (i !== appAt && i !== appAt + 1)))
+const phoneAt = args.indexOf('--phone-files')
+const phoneFiles = phoneAt < 0 ? '' : args[phoneAt + 1]
+const runs = args.filter((_, i) => (extraAt < 0 || (i !== extraAt && i !== extraAt + 1)) && i !== outAt && i !== outAt + 1 && (appAt < 0 || (i !== appAt && i !== appAt + 1)) &&
+  (phoneAt < 0 || (i !== phoneAt && i !== phoneAt + 1)))
+if (phoneFiles && !app) { console.error('--phone-files needs --app'); process.exit(2) }
 const root = path.join(__dirname, '..')
 
 const TEACHER = 'deepseek-flash'
@@ -351,7 +360,7 @@ const verbOf = change => (String(change || '').trim().toLowerCase().match(/[a-z]
 
 const sameBodies = (a, b) => JSON.stringify(Object.entries(a || {}).sort()) === JSON.stringify(Object.entries(b || {}).sort())
 
-function main() {
+async function main() {
   const splitsFile = path.join(out, 'splits.json')
   if (fs.existsSync(splitsFile)) splitsKept = JSON.parse(fs.readFileSync(splitsFile, 'utf8'))
   const familyOf = families()
@@ -828,7 +837,8 @@ const examinedOf = examined()
   }
   fs.mkdirSync(out, {recursive: true})
   if (app) {
-    const local = require('./render-local').load(app)
+    // A run's plan of a screen (<run>/<label>/sketch.json) says which of its figures the app looks nothing up for.
+    const local = require('./render-local').load(app, {phoneFiles, runs: new Map(runs.map(r => [path.basename(r), r]))})
     const {buildIndex} = require('./build-request-index')
     // Before the index: what they call is found by the requests like them.
     if (extra) {
@@ -869,6 +879,7 @@ const examinedOf = examined()
     const index = local.readRequestIndex(JSON.stringify(raw))
     const commit = require('node:child_process').execFileSync('git', ['-C', app, 'rev-parse', '--short', 'HEAD'], {encoding: 'utf8'}).trim() +
       (require('node:child_process').execFileSync('git', ['-C', app, 'status', '--porcelain', '--', path.resolve(app, '../../entry/src/main/ets')], {encoding: 'utf8'}).trim() ? '+' : '')
+    if (phoneFiles) console.log('needs looked up:', await local.lookups([].concat(...Object.values(rows))))
     for (const split of Object.keys(rows)) {
       const kept = []
       for (const r of rows[split]) {
@@ -930,4 +941,4 @@ const examinedOf = examined()
   console.log(JSON.stringify(stats))
 }
 
-main()
+main().catch(e => { console.error(e); process.exit(1) })

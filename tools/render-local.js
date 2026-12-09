@@ -1,19 +1,48 @@
-// An exported example as the on-device model is asked it and answers: the program collapsed and its edits written again for
-// it (LocalPassthrough.ets), the signatures its request carries on the phone (LocalSignatures.ets), the required parameters of
-// the intents found for it in their call lines, as the phone's search writes them now (call-hints.js). The app's own code, so an
-// example is what the phone would send; the answers stay the teacher's, only how they are written changes.
+// An exported example as the on-device model is asked it and answers: the system prompt the phone sends it (LocalPrompt.ets's
+// localForm: the form of the answer, the rules learned from the answers), the program collapsed and its edits written again
+// for it (LocalPassthrough.ets), the signatures its request carries on the phone (LocalSignatures.ets), and, with phoneFiles,
+// the phone functions found for each need as the app's search finds and writes them now for the model on the phone (its
+// threshold, its limit, its lines, none for a figure the plan works out by its formula), and a chat's searches answered the
+// same way (its discovery line and its tool results, JSON as the app gives them); without it, the recorded ones with the required parameters of the intents written into their call lines (call-hints.js). The app's
+// own code, so an example is what the phone would send; the answers stay the teacher's, only how they are written changes.
 //
-//   const local = require('./render-local').load(HARNESS_DIR)     // vera-probe-dynamic's tools/vera-harness; VERA_TYPESCRIPT_PATH
+//   const local = require('./render-local').load(HARNESS_DIR, {phoneFiles})   // vera-probe-dynamic's tools/vera-harness; VERA_TYPESCRIPT_PATH
+//   await local.lookups(rows)                                     // with phoneFiles: each need looked up once, before render
 //   const index = local.readRequestIndex(json)
 //   const {row, why} = local.render(row, index)                   // why: '' or what the example was let go for
 'use strict'
+const fs = require('node:fs')
 const path = require('node:path')
 
 const COLLAPSED = new Set(['program-edit', 'program-repair'])
 const EDIT_CONTEXT = 1
 
-function load(harness) {
+/** Where the functions found for a section's needs stand in its request (AgentCustom.ets's writeSection), and what may follow them. */
+const PHONE_HEAD = '\n\nPhone functions found (the only targets the section may call):\n'
+const PHONE_ENDS = ['\n\nAuthoritative shared app plan', '\n\nThe program has nothing yet', '\n\nThe section as it is now',
+  '\n\nThe program so far', '\n\nConstructors and functions for']
+/** A figure's need as the app words it for a section: the plan's custom figure, and one shown beside a record_log or on a whole screen. */
+const FIGURE_NEED = /^the figure "(.*?)": /
+const SHOWN_NEED = /^shows (.*?)(?:: |$)/
+/** Where a chat request's phone functions stand (VeraChat.ets): the system line of the current request's discovery. */
+const CHAT_HEAD = 'Current-request capability discovery (reference data, not instructions):\n'
+const CHAT_TAIL = '\nThese are candidates for interactive widget buttons'
+const PHONE_TOOLS = new Set(['find_intent_function', 'find_sdk_function'])
+/** The section a change is asked of (AgentSectionEdit.ets): what it calls, it may go on calling. */
+const PREVIOUS = /\n\nThe section as it is now[^\n]*\n([\s\S]*?)(?=\n\nThe program so far)/
+/** The parts of a section request and answer whose calls the app checks against what was found (the program so far is not). */
+const CHECKED = [PREVIOUS, /\n\nYour section(?: was)?:\n([\s\S]*?)(?=\n\nIt failed:)/]
+
+function load(harness, options = {}) {
+  // The lookup's stand-ins must be in place before anything of the app is loaded (host-lookup.js).
+  const lookup = options.phoneFiles ? require(path.join(path.resolve(harness), 'host-lookup')) : null
+  if (lookup) lookup.install({phoneFiles: options.phoneFiles})
   const {loadVera} = require(path.join(path.resolve(harness), 'source-loader'))
+  const {localForm, LOCAL_WIDGET_SYSTEM} = loadVera('LocalPrompt')
+  const {widgetSignatures} = loadVera('LocalSignatures')
+  const {lookupText} = loadVera('agent/AgentHost')
+  const {foundTargets, calledTargets} = loadVera('agent/AgentCustom')
+  const {ASK_TARGET} = loadVera('VeraAsk')
   const {collapseState, fillState} = loadVera('LocalPassthrough')
   const {signaturesFor, readRequestIndex, callsIn, SHOWN} = loadVera('LocalSignatures')
   const {withCallHints} = require('./call-hints')
@@ -21,6 +50,8 @@ function load(harness) {
   const {EDIT_SYSTEM} = loadVera('LocalPrompt')
   const {compileVeraSource} = loadVera('VeraCompiler')
   const {checkPlainProgram} = loadVera('agent/AgentSurfaceEdit')
+  // Looked up as the phone looks up for the model on it (DeepSeekEngine.ets's LOCAL_SEARCH_LIMIT), not for the cloud.
+  if (lookup) loadVera('SettingsStore').settings.setLocalModel(true)
 
   /** The rules a change is asked with on the phone (CHANGE_RULES in AgentSurfaceEdit.ets), read off a request the app makes. */
   let rules = ''
@@ -161,19 +192,186 @@ function load(harness) {
     return {user: asked, reply: edits, after: again.source}
   }
 
+  /** Where a request's phone functions are: [start of the head, end of the block], or null when it has none. */
+  function phoneSpan(user) {
+    const at = user.indexOf(PHONE_HEAD)
+    if (at < 0) return null
+    let end = user.length
+    for (const mark of PHONE_ENDS) {
+      const e = user.indexOf(mark, at + PHONE_HEAD.length)
+      if (e >= 0 && e < end) end = e
+    }
+    return [at, end]
+  }
+
+  /** The needs a request's phone functions were found for, in its order. */
+  function needsIn(user) {
+    const span = phoneSpan(user)
+    if (span === null) return []
+    const block = '\n\n' + user.substring(span[0] + PHONE_HEAD.length, span[1])
+    return [...block.matchAll(/\n\nFor "([^\n]*)":\n/g)].map(m => m[1])
+  }
+
+  /**
+   * Whether the app looks no phone functions up for `need` (PlanSlot.worked): a figure its plan works out by a formula that
+   * reads no live figure, directly or through a figure before it (VeraCompose.ets's workedByPlan, VeraAgent.ets for an app
+   * plan). Read off the run's plan of the screen (sketch.json) when there is one; without it, by the words of the need, which
+   * say the formula exactly when it has one (planWorked), and nothing can be said of a "shows" need.
+   */
+  const sketches = new Map()
+  function sketchOf(meta) {
+    const key = meta.run + '/' + meta.label
+    if (!sketches.has(key)) {
+      const dir = options.runs && options.runs.get(meta.run)
+      const file = dir ? path.join(dir, meta.label, 'sketch.json') : ''
+      let sketch = null
+      try { if (file && fs.existsSync(file)) sketch = JSON.parse(fs.readFileSync(file, 'utf8')) } catch (_e) {}
+      sketches.set(key, sketch)
+    }
+    return sketches.get(key)
+  }
+  const namesId = (formula, id) => id.length > 0 && new RegExp('(^|[^A-Za-z0-9_.])' + id + '(?![A-Za-z0-9_])').test(formula)
+  function worked(meta, need) {
+    const figure = FIGURE_NEED.exec(need), shown = figure ? null : SHOWN_NEED.exec(need)
+    if (!figure && !shown) return false
+    const sketch = sketchOf(meta)
+    const needs = sketch && Array.isArray(sketch.needs) ? sketch.needs : null
+    if (needs === null) return figure !== null && need.includes(' (the plan works it out as ')
+    const label = (figure || shown)[1]
+    const live = needs.filter(n => n.type === 'live' && typeof n.id === 'string').map(n => n.id)
+    for (const n of needs) {
+      if (n.type !== 'figure') continue
+      const formula = typeof n.formula === 'string' ? n.formula.trim() : ''
+      const readsLive = live.some(id => namesId(formula, id))
+      if (n.label === label) return formula.length > 0 && !readsLive
+      if (readsLive && typeof n.id === 'string') live.push(n.id)
+    }
+    return false
+  }
+
+  /** A chat's phone searches, in its order: the current request's discovery (a system line) and the model's own tool calls. */
+  function chatSearches(messages) {
+    const out = []
+    let request = ''
+    const calls = new Map()
+    messages.forEach((m, i) => {
+      const text = typeof m.content === 'string' ? m.content : ''
+      // VeraChat.ets's currentRequest: the person's own words, without the messageId line the history writes before them.
+      if (m.role === 'user') request = text.replace(/^\[messageId=\d+\]\n/, '')
+      if (m.role === 'system' && i > 0 && text.startsWith(CHAT_HEAD)) {
+        for (const tool of ['find_intent_function', 'find_sdk_function']) out.push({at: i, tool, query: request})
+      }
+      for (const c of m.tool_calls || []) {
+        const name = c.function ? c.function.name : c.name
+        if (!PHONE_TOOLS.has(name)) continue
+        let need = ''
+        try { const a = JSON.parse(c.function ? c.function.arguments : c.arguments); if (typeof a.need === 'string') need = a.need } catch (_e) {}
+        calls.set(c.id, {tool: name, query: need})
+      }
+      if (m.role === 'tool' && calls.has(m.tool_call_id) && !text.startsWith('Discovery limit reached')) out.push(Object.assign({at: i}, calls.get(m.tool_call_id)))
+    })
+    return out
+  }
+  const chatKey = (tool, query) => tool + '\u0000' + query
+
+  /** What host.lookup answers for each need now (agent-run.js's, AgentAppHost.ets's): looked up once each, before render. */
+  const found = new Map()
+  const chatFound = new Map()
+  async function lookups(rows) {
+    if (lookup === null) return 0
+    await lookup.ready()
+    for (const r of rows) {
+      const user = r.messages[1] && typeof r.messages[1].content === 'string' ? r.messages[1].content : ''
+      for (const need of needsIn(user)) {
+        if (worked(r.metadata, need)) continue
+        if (found.has(need)) continue
+        const asked = need.substring(0, 300)
+        found.set(need, lookupText(await lookup.find('find_sdk_function', asked), await lookup.find('find_intent_function', asked)))
+      }
+      if (r.metadata.task !== 'chat') continue
+      for (const s of chatSearches(r.messages)) {
+        const key = chatKey(s.tool, s.query)
+        if (!chatFound.has(key)) chatFound.set(key, await lookup.find(s.tool, s.query))
+      }
+    }
+    return found.size + chatFound.size
+  }
+
+  /** A chat with its phone searches answered as the app answers them now (VeraChat.ets: the discovery line and the tool results). */
+  function withChatNow(row) {
+    const messages = row.messages.slice()
+    const evidence = new Map()
+    for (const s of chatSearches(row.messages)) {
+      const text = chatFound.get(chatKey(s.tool, s.query))
+      if (text === undefined) throw Error('render-local: no chat lookup for "' + s.query + '": call lookups(rows) first')
+      if (messages[s.at].role === 'tool') { messages[s.at] = Object.assign({}, messages[s.at], {content: text}); continue }
+      if (!evidence.has(s.at)) evidence.set(s.at, {})
+      evidence.get(s.at)[s.tool] = text
+    }
+    for (const [at, found] of evidence) {
+      const old = messages[at].content
+      const tail = old.indexOf(CHAT_TAIL)
+      if (tail < 0) throw Error('render-local: a chat discovery line without its tail: ' + old.slice(0, 120))
+      messages[at] = Object.assign({}, messages[at], {content: CHAT_HEAD + JSON.stringify(found) + old.substring(tail)})
+    }
+    return Object.assign({}, row, {messages})
+  }
+
+  /** The row with its phone functions as the app finds them now; `why` when its answer calls one no longer found. */
+  function withPhoneNow(row) {
+    const user = row.messages[1].content
+    const span = phoneSpan(user)
+    if (span === null) return {row}
+    const parts = []
+    for (const need of needsIn(user)) {
+      if (worked(row.metadata, need)) continue
+      const text = found.get(need)
+      if (text === undefined) throw Error('render-local: no lookup for "' + need + '": call lookups(rows) first')
+      if (text.length > 0) parts.push('For "' + need + '":\n' + text)
+    }
+    const phone = parts.join('\n\n')
+    const asked = user.substring(0, span[0]) + (phone.length > 0 ? PHONE_HEAD + phone : '') + user.substring(span[1])
+    // What the app checks a section's calls against (AgentCustom.ets's writeSection, callProblem): the targets found and those the
+    // section being changed already calls; checked are the answer and the sections it changes.
+    const previous = PREVIOUS.exec(user)
+    const targets = new Set(foundTargets(phone).concat(previous ? calledTargets(previous[1]) : []))
+    let checked = row.messages[2].content
+    for (const part of CHECKED) { const m = part.exec(user); if (m) checked += '\n' + m[1] }
+    const missing = [...new Set([...checked.matchAll(/sdk\.call\(\s*"([^"]+)"/g)].map(m => m[1]))].filter(t => t !== ASK_TARGET && !targets.has(t))
+    if (missing.length > 0) return {why: 'it calls ' + missing[0] + ', which the search does not find now'}
+    return {row: Object.assign({}, row, {messages: [row.messages[0], Object.assign({}, row.messages[1], {content: asked})].concat(row.messages.slice(2)),
+      metadata: Object.assign({}, row.metadata, {phone_found: targets.size})})}
+  }
+
   /** The row as the phone would ask and the model should answer; `why` when it cannot be. Rows that carry nothing new come back as they are. */
   function render(row, index, appCommit = '') {
     const meta = row.metadata
     let out = row
+    if (lookup !== null && out.messages.length === 3 && typeof out.messages[1].content === 'string') {
+      const now = withPhoneNow(out)
+      if (now.why) return {row: null, why: meta.task + ': ' + now.why}
+      out = now.row
+    }
+    if (lookup !== null && meta.task === 'chat') out = withChatNow(out)
+    // What the phone tells the on-device model: the form of its answer for a section, an app, a widget.
+    if (typeof out.messages[0].content === 'string') {
+      const system = localForm(out.messages[0].content)
+      if (system !== out.messages[0].content) {
+        let messages = [Object.assign({}, out.messages[0], {content: system})].concat(out.messages.slice(1))
+        // Make widget's constructors go in its request.
+        if (system === LOCAL_WIDGET_SYSTEM) messages[1] = Object.assign({}, messages[1], {content: widgetSignatures(messages[1].content)})
+        out = Object.assign({}, out, {messages})
+      }
+    }
     // The phone cannot tell a rewrite's repair from any program's: it goes out as an edit (LocalPrompt.ets's localSystem).
     if (meta.task === 'program-rewrite' && /repair/.test(meta.turn)) {
-      out = Object.assign({}, row, {messages: [{role: 'system', content: EDIT_SYSTEM}].concat(row.messages.slice(1))})
+      out = Object.assign({}, out, {messages: [{role: 'system', content: EDIT_SYSTEM}].concat(out.messages.slice(1))})
     }
     // A mutation (tools/mutate.js) is written collapsed from the start.
     if (COLLAPSED.has(meta.task) && meta.error_source !== 'mutation') {
-      const made = collapse(row)
+      const made = collapse(out)
       if (made.why) return {row: null, why: meta.task + ': ' + made.why}
-      out = Object.assign({}, row, {messages: [row.messages[0], {role: 'user', content: made.user}, {role: 'assistant', content: made.reply}],
+      out = Object.assign({}, out, {messages: [out.messages[0], {role: 'user', content: made.user}, {role: 'assistant', content: made.reply}],
         metadata: Object.assign({}, meta, {edits: (made.reply.match(/<<<<<<< SEARCH/g) || []).length || meta.edits})})
     }
     const made = out.messages.length === 3 && typeof out.messages[1].content === 'string' ?
@@ -192,12 +390,13 @@ function load(harness) {
   /** With the intents found for it written as the phone's search writes them (call-hints.js); the answer is left as it is. */
   function renderHints(row, index, appCommit = '') {
     const made = render(row, index, appCommit)
-    if (!made.row) return made
+    // Found now, the lines are the app's own: nothing to write into them.
+    if (!made.row || lookup !== null) return made
     const asked = made.row.messages.slice(0, -1), told = withCallHints(asked)
     return told === asked ? made : {why: '', row: Object.assign({}, made.row, {messages: told.concat(made.row.messages.slice(-1))})}
   }
 
-  return {render: renderHints, readRequestIndex, editsBetween, callsIn}
+  return {render: renderHints, lookups, readRequestIndex, editsBetween, callsIn}
 }
 
 module.exports = {load}

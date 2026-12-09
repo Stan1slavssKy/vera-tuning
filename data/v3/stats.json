@@ -1,0 +1,118 @@
+{
+ "examples": {
+  "train": 5011,
+  "validation": 255,
+  "test": 363
+ },
+ "byTask": {
+  "section first": {
+   "train": 3351,
+   "validation": 60,
+   "test": 122
+  },
+  "catalogue-hole first": {
+   "train": 43,
+   "validation": 8,
+   "test": 4
+  },
+  "section decline": {
+   "train": 3,
+   "validation": 1,
+   "test": 1
+  },
+  "catalogue-content first": {
+   "train": 402,
+   "validation": 10,
+   "test": 44
+  },
+  "whole-screen first": {
+   "train": 15,
+   "validation": 1
+  },
+  "chat answer": {
+   "train": 815,
+   "validation": 62,
+   "test": 126
+  },
+  "chat tool-call": {
+   "train": 124,
+   "validation": 24,
+   "test": 49
+  },
+  "ask-text write": {
+   "train": 110,
+   "validation": 10,
+   "test": 17
+  },
+  "live-read read": {
+   "train": 96,
+   "validation": 41
+  },
+  "source-find candidates": {
+   "train": 25,
+   "validation": 16
+  },
+  "source-find paths": {
+   "train": 27,
+   "validation": 22
+  }
+ },
+ "eval": {
+  "examples": 178,
+  "byTask": {
+   "ask-text write": 17,
+   "catalogue-content first": 40,
+   "catalogue-hole first": 4,
+   "section decline": 1,
+   "section first": 39,
+   "chat answer": 37,
+   "chat tool-call": 40
+  }
+ },
+ "dropped": {
+  "a phone call nobody asked for / train": 2,
+  "eval: left out": 33,
+  "over 8192 tokens / test": 8,
+  "over 8192 tokens / train": 26,
+  "over 8192 tokens / validation": 1,
+  "template answer copied more than 3 times / train": 140,
+  "template answer train has / test": 8,
+  "template answer train has / validation": 3,
+  "widget / test": 30,
+  "widget / train": 215,
+  "widget / validation": 13
+ },
+ "changed": {
+  "chat emphasis taken out (spans)": 141,
+  "chat examples with emphasis": 42,
+  "eval: chat found again in test": 79
+ },
+ "max_len": 8192,
+ "copies": 3,
+ "app_commit": "46424b7",
+ "rag_version": "370a6e0e8d0d",
+ "runs": [
+  "b01",
+  "b02",
+  "b03",
+  "b04",
+  "b05",
+  "b06",
+  "b07",
+  "b08",
+  "b09",
+  "wg05",
+  "wg06",
+  "wg07",
+  "rw05",
+  "rw07",
+  "ch01",
+  "ch02",
+  "rt01",
+  "b10p",
+  "b10",
+  "b10r1",
+  "b11",
+  "b14"
+ ]
+}

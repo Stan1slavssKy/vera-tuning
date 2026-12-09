@@ -101,7 +101,9 @@ Known inaccuracies: by samples, about 8% of program edits (149 sampled) and 11% 
   `return {count: state.count + 1__PASSTHROUGH__};`. Program-edit answers became 44% shorter.
 - **Call arguments.** A search for phone functions always shows `sdk.call("target", [], ...)`, also when the description says which parameters are required. On the way to the
   local model (not to DeepSeek) the required ones are written into it: `["switchFlag", "<switchFlag>"]` (`LocalCallHints.ets`).
-- Requests match the phone's: they are assembled by the app's own code (`tools/render-local.js`, `LocalSignatures.ets`, `LocalPassthrough.ets`; intents' call lines as the phone's search writes them, `tools/call-hints.js`).
+- Requests match the phone's: they are assembled by the app's own code (`tools/render-local.js`, `LocalPrompt.ets`, `LocalSignatures.ets`, `LocalPassthrough.ets`). With
+  `--phone-files` the phone functions block is rebuilt by the app's search (`lookupText`); without it the recorded block is kept, with intents' call lines as the
+  phone's search writes them (`tools/call-hints.js`).
 
 ### Examples (shortened)
 
@@ -285,8 +287,11 @@ Keys are in `.env`; never print them. Paid requests only with permission.
    **Extra examples:** `capture/mutations/extra.jsonl` is the concatenation of `m2`, `l01-fixes`, `t2`, `ns1`, `se1`.
 3. **Raw export** (without `--app`) into `capture/v2-raw`: read by `templates.js`, `mutate.js`, `small-edits.js` and `behaviour.js`.
 4. **Behaviour check:** `tools/behaviour.js`; verdicts in `review/behaviour/`, which the export reads.
-5. **Export:** `tools/export.js -o OUT --app ../vera-probe-rag/tools/vera-harness --extra capture/mutations/extra.jsonl capture/<run> ...` (the list of runs is in
-   `data/v2/stats.json`). Export into a separate folder, with `eval/` copied into it first.
+5. **Export:** `tools/export.js -o OUT --app ../vera-probe-rag/tools/vera-harness --phone-files capture/phone-files --extra capture/mutations/extra.jsonl capture/<run> ...`
+   (the list of runs is in `data/v2/stats.json`). Export into a separate folder, with `eval/` copied into it first. `--phone-files` looks the phone functions of
+   each section up again with the app's search as it is now (its threshold, one line per function) and drops an example whose answer calls one no longer
+   found; it needs `llama-embedding` like step 1. The system of each example is the app's form-only one (`localForm` in `LocalPrompt.ets`): the model it
+   trains is released with `formOnly: true` in `local-model.json`.
 6. **Update eval:** `tools/make-eval.py OUT --rerender` (the keys do not change; examples that disappeared are named).
 7. **Check:** `tools/check-data.py OUT`; exporting again gives the same files.
 8. **Move** into `data/v2` and compress with `gzip -9 -n -k` (only `.gz` is in git).
@@ -309,6 +314,38 @@ Rules that are easy to break:
 3. Fill in the app's release with its adapters, measure the cost of switching on the phone.
 4. Collect 500–1,000 errors of **the new** model on train topics and retrain only `repair`: today 52% of it is code broken on purpose and only 3% is a model's own errors.
 5. If sections are weak, check the behaviour of new sections (about 11% inaccurate); if program edits are weak, check those (about 8%).
+
+## 12. `data/v3`: language only, for apps
+
+The next release on the phone writes apps and answers in chat; it neither changes nor mends a program there. So `data/v3` is one set,
+`language`, for a base without adapters, trained at 8,192 tokens. Home-screen widgets are left out.
+
+Requests are what the app sends since its PR #75 (app commit `46424b7`): phone functions one line each, a similarity of at least 0.64, 8 SDK
+functions and 8 intents a search for the model on the phone, the form-only system (`formOnly: true`). No search for a figure the plan works out
+by its own formula (one that reads no live figure); `tools/render-local.js` reads that off the run's plan, `capture/<run>/<label>/sketch.json`,
+the way the app does (`workedByPlan`). A chat's searches (the discovery line and the tool results, JSON) are answered by the same search.
+
+How it is made:
+
+1. Export as in section 10, step 5, with the app's tools/vera-harness at that commit; then `make-eval.py OUT --rerender` and `check-data.py OUT`.
+   A new chat query takes ~3 s alone: embed them first in batches (`llamaEmbedBatch`, 64 at a time) into the lookup's cache.
+2. `.venv/bin/python tools/v3-language.py OUT data/v3`. It leaves out widgets; a section answer of `tools/templates.js` that train has, from
+   validation and test, and beyond 3 copies in train; sections whose phone call nobody asked for (`DECORATIVE`, read one by one); examples over
+   8,192 tokens. It takes `**` and `*` out of chat answers (the phone shows them as asterisks). `eval/language.jsonl` is the frozen one without
+   all that; a chat it lost because its history was written again is found in test by what was said. Everything is counted in `data/v3/stats.json`.
+
+| | train | validation | test | eval |
+|---|---|---|---|---|
+| examples | 5,011 | 255 | 363 | 178 |
+| sections | 3,354 | 61 | 123 | 40 |
+| sections that call a phone function | 54 | 3 | 9 | 6 |
+
+Sections over 8,192 tokens were 21% in v2's form; in this one, 35 of about 3,700 (left out). A chat now carries 31% of its tokens in phone search
+results (median 2,141, p95 4,467).
+
+Known gaps: sections that call the phone are few (30 functions in train, `vibrate` the most); 48 more were let go because the search with the
+threshold and the limit no longer finds what they call. New sections with phone calls have to be collected (section 10, step 1). About 11% of new
+sections do not quite do what was asked (a sample of 120); not checked in full.
 
 ## Terms
 

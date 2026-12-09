@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""data/v3: the language set alone, for a model that writes apps and answers in chat on the phone and does not change or mend a
+program there (no refine, no repair, no adapters). Read from an export made with --app and --phone-files (tools/export.js),
+its eval rerendered (tools/make-eval.py OUT --rerender):
+
+    .venv/bin/python tools/v3-language.py EXPORT data/v3 [--max-len 8192] [--copies 3]
+
+What it leaves out or changes, each counted in OUT/stats.json:
+- home-screen widgets (task widget): not in this release;
+- a section answer from tools/templates.js that train already has, in validation and test (it would be measured as recall),
+  and in train more than --copies of one answer to one need (the program around it differs, the answer does not);
+- sections whose phone call nobody asked for (DECORATIVE: read one by one), a teacher's extra the model should not learn;
+- in chat, ** and * emphasis, which the phone shows as asterisks (the system says: plain text, without markdown); lists stay;
+- examples longer than --max-len tokens of the model's tokenizer (contents and tool calls, plus 5 a message for the
+  template), which training at that length would cut or leave out anyway.
+The answers are otherwise the teacher's, as exported. The same input gives the same files.
+"""
+import argparse, collections, gzip, json, os, re, shutil
+
+from tokenizers import Tokenizer
+
+TOKENIZER = os.path.expanduser('~/work/vera/models/Qwen3.5-0.8B/tokenizer.json')
+SPLITS = ('train', 'validation', 'test')
+
+# (label, words of the need, the call): read one by one; nothing in the request or the need asks for what the call does.
+DECORATIVE = [
+    ('generators-006', 'picks a random compliment', 'SensorServiceKit.vibrator.vibrate'),
+    ('generators-012', 'picks one dare at random', 'SensorServiceKit.vibrator.vibrate'),
+    ('language-drill-015', 'common German nouns', 'SensorServiceKit.vibrator.vibrate'),
+    ('language-drill-017', 'Italian sentences with a blank', 'SensorServiceKit.vibrator.vibrate'),
+    ('guess-game-014', 'letter-tile picker', 'SensorServiceKit.vibrator.vibrate'),
+    ('since-last-007', 'small counter where the person taps', 'SensorServiceKit.vibrator.vibrate'),
+    ('shift-plan-015', 'tip box that shows a message', 'SensorServiceKit.vibrator.vibrate'),
+    ('seed-start-001', 'Start seeds on', 'com.huawei.hmos.calendar/phone/MainAbility'),
+]
+
+BOLD = re.compile(r'\*\*([^*\n]+)\*\*')
+ITALIC = re.compile(r'(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])')
+
+
+def read(path):
+    with open(path, encoding='utf-8') as f:
+        return [json.loads(l) for l in f if l.strip()]
+
+
+def write(path, rows):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + '\n')
+    with open(path, 'rb') as f, gzip.GzipFile(path + '.gz', 'wb', 9, mtime=0) as g:
+        g.write(f.read())
+
+
+def answer(r):
+    return r['messages'][-1].get('content') or ''
+
+
+def template_key(r):
+    """One need and one answer of tools/templates.js, whatever the program around them."""
+    m = r['metadata']
+    if m['task'] != 'section' or m.get('source') != 'template':
+        return None
+    return json.dumps([m.get('needs') or [], re.sub(r'\s+', ' ', answer(r))])
+
+
+def decorative(r):
+    m = r['metadata']
+    if m['task'] != 'section':
+        return False
+    needs = ' '.join(m.get('needs') or [])
+    return any(m['label'] == label and words in needs and '"' + call + '"' in answer(r) for label, words, call in DECORATIVE)
+
+
+def plain_chat(r):
+    """The chat with emphasis taken out of what the assistant says; the number of spans taken out."""
+    if r['metadata']['task'] != 'chat':
+        return r, 0
+    taken = 0
+    messages = []
+    for m in r['messages']:
+        if m['role'] == 'assistant' and m.get('content'):
+            text, a = BOLD.subn(r'\1', m['content'])
+            text, b = ITALIC.subn(r'\1', text)
+            taken += a + b
+            m = dict(m, content=text)
+        messages.append(m)
+    return dict(r, messages=messages), taken
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('export')
+    ap.add_argument('out')
+    ap.add_argument('--max-len', type=int, default=8192)
+    ap.add_argument('--copies', type=int, default=3)
+    ap.add_argument('--eval-from', default='data/v2/eval/language.jsonl', help='the eval the export started from')
+    a = ap.parse_args()
+    tok = Tokenizer.from_file(TOKENIZER)
+
+    def tokens(r):
+        text = ''.join((m.get('content') or '') + (json.dumps(m['tool_calls'], ensure_ascii=False) if m.get('tool_calls') else '')
+                       for m in r['messages'])
+        return len(tok.encode(text).ids) + 5 * len(r['messages'])
+
+    rows = {s: read(os.path.join(a.export, 'language', s + '.jsonl')) for s in SPLITS}
+    dropped = collections.Counter()
+    changed = collections.Counter()
+    gone = set()  # (split, label, task, turn, index) of what is left out, for eval
+
+    def ident(r):
+        m = r['metadata']
+        return json.dumps([m.get('run'), m['label'], m['task'], m['turn'], (m.get('usage') or {}).get('completion_tokens'),
+                           r['messages'][1].get('content') if len(r['messages']) > 1 else None], ensure_ascii=False)
+
+    in_train = {k for k in map(template_key, rows['train']) if k}
+    out = {}
+    for split in SPLITS:
+        copies = collections.Counter()
+        kept = []
+        for r in rows[split]:
+            m = r['metadata']
+            key = template_key(r)
+            why = None
+            if m['task'] == 'widget':
+                why = 'widget'
+            elif key and split != 'train' and key in in_train:
+                why = 'template answer train has'
+            elif key and split == 'train' and copies[key] >= a.copies:
+                why = 'template answer copied more than %d times' % a.copies
+            elif decorative(r):
+                why = 'a phone call nobody asked for'
+            if why is None:
+                r, taken = plain_chat(r)
+                if taken:
+                    changed['chat emphasis taken out (spans)'] += taken
+                    changed['chat examples with emphasis'] += 1
+                if tokens(r) > a.max_len:
+                    why = 'over %d tokens' % a.max_len
+            if why:
+                dropped[why + ' / ' + split] += 1
+                gone.add(ident(r))
+                continue
+            if key:
+                copies[key] += 1
+            kept.append(r)
+        out[split] = kept
+        write(os.path.join(a.out, 'language', split + '.jsonl'), kept)
+
+    # The frozen held-out set: the export's, without what is left out above (and plain chat the same way). make-eval.py knows a
+    # chat by its whole history, which the export wrote again (its phone searches), so a chat of --eval-from that the rerendered
+    # eval lost is found in test by what the person and the assistant said.
+    ev = []
+    rerendered = read(os.path.join(a.export, 'eval', 'language.jsonl'))
+    said = lambda r: json.dumps([r['metadata'].get('run'), r['metadata']['label'], r['metadata']['turn'],
+                                 [m.get('content') for m in r['messages'] if m['role'] in ('user', 'assistant')]], ensure_ascii=False)
+    have = {said(r) for r in rerendered if r['metadata']['task'] == 'chat'}
+    test_chat = {said(r): r for r in rows['test'] if r['metadata']['task'] == 'chat'}
+    for r in read(a.eval_from):
+        if r['metadata']['task'] == 'chat' and said(r) not in have:
+            if said(r) in test_chat:
+                rerendered.append(test_chat[said(r)])
+                changed['eval: chat found again in test'] += 1
+            else:
+                dropped['eval: chat not in test'] += 1
+    for r in rerendered:
+        if ident(r) in gone or r['metadata']['task'] == 'widget':
+            dropped['eval: left out'] += 1
+            continue
+        ev.append(plain_chat(r)[0])
+    write(os.path.join(a.out, 'eval', 'language.jsonl'), ev)
+    for f in ('splits.json', 'request-index.json'):
+        shutil.copy(os.path.join(a.export, f), os.path.join(a.out, f))
+
+    by_task = collections.defaultdict(dict)
+    for split in SPLITS:
+        for r in out[split]:
+            k = r['metadata']['task'] + ' ' + r['metadata']['turn']
+            by_task[k][split] = by_task[k].get(split, 0) + 1
+    ev_task = collections.Counter(r['metadata']['task'] + ' ' + r['metadata']['turn'] for r in ev)
+    source = json.load(open(os.path.join(a.export, 'stats.json'), encoding='utf-8'))
+    stats = {'examples': {s: len(out[s]) for s in SPLITS}, 'byTask': by_task, 'eval': {'examples': len(ev), 'byTask': ev_task},
+             'dropped': dict(sorted(dropped.items())), 'changed': dict(changed), 'max_len': a.max_len, 'copies': a.copies,
+             'app_commit': source.get('app_commit'), 'rag_version': source.get('rag_version'), 'runs': source.get('runs')}
+    with open(os.path.join(a.out, 'stats.json'), 'w', encoding='utf-8') as f:
+        json.dump(stats, f, indent=1, ensure_ascii=False)
+    print(json.dumps(stats, indent=1, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()
