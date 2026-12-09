@@ -1,14 +1,14 @@
 {
  "examples": {
-  "train": 5011,
-  "validation": 255,
-  "test": 363
+  "train": 5077,
+  "validation": 264,
+  "test": 395
  },
  "byTask": {
   "section first": {
-   "train": 3351,
-   "validation": 60,
-   "test": 122
+   "train": 3373,
+   "validation": 65,
+   "test": 137
   },
   "catalogue-hole first": {
    "train": 43,
@@ -21,12 +21,12 @@
    "test": 1
   },
   "catalogue-content first": {
-   "train": 402,
-   "validation": 10,
-   "test": 44
+   "train": 444,
+   "validation": 14,
+   "test": 61
   },
   "whole-screen first": {
-   "train": 15,
+   "train": 17,
    "validation": 1
   },
   "chat answer": {
@@ -73,11 +73,13 @@
   "a phone call nobody asked for / train": 2,
   "eval: left out": 33,
   "over 8192 tokens / test": 8,
-  "over 8192 tokens / train": 26,
-  "over 8192 tokens / validation": 1,
+  "over 8192 tokens / train": 27,
+  "over 8192 tokens / validation": 2,
   "template answer copied more than 3 times / train": 140,
   "template answer train has / test": 8,
   "template answer train has / validation": 3,
+  "whenFinished hole / train": 2,
+  "whenFinished hole / validation": 1,
   "widget / test": 30,
   "widget / train": 215,
   "widget / validation": 13
@@ -90,7 +92,7 @@
  "max_len": 8192,
  "copies": 3,
  "app_commit": "46424b7",
- "rag_version": "370a6e0e8d0d",
+ "rag_version": "92b45b316a8a",
  "runs": [
   "b01",
   "b02",
@@ -113,6 +115,8 @@
   "b10",
   "b10r1",
   "b11",
-  "b14"
+  "b14",
+  "b15",
+  "b16"
  ]
 }

@@ -1,0 +1,151 @@
+# family	label	prompt -- written by tools/gen-prompts.js from prompts/topics.tsv
+phone-calendar	phone-calendar-044	put my gym days into my calendar skipping rest days
+phone-calendar	phone-calendar-045	add bill due dates to calendar two days before each
+phone-calendar	phone-calendar-046	make a calendar of my kids school term dates only weekdays
+phone-calendar	phone-calendar-047	i want a study timetable added to calendar with breaks between subjects
+phone-calendar	phone-calendar-048	calendar reminders for watering plants every third day only
+phone-calendar	phone-calendar-049	something to add my night shifts to calendar and skip days off
+phone-calendar	phone-calendar-050	put paydays on the calendar every other friday starting next week
+phone-calendar	phone-calendar-051	add my medication refill dates to calendar a week before running out
+phone-calendar	phone-calendar-052	make reminders for rent due on the first unless it is a weekend
+phone-calendar	phone-calendar-053	calendar of my workout split cycling through push pull legs
+phone-calendar	phone-calendar-054	i want my dog walks scheduled only on days it is not too cold
+phone-calendar	phone-calendar-055	add library book due dates to calendar three days early
+phone-calendar	phone-calendar-056	put my exam revision blocks into calendar mornings only
+phone-calendar	phone-calendar-057	something that adds my weekly team meeting but skips holidays
+phone-calendar	phone-calendar-058	calendar reminders for turning over the compost every ten days
+phone-alarm	phone-alarm-044	i want an alarm that goes off only after 7 hours of sleep and wakes me at the lightest point
+phone-alarm	phone-alarm-045	set a timer that repeats every 20 minutes but stops after 6 rounds
+phone-alarm	phone-alarm-046	alarm that rings louder each time i snooze, up to 5 snoozes then silent
+phone-alarm	phone-alarm-047	wake up alarm that skips weekends and only rings on days i set
+phone-alarm	phone-alarm-048	timer that counts down but pauses whenever the phone is face down
+phone-alarm	phone-alarm-049	i want an alarm that only rings if i set it before midnight
+phone-alarm	phone-alarm-050	repeat alarm every 2 hours from 8am to 8pm, nothing overnight
+phone-alarm	phone-alarm-051	alarm that asks me a math question before it stops, harder each time
+phone-alarm	phone-alarm-052	medication alarm that rings 4 times a day but not within 3 hours of each other
+phone-alarm	phone-alarm-053	i want a nap timer that caps at 25 minutes and never rings longer
+phone-alarm	phone-alarm-054	alarm that goes off at sunrise time i type in, adjusted each day by a minute
+phone-alarm	phone-alarm-055	timer that splits a total into 3 equal rounds with a short break between
+phone-alarm	phone-alarm-056	wake alarm that only sounds if i have at least 7 hours before it
+phone-alarm	phone-alarm-057	alarm that repeats every weekday but drops itself after 10 uses
+phone-alarm	phone-alarm-058	i want an alarm that rings at a random minute within a 15 minute window
+phone-torch	phone-torch-044	flashlight that blinks sos when i shake the phone
+phone-torch	phone-torch-045	torch that flashes my name in morse code slowly
+phone-torch	phone-torch-046	flashlight that turns on only when i press and hold
+phone-torch	phone-torch-047	strobe light with a speed slider i set
+phone-torch	phone-torch-048	flashlight that flickers like a candle at bedtime
+phone-torch	phone-torch-049	torch that blinks a countdown from 10 then goes off
+phone-torch	phone-torch-050	flashlight that pulses every few seconds to save battery
+phone-torch	phone-torch-051	sos torch that repeats until i tap stop
+phone-torch	phone-torch-052	light that flashes a custom pattern i type in dots and dashes
+phone-torch	phone-torch-053	flashlight that dims to lowest brightness after 30 seconds
+phone-torch	phone-torch-054	torch that blinks red alert style when battery under 20
+phone-torch	phone-torch-055	flashlight that turns off automatically after 5 minutes
+phone-torch	phone-torch-056	strobe that speeds up the longer i hold the screen
+phone-torch	phone-torch-057	flashlight that sends a morse message i type letter by letter
+phone-torch	phone-torch-058	torch with three brightness levels cycled by tapping
+phone-message	phone-message-044	message my neighbor when a package needs picking up, but only if it's after 5pm
+phone-message	phone-message-045	write a text to my roommate listing chores done today, sorted by room
+phone-message	phone-message-046	draft a message to my team saying i'm working from home, only if it's a weekday
+phone-message	phone-message-047	send a reminder text to my friend about our walk, but skip if it's raining outside
+phone-message	phone-message-048	compose a message to my landlord listing repairs, biggest problem first
+phone-message	phone-message-049	make a text asking a friend to feed my cat, only if the trip is over two days
+phone-message	phone-message-050	write a group message splitting the dinner bill by who ordered what
+phone-message	phone-message-051	draft a message to my sister with birthdays this month, earliest first
+phone-message	phone-message-052	text my partner my eta, but only show it if i'm more than ten minutes late
+phone-message	phone-message-053	make a message listing what's in the fridge that expires this week
+phone-message	phone-message-054	compose a text to my coworker swapping shifts, but only if it's not a holiday
+phone-message	phone-message-055	write a message to my friend inviting them over, only if the house is tidy enough
+phone-message	phone-message-056	send a text listing my medications to my brother, sorted by time of day
+phone-message	phone-message-057	draft a message to my ride saying i'm ready, but only after the bag is packed
+phone-message	phone-message-058	make a text to my friend about splitting costs, showing who owes what
+phone-call	phone-call-044	i want a quick dial list that puts the people i call most at the top
+phone-call	phone-call-045	something to keep a call back list of only the ones i missed today
+phone-call	phone-call-046	call log where i can mark each call as done and hide done ones
+phone-call	phone-call-047	app that shows my top 5 contacts by how often i call them this week
+phone-call	phone-call-048	quick dial but only show contacts i haven't called in over a month
+phone-call	phone-call-049	list of people to call back sorted by how many times they called me
+phone-call	phone-call-050	a call reminder list that drops anyone i already called today
+phone-call	phone-call-051	i want a dial pad screen with my 6 favorites in a grid
+phone-call	phone-call-052	something to track calls i need to return, oldest first
+phone-call	phone-call-053	call list that only keeps numbers i saved as family
+phone-call	phone-call-054	show me who i called most in the last 7 days, top three only
+phone-call	phone-call-055	a quick dial app where i can pin up to 4 numbers to the top
+phone-call	phone-call-056	call back queue that moves someone to the bottom once i tap called
+phone-call	phone-call-057	i want a list of missed calls but only from numbers i know
+phone-call	phone-call-058	app that counts how many times i called each person and ranks them
+phone-maps	phone-maps-044	show the nearest pharmacy on the map and how far it is
+phone-maps	phone-maps-045	list my saved places sorted by walking distance from here
+phone-maps	phone-maps-046	map of all the parks i marked, closest first
+phone-maps	phone-maps-047	tap a spot and see which of my places is nearest
+phone-maps	phone-maps-048	i want a map where pins beyond 5 km from me are hidden
+phone-maps	phone-maps-049	every place i typed in, drawn on a map in order of distance
+phone-maps	phone-maps-050	show the three nearest coffee spots from a list i saved
+phone-maps	phone-maps-051	map that hides any saved place i marked as closed
+phone-maps	phone-maps-052	sort my places alphabetically and show them as pins
+phone-maps	phone-maps-053	a map showing only places within walking distance of my hotel
+phone-maps	phone-maps-054	walk to the nearest pharmacy from wherever i stand
+phone-maps	phone-maps-055	map pins shown biggest when they are under 1 km away
+phone-maps	phone-maps-056	list my trip stops in the order i want to visit them
+phone-maps	phone-maps-057	map my errands and number the pins in the order i typed
+phone-maps	phone-maps-058	show places i saved but never visited, pinned on a map
+phone-settings	phone-settings-044	toggles for wifi bluetooth and airplane mode with a bedtime switch
+phone-settings	phone-settings-045	i want a settings panel where flashlight and do not disturb can be turned on
+phone-settings	phone-settings-046	quiet hours toggle that turns off sounds after a time i set
+phone-settings	phone-settings-047	list of toggles for wifi bluetooth and hotspot in one place
+phone-settings	phone-settings-048	big buttons to switch on airplane mode and silent mode
+phone-settings	phone-settings-049	i want bedtime mode that dims screen and mutes alerts at night
+phone-settings	phone-settings-050	settings screen that shows which toggles are on and off at a glance
+phone-settings	phone-settings-051	quick switch to turn off mobile data when battery drops below a limit
+phone-settings	phone-settings-052	i want toggles for wifi bluetooth and location all on one screen
+phone-settings	phone-settings-053	something to turn on do not disturb and set how long it stays on
+phone-settings	phone-settings-054	toggle list where only the switches i mark as favorites show first
+phone-settings	phone-settings-055	i want a panel that groups toggles into daytime and night sets
+phone-settings	phone-settings-056	battery saver switch that turns on by itself under a percent i pick
+phone-settings	phone-settings-057	i want to turn off wifi and bluetooth together with one switch
+phone-settings	phone-settings-058	settings app that sorts toggles by most used and least used
+phone-vibrate	phone-vibrate-044	vibrate every 30 seconds while i hold a button
+phone-vibrate	phone-vibrate-045	buzz in a pattern for 5 minutes then stop
+phone-vibrate	phone-vibrate-046	i want a vibrate timer that gets faster near the end
+phone-vibrate	phone-vibrate-047	vibrate at random intervals between 10 and 40 seconds
+phone-vibrate	phone-vibrate-048	tap to count how many buzzes until i reach 20
+phone-vibrate	phone-vibrate-049	vibrate longer the more times i press in a row
+phone-vibrate	phone-vibrate-050	buzz once every minute but only for the first 10 minutes
+phone-vibrate	phone-vibrate-051	something to vibrate in a heartbeat pattern i can set
+phone-vibrate	phone-vibrate-052	vibrate 3 short then 1 long, repeat 15 times
+phone-vibrate	phone-vibrate-053	how many buzzes can i count in a minute
+phone-vibrate	phone-vibrate-054	vibrate every time i tap except the last tap
+phone-vibrate	phone-vibrate-055	a buzz reminder every hour on a loop i start
+phone-vibrate	phone-vibrate-056	vibrate gently then stronger over 2 minutes
+phone-vibrate	phone-vibrate-057	i want a button that buzzes for exactly the seconds i type
+phone-vibrate	phone-vibrate-058	vibrate in bursts of 4, then pause 10 seconds, repeat
+phone-sound	phone-sound-044	i want a metronome that speeds up every bar until it hits a set bpm then stays
+phone-sound	phone-sound-045	a tone that plays a low beep every time my timer drops under one minute left
+phone-sound	phone-sound-046	something to make a gong sound once my meditation timer reaches zero and then silence
+phone-sound	phone-sound-047	app that plays a soft click at each interval i set, up to eight intervals
+phone-sound	phone-sound-048	a white noise app where the volume fades out over the last five minutes of my sleep timer
+phone-sound	phone-sound-049	i want a pitch pipe that only shows notes in the order i need them for tuning
+phone-sound	phone-sound-050	countdown beeps for a workout that get faster for the last three seconds
+phone-sound	phone-sound-051	an app that plays a different tone for each lap i finish, cycling through five tones
+phone-sound	phone-sound-052	i want a breathing pacer that only chimes on the inhale and stays silent on the exhale
+phone-sound	phone-sound-053	something to play a warning buzz when my countdown reaches thirty seconds and again at ten
+phone-sound	phone-sound-054	app that sounds a bell every ten minutes but skips it if the last one was less than five minutes ago
+phone-sound	phone-sound-055	a sleep sound machine that turns off after three hours unless i tap to keep it going
+phone-sound	phone-sound-056	i want a simple beep track that plays a long tone for rest and a short one for work
+phone-sound	phone-sound-057	app that plays a rising tone each time i finish a set, resetting after four sets
+phone-sound	phone-sound-058	something to give me a quiet tick every second but go silent when i set it to mute
+phone-media	phone-media-044	photo journal that shows one pic per day and hides the rest
+phone-media	phone-media-045	i want a photo album that sorts pics by date taken oldest first
+phone-media	phone-media-046	track which photos i take most and show the top 5 days
+phone-media	phone-media-047	music playlist that puts songs in the order i added them
+phone-media	phone-media-048	voice memo list that keeps only the last 10 recordings
+phone-media	phone-media-049	photo diary where each day gets exactly one picture and older ones lock
+phone-media	phone-media-050	pick a random song from my list but never repeat until all played
+phone-media	phone-media-051	photo collection sorted by file size biggest first
+phone-media	phone-media-052	i want a list of my photos grouped by month with counts
+phone-media	phone-media-053	voice recordings sorted shortest to longest with a limit of 20
+phone-media	phone-media-054	photo app that hides any pic taken before a date i set
+phone-media	phone-media-055	music queue where i can only keep 15 songs and it drops the oldest
+phone-media	phone-media-056	journal of pics where i rate each one and only keep 4 stars up
+phone-media	phone-media-057	voice memo app that auto deletes anything under 5 seconds
+phone-media	phone-media-058	photo list that shows only pics from the last 7 days

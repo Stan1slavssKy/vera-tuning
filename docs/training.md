@@ -331,20 +331,25 @@ How it is made:
    A new chat query takes ~3 s alone: embed them first in batches (`llamaEmbedBatch`, 64 at a time) into the lookup's cache.
 2. `.venv/bin/python tools/v3-language.py OUT data/v3`. It leaves out widgets; a section answer of `tools/templates.js` that train has, from
    validation and test, and beyond 3 copies in train; sections whose phone call nobody asked for (`DECORATIVE`, read one by one); examples over
-   8,192 tokens. It takes `**` and `*` out of chat answers (the phone shows them as asterisks). `eval/language.jsonl` is the frozen one without
+   8,192 tokens. Also the catalogue's `whenFinished` holes (three, with a system of their own, two wrong). It takes `**` and `*` out of chat answers (the phone shows them as asterisks). `eval/language.jsonl` is the frozen one without
    all that; a chat it lost because its history was written again is found in test by what was said. Everything is counted in `data/v3/stats.json`.
 
 | | train | validation | test | eval |
 |---|---|---|---|---|
-| examples | 5,011 | 255 | 363 | 178 |
-| sections | 3,354 | 61 | 123 | 40 |
-| sections that call a phone function | 54 | 3 | 9 | 6 |
+| examples | 5,077 | 264 | 395 | 178 |
+| sections | 3,376 | 66 | 138 | 40 |
+| sections that call a phone function | 72 | 7 | 20 | 6 |
 
-Sections over 8,192 tokens were 21% in v2's form; in this one, 35 of about 3,700 (left out). A chat now carries 31% of its tokens in phone search
+Sections over 8,192 tokens were 21% in v2's form; in this one, 37 of about 3,800 (left out). A chat now carries 31% of its tokens in phone search
 results (median 2,141, p95 4,467).
 
-Known gaps: sections that call the phone are few (30 functions in train, `vibrate` the most); 48 more were let go because the search with the
-threshold and the limit no longer finds what they call. New sections with phone calls have to be collected (section 10, step 1). About 11% of new
+Runs `b15` and `b16` (400 requests of the ten phone topics, `prompts/batches/b15-phone.tsv`, `b16-phone-lively.tsv`, made with the app at
+`46424b7`) added 42 sections, 33 of them calling the phone: most of those apps call the phone from the composer's parts, which no model writes,
+and of the 305 sections written, 90 declined a need in part and wait to be read (`review/verdicts.tsv`), 58 missed one, 50 passed only after a
+repair (kept in `repair`, not here).
+
+Known gaps: sections that call the phone are still few (35 functions in train, `vibrate` the most); 54 were let go because the search with the
+threshold and the limit no longer finds what they call. About 11% of new
 sections do not quite do what was asked (a sample of 120); not checked in full.
 
 ## Terms

@@ -1,0 +1,251 @@
+# family	label	prompt -- written by tools/gen-prompts.js from prompts/topics.tsv
+phone-calendar	phone-calendar-019	workout schedule into my calendar
+phone-calendar	phone-calendar-020	payday reminders added to calendar
+phone-calendar	phone-calendar-021	book club meetings on calendar
+phone-calendar	phone-calendar-022	plant watering days in calendar
+phone-calendar	phone-calendar-023	trash pickup day reminder
+phone-calendar	phone-calendar-024	medicine doses into calendar
+phone-calendar	phone-calendar-025	holiday countdown on calendar
+phone-calendar	phone-calendar-026	team practice times on calendar
+phone-calendar	phone-calendar-027	rent due date reminder
+phone-calendar	phone-calendar-028	pet vaccine dates in calendar
+phone-calendar	phone-calendar-029	school exam dates into calendar
+phone-calendar	phone-calendar-030	date night reminders on calendar
+phone-calendar	phone-calendar-031	bill payment days on calendar
+phone-calendar	phone-calendar-032	gym class schedule into calendar
+phone-calendar	phone-calendar-033	family visits saved to calendar
+phone-calendar	phone-calendar-034	car service dates in calendar
+phone-calendar	phone-calendar-035	weekly meal prep on calendar
+phone-calendar	phone-calendar-036	project deadlines into calendar
+phone-calendar	phone-calendar-037	tax due dates in calendar
+phone-calendar	phone-calendar-038	dentist checkups into calendar
+phone-calendar	phone-calendar-039	game night reminders on calendar
+phone-calendar	phone-calendar-040	laundry day reminder in calendar
+phone-calendar	phone-calendar-041	birthday party reminders on calendar
+phone-calendar	phone-calendar-042	subscription renewal dates in calendar
+phone-calendar	phone-calendar-043	doctor appointments into calendar
+phone-alarm	phone-alarm-019	reminder to stretch every hour
+phone-alarm	phone-alarm-020	alarm for laundry to finish
+phone-alarm	phone-alarm-021	wake up to favorite song loud
+phone-alarm	phone-alarm-022	alarm for kids bedtime routine
+phone-alarm	phone-alarm-023	timer for boiling eggs perfectly
+phone-alarm	phone-alarm-024	alarm to take vitamins daily
+phone-alarm	phone-alarm-025	reminder to feed the dog
+phone-alarm	phone-alarm-026	alarm for gym workout intervals
+phone-alarm	phone-alarm-027	wake up gradually with nature sounds
+phone-alarm	phone-alarm-028	alarm for meeting breaks
+phone-alarm	phone-alarm-029	reminder to drink water hourly
+phone-alarm	phone-alarm-030	alarm for baking cookies check
+phone-alarm	phone-alarm-031	wake up before sunrise alarm
+phone-alarm	phone-alarm-032	alarm for prayer times daily
+phone-alarm	phone-alarm-033	reminder to turn off sprinklers
+phone-alarm	phone-alarm-034	alarm for morning jog start
+phone-alarm	phone-alarm-035	timer for power nap short
+phone-alarm	phone-alarm-036	alarm to call mom weekly
+phone-alarm	phone-alarm-037	reminder to take out trash
+phone-alarm	phone-alarm-038	alarm for school pickup time
+phone-alarm	phone-alarm-039	wake up with vibration only
+phone-alarm	phone-alarm-040	alarm for coffee brewing timer
+phone-alarm	phone-alarm-041	reminder to practice guitar daily
+phone-alarm	phone-alarm-042	alarm for shift change at work
+phone-alarm	phone-alarm-043	timer for meditation session
+phone-torch	phone-torch-019	flashlight strobe light
+phone-torch	phone-torch-020	blinking flashlight for party
+phone-torch	phone-torch-021	flashing light warning signal
+phone-torch	phone-torch-022	torch with slow pulse
+phone-torch	phone-torch-023	flashlight heartbeat rhythm
+phone-torch	phone-torch-024	emergency flash pattern
+phone-torch	phone-torch-025	flashlight tap to blink
+phone-torch	phone-torch-026	screen torch color changer
+phone-torch	phone-torch-027	flashlight rainbow colors
+phone-torch	phone-torch-028	torch brightness dimmer
+phone-torch	phone-torch-029	flashlight timer auto off
+phone-torch	phone-torch-030	shake to turn on torch
+phone-torch	phone-torch-031	torch with battery percent
+phone-torch	phone-torch-032	flashlight loud alarm
+phone-torch	phone-torch-033	flashing light for lost dog
+phone-torch	phone-torch-034	torch blink code messages
+phone-torch	phone-torch-035	flashlight clap to toggle
+phone-torch	phone-torch-036	disco light on phone
+phone-torch	phone-torch-037	flashlight candle flicker mode
+phone-torch	phone-torch-038	torch blink after minutes
+phone-torch	phone-torch-039	flashlight red night mode
+phone-torch	phone-torch-040	strobe speed slider
+phone-torch	phone-torch-041	flashlight blink pattern maker
+phone-torch	phone-torch-042	torch flash on incoming call
+phone-torch	phone-torch-043	flashlight blink when charging
+phone-message	phone-message-019	tell my neighbor their dog is loose
+phone-message	phone-message-020	ask mom to pick up milk
+phone-message	phone-message-021	remind dad about dinner friday
+phone-message	phone-message-022	text wife i'm on my way home
+phone-message	phone-message-023	let friend know i got the job
+phone-message	phone-message-024	tell roommate rent is due
+phone-message	phone-message-025	message sister happy birthday
+phone-message	phone-message-026	ask coworker to cover my shift
+phone-message	phone-message-027	tell landlord the sink is leaking
+phone-message	phone-message-028	text friend i'll be late to gym
+phone-message	phone-message-029	let hubby know i'm at the store
+phone-message	phone-message-030	message plumber to come tomorrow
+phone-message	phone-message-031	ask brother to feed my cat
+phone-message	phone-message-032	tell my kid school is closed
+phone-message	phone-message-033	text friend thanks for the ride
+phone-message	phone-message-034	let boss know i'm working from home
+phone-message	phone-message-035	message friend i miss you
+phone-message	phone-message-036	ask neighbor to water plants
+phone-message	phone-message-037	tell grandma i'm visiting sunday
+phone-message	phone-message-038	text friend sorry i forgot
+phone-message	phone-message-039	let sitter know i'm running late
+phone-message	phone-message-040	ask friend to bring snacks
+phone-message	phone-message-041	tell coworker meeting moved
+phone-message	phone-message-042	message wife dinner is ready
+phone-message	phone-message-043	ask dad to lend tools
+phone-call	phone-call-019	one tap call to mom
+phone-call	phone-call-020	emergency contact speed dial
+phone-call	phone-call-021	call log for work clients
+phone-call	phone-call-022	daily callback reminders list
+phone-call	phone-call-023	favorite numbers quick access
+phone-call	phone-call-024	call queue for sales team
+phone-call	phone-call-025	redial last number fast
+phone-call	phone-call-026	missed call follow up list
+phone-call	phone-call-027	speed dial for babysitters
+phone-call	phone-call-028	quick call doctor office
+phone-call	phone-call-029	call list for deliveries
+phone-call	phone-call-030	family phone tree dialer
+phone-call	phone-call-031	call rotation for on call staff
+phone-call	phone-call-032	callback tracker for repairs
+phone-call	phone-call-033	speed dial elderly neighbors
+phone-call	phone-call-034	call sheet for school parents
+phone-call	phone-call-035	quick dial to plumber
+phone-call	phone-call-036	call back log for landlords
+phone-call	phone-call-037	frequent contacts one screen
+phone-call	phone-call-038	call reminders by time of day
+phone-call	phone-call-039	speed dial for teammates
+phone-call	phone-call-040	call list for volunteers
+phone-call	phone-call-041	daily check in calls list
+phone-call	phone-call-042	quick dial home health nurse
+phone-call	phone-call-043	call queue for support desk
+phone-maps	phone-maps-019	find closest atm on foot
+phone-maps	phone-maps-020	show my saved coffee spots
+phone-maps	phone-maps-021	walking route to bus stop
+phone-maps	phone-maps-022	map all dog parks nearby
+phone-maps	phone-maps-023	nearest gas station directions
+phone-maps	phone-maps-024	find library within walking distance
+phone-maps	phone-maps-025	mark parking spot on map
+phone-maps	phone-maps-026	route to closest grocery store
+phone-maps	phone-maps-027	show restaurants open now on map
+phone-maps	phone-maps-028	walk to nearest atm
+phone-maps	phone-maps-029	save this location for later
+phone-maps	phone-maps-030	find nearest charging station
+phone-maps	phone-maps-031	map my run distance
+phone-maps	phone-maps-032	directions to nearest hospital
+phone-maps	phone-maps-033	show all playgrounds nearby
+phone-maps	phone-maps-034	offline map for hiking trail
+phone-maps	phone-maps-035	find cheapest gas along route
+phone-maps	phone-maps-036	share my live location
+phone-maps	phone-maps-037	find nearest hardware store
+phone-maps	phone-maps-038	walking directions to post office
+phone-maps	phone-maps-039	save favorite picnic spots
+phone-maps	phone-maps-040	nearest coffee shop open early
+phone-maps	phone-maps-041	show parking lots near venue
+phone-maps	phone-maps-042	route with fewest stairs
+phone-maps	phone-maps-043	find all bike racks on map
+phone-settings	phone-settings-019	do not disturb switches
+phone-settings	phone-settings-020	brightness slider control
+phone-settings	phone-settings-021	airplane mode toggle
+phone-settings	phone-settings-022	screen rotation lock
+phone-settings	phone-settings-023	mobile data on off
+phone-settings	phone-settings-024	flashlight quick toggle
+phone-settings	phone-settings-025	ringer volume control
+phone-settings	phone-settings-026	vibrate mode switch
+phone-settings	phone-settings-027	night shift display toggle
+phone-settings	phone-settings-028	hotspot on off switch
+phone-settings	phone-settings-029	battery saver toggle
+phone-settings	phone-settings-030	location services switch
+phone-settings	phone-settings-031	auto brightness toggle
+phone-settings	phone-settings-032	silent mode button
+phone-settings	phone-settings-033	screen timeout settings
+phone-settings	phone-settings-034	font size adjuster
+phone-settings	phone-settings-035	dark mode switch
+phone-settings	phone-settings-036	bluetooth pairing list
+phone-settings	phone-settings-037	wifi network chooser
+phone-settings	phone-settings-038	alarm volume slider
+phone-settings	phone-settings-039	status bar icons toggle
+phone-settings	phone-settings-040	sound effects switch
+phone-settings	phone-settings-041	low power mode toggle
+phone-settings	phone-settings-042	screen lock timeout
+phone-settings	phone-settings-043	touch vibration toggle
+phone-vibrate	phone-vibrate-019	vibrate every hour for water
+phone-vibrate	phone-vibrate-020	vibration timer for cooking
+phone-vibrate	phone-vibrate-021	random vibration to check phone
+phone-vibrate	phone-vibrate-022	vibrate on the minute
+phone-vibrate	phone-vibrate-023	deep breathing vibration guide
+phone-vibrate	phone-vibrate-024	vibration alarm for pills
+phone-vibrate	phone-vibrate-025	buzz pattern for focus sprint
+phone-vibrate	phone-vibrate-026	vibrate when coffee is ready
+phone-vibrate	phone-vibrate-027	gentle wake vibration alarm
+phone-vibrate	phone-vibrate-028	vibration reminder to stretch
+phone-vibrate	phone-vibrate-029	buzz every 30 minutes
+phone-vibrate	phone-vibrate-030	vibrate to pace my run
+phone-vibrate	phone-vibrate-031	vibration cue for pushups
+phone-vibrate	phone-vibrate-032	buzz for meditation intervals
+phone-vibrate	phone-vibrate-033	vibrate when i slouch
+phone-vibrate	phone-vibrate-034	vibration timer for laundry
+phone-vibrate	phone-vibrate-035	buzz reminder for eye breaks
+phone-vibrate	phone-vibrate-036	vibrate on each step goal
+phone-vibrate	phone-vibrate-037	vibration nap timer
+phone-vibrate	phone-vibrate-038	buzz to switch tasks
+phone-vibrate	phone-vibrate-039	vibrate when to stand up
+phone-vibrate	phone-vibrate-040	silent vibration alarm clock
+phone-vibrate	phone-vibrate-041	vibrate for pomodoro rounds
+phone-vibrate	phone-vibrate-042	buzz when water boils
+phone-vibrate	phone-vibrate-043	vibration cue for breathing
+phone-sound	phone-sound-019	rain sounds for sleeping
+phone-sound	phone-sound-020	metronome for guitar practice
+phone-sound	phone-sound-021	bird calls quiz app
+phone-sound	phone-sound-022	air horn sound button
+phone-sound	phone-sound-023	meditation bell timer
+phone-sound	phone-sound-024	thunderstorm sleep sounds
+phone-sound	phone-sound-025	tuning fork tone player
+phone-sound	phone-sound-026	boxing round bell timer
+phone-sound	phone-sound-027	cricket sounds at night
+phone-sound	phone-sound-028	study focus brown noise
+phone-sound	phone-sound-029	elevator ding sound effect
+phone-sound	phone-sound-030	ocean waves sleep timer
+phone-sound	phone-sound-031	gym interval whistle beeps
+phone-sound	phone-sound-032	cat purr sleep sound
+phone-sound	phone-sound-033	alarm clock gentle chime tones
+phone-sound	phone-sound-034	hearing test tone sweep
+phone-sound	phone-sound-035	drum loop practice beats
+phone-sound	phone-sound-036	campfire crackle sounds
+phone-sound	phone-sound-037	wind chimes relax sounds
+phone-sound	phone-sound-038	tea kettle whistle alarm
+phone-sound	phone-sound-039	church bell hourly chime
+phone-sound	phone-sound-040	heartbeat relax sleep sound
+phone-sound	phone-sound-041	piano note ear training tones
+phone-sound	phone-sound-042	rain on tent sounds
+phone-sound	phone-sound-043	race finish horn sound
+phone-media	phone-media-019	photo album for my plants
+phone-media	phone-media-020	camera app with grid overlay
+phone-media	phone-media-021	voice recorder for song ideas
+phone-media	phone-media-022	video diary of my dog
+phone-media	phone-media-023	photo gallery of sunsets
+phone-media	phone-media-024	music player with sleep timer
+phone-media	phone-media-025	photo journal of my meals
+phone-media	phone-media-026	camera app that timestamps photos
+phone-media	phone-media-027	voice memos for grocery lists
+phone-media	phone-media-028	photo album of my travels
+phone-media	phone-media-029	music playlist for workouts
+phone-media	phone-media-030	camera app for scanning receipts
+phone-media	phone-media-031	photo collection of old cars
+phone-media	phone-media-032	voice notes for book quotes
+phone-media	phone-media-033	gallery of my sketches
+phone-media	phone-media-034	camera app with self timer
+phone-media	phone-media-035	music app for road trips
+phone-media	phone-media-036	photo diary of my garden
+phone-media	phone-media-037	voice recorder for dreams
+phone-media	phone-media-038	photo album of street art
+phone-media	phone-media-039	camera app for food photos
+phone-media	phone-media-040	music player with lyrics view
+phone-media	phone-media-041	photo journal of my workouts
+phone-media	phone-media-042	voice memos for meeting notes
+phone-media	phone-media-043	gallery of vintage postcards

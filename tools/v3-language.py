@@ -10,6 +10,7 @@ What it leaves out or changes, each counted in OUT/stats.json:
 - a section answer from tools/templates.js that train already has, in validation and test (it would be measured as recall),
   and in train more than --copies of one answer to one need (the program around it differs, the answer does not);
 - sections whose phone call nobody asked for (DECORATIVE: read one by one), a teacher's extra the model should not learn;
+- the catalogue's whenFinished holes: three, with a system of their own, two of them wrong;
 - in chat, ** and * emphasis, which the phone shows as asterisks (the system says: plain text, without markdown); lists stay;
 - examples longer than --max-len tokens of the model's tokenizer (contents and tool calls, plus 5 a message for the
   template), which training at that length would cut or leave out anyway.
@@ -130,6 +131,10 @@ def main():
                 why = 'template answer copied more than %d times' % a.copies
             elif decorative(r):
                 why = 'a phone call nobody asked for'
+            elif m['task'] == 'catalogue-hole' and '"whenFinished' in answer(r):
+                # The timer's end action, asked with a system of its own: 3 examples (b15), two of them wrong (return 0 for an alarm,
+                # a check of whether notifications are on instead of one): too few and too bad to teach that system.
+                why = 'whenFinished hole'
             if why is None:
                 r, taken = plain_chat(r)
                 if taken:
