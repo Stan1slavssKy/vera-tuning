@@ -74,12 +74,19 @@ async function partialVerdict(item) {
           '\n\nThe answer:\n' + item.messages[2].content}]})})
   const body = await res.json()
   if (!res.ok) throw Error('DeepSeek HTTP ' + res.status)
-  const v = JSON.parse(body.choices[0].message.content)
+  return withRules(JSON.parse(body.choices[0].message.content), item.messages[2].content)
+}
+
+/**
+ * The judge's verdict, then the rules the judge may miss, on the answer's <cannot> sentences (with need="..." or bare): no limit put
+ * on phones in general, no code words. Both judged routes go through it: a bare decline is held to what a partial one is.
+ */
+function withRules(v, answer) {
   let verdict = v.accept === true ? 'accept' : 'reject'
   let why = 'judge: ' + String(v.why || '').replace(/\s+/g, ' ')
-  const sentences = (item.messages[2].content.match(/<cannot\s+need="[^"]*">([\s\S]*?)<\/cannot>/g) || []).join(' ')
+  const sentences = [...answer.matchAll(/<cannot(?:\s+need="[^"]*")?\s*>([\s\S]*?)<\/cannot>/g)].map(m => m[1]).join(' ')
   if (verdict === 'accept' && PHONE_LIMIT.test(sentences)) [verdict, why] = ['reject', 'puts the limit on phones in general, not on this app']
-  if (verdict === 'accept' && CODE_WORDS.test(sentences.replace(/<cannot\s+need="[^"]*">/g, ''))) [verdict, why] = ['reject', 'speaks of code']
+  if (verdict === 'accept' && CODE_WORDS.test(sentences)) [verdict, why] = ['reject', 'speaks of code']
   return [verdict, why]
 }
 
@@ -92,8 +99,7 @@ async function sectionVerdict(item) {
           '\n\nThe answer:\n' + item.messages[2].content}]})})
   const body = await res.json()
   if (!res.ok) throw Error('DeepSeek HTTP ' + res.status)
-  const v = JSON.parse(body.choices[0].message.content)
-  return [v.accept === true ? 'accept' : 'reject', 'judge: ' + String(v.why || '').replace(/\s+/g, ' ')]
+  return withRules(JSON.parse(body.choices[0].message.content), item.messages[2].content)
 }
 
 ;(async () => {

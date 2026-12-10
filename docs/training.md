@@ -411,7 +411,7 @@ How it is made:
 
 | | train | validation | test | eval |
 |---|---|---|---|---|
-| examples | 6,912 | 489 | 676 | 174 |
+| examples | 6,909 | 489 | 672 | 174 |
 | topics | 379 | 34 | 42 | |
 | sections (first answers and declines) | 5,093 | 281 | 409 | 36 |
 | sections that call a phone function | 472 | 147 | 192 | 6 |
@@ -423,7 +423,8 @@ Train is 22.7 M tokens (`train/prepare.py`: about 17% of them answers, the part 
 judge found wrong (178 to 174). Every example renders the same through the phone's `QwenTemplate.ets` as through transformers over
 `train/qwen3.5-chat-template.jinja` (byte for byte, all splits).
 
-Sections over 8,192 tokens were 21% in v2's form; in this one, 51 examples of about 7,100 (left out). A chat now carries 31% of its tokens in
+Sections over 8,192 tokens were 21% in v2's form; in this one, 63 examples of about 7,100 (left out; counted as `train/prepare.py` counts, the
+tools a chat is given included). A chat now carries 31% of its tokens in
 phone search results (median 2,141, p95 4,467).
 
 Where the sections that call the phone come from:

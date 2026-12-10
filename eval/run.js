@@ -8,6 +8,7 @@
 // --reference scores the dataset's own answers: a check that fails those fails no model, so it says how far a score can go.
 // --local asks llama-server as the phone does (eval/local.js): Qwen3.5's template, temperature 0.2, top_p 0.95, context 16384 (a
 // longer request is an error, as on the phone), and the adapter the phone would put on when the server was started with them. The requests are the dataset's, whose system prompt is already cut.
+// Reads DATA/eval/<role>.jsonl, or the .jsonl.gz git has when it is not unpacked; no eval file at all is an error.
 // Writes OUT/answers.jsonl (a run goes on where it stopped) and OUT/summary.json. Not measured by it: whether the
 // change is the one asked for (tools/behaviour.js), chat and display text beyond their form.
 // A set without refine or repair (data/v3) is read as it is. eval/phone.jsonl, when there, is a set of its own (--role phone): its
@@ -49,9 +50,11 @@ const model = url ? require('./local').load(harness, url) : null
 // A repair is answered by edits within 2000 tokens (EDIT_TOKENS in AgentRepair.ets and AgentCustom.ets), a widget's within its own.
 const BUDGET = {section: 6000, 'section-edit': 6000, 'program-edit': 8000, 'program-rewrite': 8000, 'program-repair': 2000, widget: 3000}
 
-const evalFile = role => path.join(data, 'eval', role + '.jsonl')
+// A set's eval file as it is in git (.jsonl.gz) or unpacked beside it (.jsonl); null when it has neither.
+const evalFile = role => [role + '.jsonl', role + '.jsonl.gz'].map(f => path.join(data, 'eval', f)).find(f => fs.existsSync(f)) || null
+const readEval = file => file.endsWith('.gz') ? require('node:zlib').gunzipSync(fs.readFileSync(file)).toString('utf8') : fs.readFileSync(file, 'utf8')
 // A phone row is asked again for its own set: the same request may be in language too.
-const load = role => fs.readFileSync(evalFile(role), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
+const load = role => readEval(evalFile(role)).split('\n').filter(Boolean).map(l => JSON.parse(l))
   .map(r => role === 'phone' ? Object.assign(r, {set: 'phone'}) : r)
 const keyOf = r => (r.set ? r.set + ':' : '') + crypto.createHash('sha256').update(JSON.stringify(r.messages.slice(0, -1))).digest('hex').slice(0, 16)
 const PHONE_CALL = /sdk\.call\(\s*"(?!Vera\.Ask\.)|intent\.call\(/
@@ -215,7 +218,8 @@ async function main() {
   fs.mkdirSync(out, {recursive: true})
   const file = path.join(out, 'answers.jsonl')
   const done = new Map(fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).map(a => [a.key, a]) : [])
-  const roles = ['refine', 'repair', 'language', 'phone'].filter(r => (!onlyRole || r === onlyRole) && fs.existsSync(evalFile(r)))
+  const roles = ['refine', 'repair', 'language', 'phone'].filter(r => (!onlyRole || r === onlyRole) && evalFile(r))
+  if (!roles.length) { console.error(path.join(data, 'eval') + ': no eval file' + (onlyRole ? ' for ' + onlyRole : '')); process.exit(2) }
   const LAST = ['chat', 'catalogue-content', 'ask-text']
   const rows = roles.flatMap(load).filter(r => !onlyTasks || onlyTasks.split(',').includes(r.metadata.task))
     .sort((a, b) => LAST.includes(a.metadata.task) - LAST.includes(b.metadata.task))

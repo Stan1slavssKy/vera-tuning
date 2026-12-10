@@ -20,19 +20,17 @@ What it leaves out or changes, each counted in OUT/stats.json:
 - in train, sections of tools/new-sections.js beyond --generated-per-app for one app (by hash): the program around them is the same;
 - in train, sections calling one phone function beyond --per-function (by the first one they call): generated ones
   (new-sections.js) go first, by hash, so a few kinds of call do not drown the rest;
-- examples longer than --max-len tokens of the model's tokenizer (contents and tool calls, plus 5 a message for the
-  template), which training at that length would cut or leave out anyway.
+- examples longer than --max-len tokens, counted as train/prepare.py counts them (rendered with its chat template, tools
+  included, by the model's tokenizer), which training at that length would leave out anyway.
 The answers are otherwise the teacher's, as exported. The same input gives the same files.
 
 eval/phone.jsonl: the sections of validation and test that the phone's functions are found for, each marked metadata.phone:
 decline (it says this phone cannot do a need, a partial decline first), call (the answer calls one) and no-call (it calls none: as many as call, chosen by
 hash), so eval/run.js can say whether a model calls when it should, the function it should, and only then.
 """
-import argparse, collections, gzip, hashlib, json, os, re, shutil
+import argparse, collections, gzip, hashlib, json, os, re, shutil, sys
 
-from tokenizers import Tokenizer
-
-TOKENIZER = os.path.expanduser('~/work/vera/models/Qwen3.5-0.8B/tokenizer.json')
+MODEL = os.path.expanduser('~/work/vera/models/Qwen3.5-0.8B')
 SPLITS = ('train', 'validation', 'test')
 
 # (label, words of the need, the call): read one by one; nothing in the request or the need asks for what the call does.
@@ -48,18 +46,24 @@ DECORATIVE = [
 ]
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+sys.path.insert(0, os.path.join(ROOT, 'train'))
 PHONE_CALL = re.compile(r'sdk\.call\(\s*"(?!Vera\.Ask\.)|intent\.call\(')
 FOUND = '\n\nPhone functions found'
 
 
 def new_declines_accepted():
-    """Keys of declines of new-sections.js --decline that tools/refusal-check.js did not accept (review/auto-verdicts.tsv)."""
-    ok = set()
-    for line in open('review/auto-verdicts.tsv', encoding='utf-8'):
-        f = line.rstrip('\n').split('\t')
-        if len(f) >= 2 and f[0].startswith('ns|') and f[1] == 'accept':
-            ok.add(f[0])
-    return ok
+    """Keys of declines of new-sections.js --decline that are accepted: tools/refusal-check.js's verdict (review/auto-verdicts.tsv),
+    unless a person's (review/verdicts.tsv) says otherwise."""
+    verdict = {}
+    for name in ('auto-verdicts.tsv', 'verdicts.tsv'):
+        path = os.path.join(ROOT, 'review', name)
+        if not os.path.exists(path):
+            continue
+        for line in open(path, encoding='utf-8'):
+            f = line.rstrip('\n').split('\t')
+            if len(f) >= 2 and f[0].startswith('ns|'):
+                verdict[f[0]] = f[1]
+    return {k for k, v in verdict.items() if v == 'accept'}
 
 
 def new_section_key(m):
@@ -69,7 +73,7 @@ def new_section_key(m):
 def answer_fixes():
     """Corrected answers of review/answer-fixes.jsonl for the language set, by (run, label, task, turn, needs)."""
     out = {}
-    for line in open('review/answer-fixes.jsonl', encoding='utf-8'):
+    for line in open(os.path.join(ROOT, 'review', 'answer-fixes.jsonl'), encoding='utf-8'):
         f = json.loads(line)
         if f.get('role') == 'language' and f.get('needs'):
             out[json.dumps([f['run'], f['label'], f['task'], f['turn'], f['needs']])] = f['answer']
@@ -106,6 +110,10 @@ ITALIC = re.compile(r'(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])')
 
 
 def read(path):
+    """A .jsonl, or the .jsonl.gz beside it when it is not unpacked (git has only those)."""
+    if not os.path.exists(path) and os.path.exists(path + '.gz'):
+        with gzip.open(path + '.gz', 'rt', encoding='utf-8') as f:
+            return [json.loads(l) for l in f if l.strip()]
     with open(path, encoding='utf-8') as f:
         return [json.loads(l) for l in f if l.strip()]
 
@@ -203,14 +211,18 @@ def main():
     ap.add_argument('--copies', type=int, default=2)
     ap.add_argument('--generated-per-app', type=int, default=2, help='train sections of tools/new-sections.js for one app at most (0: no limit)')
     ap.add_argument('--per-function', type=int, default=60, help='train sections calling one phone function at most (0: no limit)')
-    ap.add_argument('--eval-from', default='data/v2/eval/language.jsonl', help='the eval the export started from')
+    ap.add_argument('--eval-from', default=os.path.join(ROOT, 'data', 'v2', 'eval', 'language.jsonl'), help='the eval the export started from')
+    ap.add_argument('--model', default=MODEL, help='the model whose tokenizer counts the length')
     a = ap.parse_args()
-    tok = Tokenizer.from_file(TOKENIZER)
+    from transformers import AutoTokenizer
+    import prepare
+    tok = AutoTokenizer.from_pretrained(a.model)
+    tok.chat_template = open(os.path.join(ROOT, 'train', 'qwen3.5-chat-template.jinja'), encoding='utf-8').read()
 
     def tokens(r):
-        text = ''.join((m.get('content') or '') + (json.dumps(m['tool_calls'], ensure_ascii=False) if m.get('tool_calls') else '')
-                       for m in r['messages'])
-        return len(tok.encode(text).ids) + 5 * len(r['messages'])
+        """The length train/prepare.py gives the example: its prompt and answer as the chat template renders them, tools included."""
+        prompt, reply = prepare.render(tok, r)
+        return len(tok(prompt, add_special_tokens=False)['input_ids']) + len(tok(reply, add_special_tokens=False)['input_ids'])
 
     rows = {s: read(os.path.join(a.export, 'language', s + '.jsonl')) for s in SPLITS}
     dropped = collections.Counter()
@@ -218,11 +230,13 @@ def main():
     gone = set()  # (split, label, task, turn, index) of what is left out, for eval
 
     def ident(r):
+        """An example by its whole request (chat emphasis taken out, as in what is kept): the first user message alone is shared by
+        several turns of one chat."""
         m = r['metadata']
         return json.dumps([m.get('run'), m['label'], m['task'], m['turn'], (m.get('usage') or {}).get('completion_tokens'),
-                           r['messages'][1].get('content') if len(r['messages']) > 1 else None], ensure_ascii=False)
+                           plain_chat(r)[0]['messages'][:-1]], ensure_ascii=False)
 
-    in_train = {k for k in map(template_key, rows['train']) if k}
+    in_train = set()  # template answers of the train that is kept, filled once train is done (SPLITS has it first)
     wrong = not_done()
     declines_ok = new_declines_accepted()
     fixes = answer_fixes()
@@ -273,6 +287,8 @@ def main():
         if split == 'train' and a.per_function:
             kept = cap_functions(kept, a.per_function, dropped, gone, ident)
         out[split] = kept
+        if split == 'train':
+            in_train = {k for k in map(template_key, kept) if k}
         write(os.path.join(a.out, 'language', split + '.jsonl'), kept)
 
     # The frozen held-out set: the export's, without what is left out above (and plain chat the same way). make-eval.py knows a

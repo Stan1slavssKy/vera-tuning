@@ -1,8 +1,8 @@
 {
  "examples": {
-  "train": 6912,
+  "train": 6909,
   "validation": 489,
-  "test": 676
+  "test": 672
  },
  "byTask": {
   "section decline": {
@@ -30,12 +30,12 @@
    "validation": 2
   },
   "chat answer": {
-   "train": 815,
+   "train": 814,
    "validation": 62,
-   "test": 126
+   "test": 122
   },
   "chat tool-call": {
-   "train": 124,
+   "train": 122,
    "validation": 24,
    "test": 49
   },
@@ -173,8 +173,8 @@
   "generated decline not accepted (tools/refusal-check.js) / validation": 29,
   "over 2 generated sections for one app / train": 196,
   "over 60 sections calling one function / train": 45,
-  "over 8192 tokens / test": 11,
-  "over 8192 tokens / train": 41,
+  "over 8192 tokens / test": 15,
+  "over 8192 tokens / train": 44,
   "over 8192 tokens / validation": 4,
   "section not doing its need (tools/behaviour.js) / test": 54,
   "section not doing its need (tools/behaviour.js) / train": 70,

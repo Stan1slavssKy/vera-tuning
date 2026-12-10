@@ -21,6 +21,8 @@ const EDIT_CONTEXT = 1
 const PHONE_HEAD = '\n\nPhone functions found (the only targets the section may call):\n'
 const PHONE_ENDS = ['\n\nAuthoritative shared app plan', '\n\nThe program has nothing yet', '\n\nThe section as it is now',
   '\n\nThe program so far', '\n\nConstructors and functions for']
+/** Where a section request lists its needs (AgentCustom.ets's writeSection), one to a line after "- ". */
+const NEEDS_HEAD = '\n\nThe section must do:\n- '
 /** A figure's need as the app words it for a section: the plan's custom figure, and one shown beside a record_log or on a whole screen. */
 const FIGURE_NEED = /^the figure "(.*?)": /
 const SHOWN_NEED = /^shows (.*?)(?:: |$)/
@@ -204,12 +206,32 @@ function load(harness, options = {}) {
     return [at, end]
   }
 
-  /** The needs a request's phone functions were found for, in its order. */
+  /**
+   * Where the phone functions go in a section request that has none (AgentCustom.ets's writeSection: after the needs, the
+   * inputs, the parts and the facts, before whatever PHONE_ENDS names), or -1 when the request is not a section's.
+   */
+  function phoneAt(user) {
+    const needs = user.indexOf(NEEDS_HEAD)
+    if (needs < 0) return -1
+    let at = -1
+    for (const mark of PHONE_ENDS) {
+      const e = user.indexOf(mark, needs + NEEDS_HEAD.length)
+      if (e >= 0 && (at < 0 || e < at)) at = e
+    }
+    return at
+  }
+
+  /**
+   * The needs a section request asks the phone's functions for, in its order: every need it lists (AgentHole.ets looks each
+   * up, AgentSectionEdit.ets the change), not only those a function was found for when it was recorded. A request that is
+   * not a section's has none.
+   */
   function needsIn(user) {
-    const span = phoneSpan(user)
-    if (span === null) return []
-    const block = '\n\n' + user.substring(span[0] + PHONE_HEAD.length, span[1])
-    return [...block.matchAll(/\n\nFor "([^\n]*)":\n/g)].map(m => m[1])
+    const at = user.indexOf(NEEDS_HEAD)
+    if (at < 0) return []
+    const from = at + NEEDS_HEAD.length
+    const end = user.indexOf('\n\n', from)
+    return user.substring(from, end < 0 ? user.length : end).split('\n- ')
   }
 
   /**
@@ -320,8 +342,13 @@ function load(harness, options = {}) {
   /** The row with its phone functions as the app finds them now; `why` when its answer calls one no longer found. */
   function withPhoneNow(row) {
     const user = row.messages[1].content
-    const span = phoneSpan(user)
-    if (span === null) return {row}
+    let span = phoneSpan(user)
+    if (span === null) {
+      // Recorded without a block: nothing was found then, or the run did not look; the app looks every need up now.
+      const at = phoneAt(user)
+      if (at < 0) return {row}
+      span = [at, at]
+    }
     const parts = []
     for (const need of needsIn(user)) {
       if (worked(row.metadata, need)) continue
@@ -342,7 +369,7 @@ function load(harness, options = {}) {
       // RENDER_LOCAL_MISSING=FILE: each such example with its needs, what was found for them then and now (to read why).
       if (process.env.RENDER_LOCAL_MISSING) {
         fs.appendFileSync(process.env.RENDER_LOCAL_MISSING, JSON.stringify({run: row.metadata.run, label: row.metadata.label, task: row.metadata.task,
-          missing, then: user.substring(span[0] + PHONE_HEAD.length, span[1]),
+          missing, then: span[1] > span[0] ? user.substring(span[0] + PHONE_HEAD.length, span[1]) : '',
           now: needsIn(user).map(n => ({need: n, worked: worked(row.metadata, n), found: foundTargets(found.get(n) || '')}))}) + '\n')
       }
       return {why: 'it calls ' + missing[0] + ', which the search does not find now'}

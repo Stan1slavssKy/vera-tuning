@@ -36,6 +36,9 @@ const crypto = require('node:crypto')
 const {applyReviewedAnswers} = require('./reviewed-answers')
 
 const args = process.argv.slice(2)
+// Taken out first: the runs are told apart from the options by position.
+const repairedFirst = args.includes('--repaired-first')
+if (repairedFirst) args.splice(args.indexOf('--repaired-first'), 1)
 const outAt = args.indexOf('-o')
 if (outAt < 0 || args.length < outAt + 2) { console.error('usage: export.js -o OUTDIR RUN [RUN ...]'); process.exit(2) }
 const out = args[outAt + 1]
@@ -45,8 +48,6 @@ const extraAt = args.indexOf('--extra')
 const extra = extraAt < 0 ? '' : args[extraAt + 1]
 const phoneAt = args.indexOf('--phone-files')
 const phoneFiles = phoneAt < 0 ? '' : args[phoneAt + 1]
-const repairedFirst = args.includes('--repaired-first')
-if (repairedFirst) args.splice(args.indexOf('--repaired-first'), 1)
 if (repairedFirst && !app) { console.error('--repaired-first needs --app'); process.exit(2) }
 const runs = args.filter((_, i) => (extraAt < 0 || (i !== extraAt && i !== extraAt + 1)) && i !== outAt && i !== outAt + 1 && (appAt < 0 || (i !== appAt && i !== appAt + 1)) &&
   (phoneAt < 0 || (i !== phoneAt && i !== phoneAt + 1)))
