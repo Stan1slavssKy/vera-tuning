@@ -110,7 +110,9 @@ of the original messages, the revised assistant content and the observed behavio
   `return {count: state.count + 1__PASSTHROUGH__};`. Program-edit answers became 44% shorter.
 - **Call arguments.** A search for phone functions always shows `sdk.call("target", [], ...)`, also when the description says which parameters are required. On the way to the
   local model (not to DeepSeek) the required ones are written into it: `["switchFlag", "<switchFlag>"]` (`LocalCallHints.ets`).
-- Requests match the phone's: they are assembled by the app's own code (`tools/render-local.js`, `LocalSignatures.ets`, `LocalPassthrough.ets`, `LocalCallHints.ets`).
+- Requests match the phone's: they are assembled by the app's own code (`tools/render-local.js`, `LocalPrompt.ets`, `LocalSignatures.ets`, `LocalPassthrough.ets`). With
+  `--phone-files` the phone functions block is rebuilt by the app's search (`lookupText`); without it the recorded block is kept, with intents' call lines as the
+  phone's search writes them (`tools/call-hints.js`).
 
 ### Examples (shortened)
 
@@ -178,7 +180,8 @@ of the original messages, the revised assistant content and the observed behavio
 
 ```bash
 SMOKE=1 train/run.sh        # first: the whole chain on the 16 longest examples, 4 updates
-train/run.sh                # everything: setup, data, language, refine, repair, gguf
+train/run.sh                # everything: setup, data, language, refine, repair, gguf (DATA=data/v3, the default: language and gguf alone,
+                            # at its stats.json's max_len, 8,192; DATA=data/v2 for the base with its two adapters, at 16,384)
 STEP=refine train/run.sh    # one step
 ```
 
@@ -337,8 +340,11 @@ Keys are in `.env`; never print them. Paid requests only with permission.
    **Extra examples:** `capture/mutations/extra.jsonl` is the concatenation of `m2`, `l01-fixes`, `t2`, `ns1`, `se1`.
 3. **Raw export** (without `--app`) into `capture/v2-raw`: read by `templates.js`, `mutate.js`, `small-edits.js` and `behaviour.js`.
 4. **Behaviour check:** `tools/behaviour.js`; verdicts in `review/behaviour/`, which the export reads.
-5. **Export:** `tools/export.js -o OUT --app ../vera-probe-rag/tools/vera-harness --extra capture/mutations/extra.jsonl capture/<run> ...` (the list of runs is in
-   `data/v2/stats.json`). Export into a separate folder, with `eval/` copied into it first.
+5. **Export:** `tools/export.js -o OUT --app ../vera-probe-rag/tools/vera-harness --phone-files capture/phone-files --extra capture/mutations/extra.jsonl capture/<run> ...`
+   (the list of runs is in `data/v2/stats.json`). Export into a separate folder, with `eval/` copied into it first. `--phone-files` looks the phone functions of
+   each section up again with the app's search as it is now (its threshold, one line per function) and drops an example whose answer calls one no longer
+   found; it needs `llama-embedding` like step 1. The system of each example is the app's form-only one (`localForm` in `LocalPrompt.ets`): the model it
+   trains is released with `formOnly: true` in `local-model.json`.
 6. **Update eval:** `tools/make-eval.py OUT --rerender` (the keys do not change; examples that disappeared are named).
 7. **Check:** `tools/check-data.py OUT`; exporting again gives the same files.
 8. **Move** into `data/v2` and compress with `gzip -9 -n -k` (only `.gz` is in git).
@@ -361,6 +367,116 @@ Rules that are easy to break:
 3. Fill in the app's release with its adapters, measure the cost of switching on the phone.
 4. Collect 500–1,000 errors of **the new** model on train topics and retrain only `repair`: today 52% of it is code broken on purpose and only 3% is a model's own errors.
 5. If sections are weak, check the behaviour of new sections (about 11% inaccurate); if program edits are weak, check those (about 8%).
+
+## 12. `data/v3`: language only, for apps
+
+The next release on the phone writes apps and answers in chat; it neither changes nor mends a program there. So `data/v3` is one set,
+`language`, for a base without adapters, trained at 8,192 tokens. Home-screen widgets are left out.
+
+Requests are what the app sends since its PR #75 (app commit `46424b7`): phone functions one line each, a similarity of at least 0.64, 8 SDK
+functions and 8 intents a search for the model on the phone, the form-only system (`formOnly: true`). No search for a figure the plan works out
+by its own formula (one that reads no live figure); `tools/render-local.js` reads that off the run's plan, `capture/<run>/<label>/sketch.json`,
+the way the app does (`workedByPlan`). A chat's searches (the discovery line and the tool results, JSON) are answered by the same search.
+
+How it is made:
+
+1. Export as in section 10, step 5, with the app's tools/vera-harness at that commit, `--repaired-first` and `--extra
+   capture/mutations/extra-v3c.jsonl` (`extra.jsonl`, the language rows of `ns-phone-*.jsonl`, `ns3-*.jsonl`, `ns4-topics-*-phone.jsonl`, and
+   every row of `ns4-topics-{train,validation,test}.jsonl`, whose mended sections the export makes first answers of), runs `b15`-`b18`; then `make-eval.py OUT --rerender`
+   and `check-data.py OUT` (its one FAIL there, the catalogue's `whenFinished` holes, step 2 leaves out). A new chat query takes ~3 s alone:
+   embed them first in batches (`llamaEmbedBatch`, 64 at a time) into the lookup's cache.
+   `--repaired-first`: there is no repair set, so a section that passed only after a repair is a first answer too: the request without the
+   failure, answered with the section the repair made (its SEARCH/REPLACE edits applied as the phone applies them, its `<cannot>` kept; a
+   captured one must still be the section the run kept). It is in `repair` as before. An accepted partial decline reached by a repair
+   becomes a first decline the same way.
+2. `.venv/bin/python tools/v3-language.py OUT data/v3`. It leaves out widgets; a section answer of `tools/templates.js` that train has, from
+   validation and test, and beyond 3 copies in train; sections whose phone call nobody asked for (`DECORATIVE`, read one by one); sections
+   `tools/behaviour.js` found not to do their need (`review/behaviour-sections*.jsonl`); declines of `new-sections.js --decline` the
+   judge did not accept (`review/auto-verdicts.tsv`, keys `ns|...`); in train, sections whose first phone call is one function beyond 60
+   (`--per-function`, generated ones first, by hash); in train, more than 2 generated sections on one app (`--generated-per-app`; those that
+   call the phone or decline kept first) and more than 2 copies of one template answer (`--copies`); examples over 8,192 tokens; the catalogue's
+   `whenFinished` holes (three, with a system of their own, two wrong). It takes `**` and `*` out of chat answers (the phone shows them as
+   asterisks). It puts in the answers `review/answer-fixes.jsonl` corrects for `language` (two sections), found by run, app, task, turn and
+   needs: the request is written again for this set, so the exact v2 request `applyReviewedAnswers` matches is not there. `eval/language.jsonl` is the frozen one without all that; a chat it lost because its history was written again is found in test
+   by what was said. Everything is counted in `data/v3/stats.json`.
+3. `eval/phone.jsonl`, made by the same script: the sections of validation and test the phone's functions are found for, marked `call` (the
+   answer calls one), `decline` (it says this phone cannot do a need) and `no-call` (as many as `call`, chosen by hash). `node eval/run.js
+   --data data/v3 --role phone ...` holds them to the app's checks and counts, for each kind, the answers that call the phone, call the
+   reference's functions and decline (`phone` in `summary.json`): whether the model calls when it should, what it should, and only then.
+   A section of `new-sections.js` is checked joined to the program its request shows (`tools/with-section.js`, as it was asked), not in
+   place of the screen's written section: that program already has one, which the new section may use. The reference passes 416 of the
+   419 it can measure (`--reference --role phone`, `VERA_HARNESS` the app at `46424b7`).
+4. `eval/language.jsonl` is the frozen one, but the signatures in its requests are found by the requests of train (`request-index.json`,
+   built from train), so they move whenever train does: its answers and needs do not. It is final with the last build of train.
+
+| | train | validation | test | eval |
+|---|---|---|---|---|
+| examples | 6,909 | 489 | 672 | 174 |
+| topics | 379 | 34 | 42 | |
+| sections (first answers and declines) | 5,093 | 281 | 409 | 36 |
+| sections that call a phone function | 472 | 147 | 192 | 6 |
+| declines | 45 | 12 | 13 | 1 |
+
+Train is 22.7 M tokens (`train/prepare.py`: about 17% of them answers, the part trained on). Sections in train call 84 different phone functions; the calendar's `addEvent` (72), `vibrate` (64), `makeCall`
+(44), the torch (34), the battery (30), a photo (28) and text messages (27 + 26) the most; maps, settings and the screen are 4 to 9 each.
+`eval/phone.jsonl`: 339 `call`, 26 `decline`, 194 `no-call` (fewer than `call`: there are no more). `eval/language.jsonl` lost 4 sections the
+judge found wrong (178 to 174). Every example renders the same through the phone's `QwenTemplate.ets` as through transformers over
+`train/qwen3.5-chat-template.jinja` (byte for byte, all splits).
+
+Sections over 8,192 tokens were 21% in v2's form; in this one, 63 examples of about 7,100 (left out; counted as `train/prepare.py` counts, the
+tools a chat is given included). A chat now carries 31% of its tokens in
+phone search results (median 2,141, p95 4,467).
+
+Where the sections that call the phone come from:
+- Runs `b15` and `b16` (400 requests of the ten phone topics, `prompts/batches/b15-phone.tsv`, `b16-phone-lively.tsv`, app at `46424b7`):
+  42 sections at first, 33 calling the phone. Most of those apps call the phone from the composer's parts, which no model writes; of the
+  305 sections written, 90 declined a need in part, 58 missed one, 50 passed only after a repair (now first answers too).
+- `tools/new-sections.js --phone` (`capture/mutations/ns-phone-*.jsonl`): one need the phone itself does (buzz, torch, calendar, call,
+  message, maps, settings, camera; not the clock's alarms, which this phone gives an app no way to set) for 500 apps of train and 150 of
+  test, the functions looked up as for the model on the phone (8 + 8), only sections that call the phone kept: 289 and 77 (a mended one
+  as its first answer too). 25.6 M + 8.0 M tokens in (90% cached), 0.8 M out, 8 minutes.
+- The same with more to choose from (`capture/mutations/ns3-*.jsonl`, 2026-12-10): validation's 120 apps, two needs each (140 sections);
+  `--topics` (one kind of thing the phone does given to each app in turn: maps, settings, camera, message, battery/network/location, screen,
+  torch, sound; 400 apps of train after the first 500 by hash, 206 of test): 158 and 74. 65 M tokens in (90% cached), 1.6 M out, with the
+  declines below.
+- Declines (`new-sections.js --decline`): a pair of needs for each app, one it can do and one this phone gives an app no way to do (a clock
+  alarm or timer, someone's messages or another app's data, the phone's time, other apps, money); 300 apps of train after the first 900, 120 of validation, 100
+  of test. A section that does the first and declines the second beside it: 180; the judge (`refusal-check.js`, route `partial`) accepted 40
+  (21 / 10 / 9). The ones it rejected mostly do not say why it cannot, put the limit on the phone in general, or leave a button for the
+  declined need. Asked for the second need alone, the writer either found a way (a reminder) or wrote a section that only declines it;
+  none is kept.
+- New topics (2026-12-10): `tools/new-topics.js` proposed 250 kinds of app that no topic, family or batch has; 13 that nearly repeat an old
+  topic on another side of the split (`golf-scorecard` in test, `golf` in train) were taken out; 237 are in `prompts/topics.tsv` (`b17-new`),
+  each on its side by its name's hash (182 train, 25 validation, 30 test). `gen-prompts.js` wrote 474 short requests (`b17-new-topics.tsv`)
+  and 237 lively ones (`b18-new-topics-lively.tsv`), run through the app on the host (`agent-run.js -r`, runs `b17`, `b18`). Most of those
+  apps are the composer's parts alone: 77 sections, 125 screen texts, 4 whole screens. So `new-sections.js --runs b17,b18` wrote sections
+  for their programs too (the section request the app sent there, else `program.vera`): two needs an app (405 / 37 / 54 first answers, and
+  the mended ones made first answers by the export) and, for validation and test, one the phone does (31 / 40). 35 M tokens in, 0.9 M out.
+- Repaired sections as first answers (`--repaired-first`).
+
+Checked, at a cost (DeepSeek):
+- Partial declines (a section served with some needs declined in its own words) are kept when `review/verdicts.tsv` accepts them, or else
+  when `tools/refusal-check.js`'s judge does (`review/auto-verdicts.tsv`, route `partial`): of 154, 27 accepted, 125 rejected, 2 not
+  answered. Most rejected ones say a thing cannot be done and still show a button or call that pretends to do it; a plainly named nearer
+  thing (one buzz instead of an alarm, a calendar event instead of a notification) is accepted.
+- `tools/behaviour.js --rows ... --task section` on the sections that call the phone or decline, those of `b15`/`b16` and the new ones
+  (`review/behaviour-sections-v3.jsonl`, 524 sections, 0.7 M + ~2 M tokens): 60 do not do their need (wrong 53, not made 7), 11%, the same
+  as the sample of 120. `v3-language.py` leaves them out (87 examples with their repaired twins; not partial declines, whose declined need
+  is not done by design).
+- The same on every section of validation and test no one had judged (`review/behaviour-sections-v3b.jsonl`, 650): 87 do not do their need
+  (wrong 73, not made 14), left out with the rest.
+
+Known gaps:
+- Sections of train that call no phone function were not judged (about 11% of them do not quite do their need, by the sample); those of
+  validation and test were.
+- Generated sections join a program that already has its written section (same `c_` names): the phone never sends that; the model
+  only sees more context than it will get.
+- Maps, settings and the screen are still few (the writer often does them on the screen alone, or Jev does not read them as done).
+- 26 declines in `eval/phone`, not 30 or more.
+- 53 sections (once each) were let go because the search no longer finds what they call (`RENDER_LOCAL_MISSING=FILE` writes them out):
+  about half call what nobody asked for (a buzz on a random pick, the calendar for a worked-out date); most of the rest call a sibling of
+  what is found (`ViewRoutes` and `StartNavigate`, `addEvent` and `addEvents`). A real miss of the search: "send a notification" does not
+  find `notificationManager.publish`.
 
 ## Terms
 

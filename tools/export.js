@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 // Training examples from capture runs: only the hole writers' replies the app kept, in chat form.
 //
-//   node tools/export.js -o data/<name> [--app HARNESS [--extra FILE]] capture/<run> [capture/<run> ...]
+//   node tools/export.js -o data/<name> [--app HARNESS [--extra FILE] [--phone-files DIR]] capture/<run> [capture/<run> ...]
 //
 // --app: vera-probe-dynamic's tools/vera-harness (VERA_TYPESCRIPT_PATH set): each example is written as the phone asks the
 // on-device model, with its signatures and the program collapsed (tools/render-local.js). Without it, as the teacher was asked.
 // --extra FILE: ready rows (tools/mutate.js) added to the sets their metadata names; only with --app.
+// --repaired-first: a section that passed only after a repair is also kept as a first answer: its request without the failure,
+// answered with the section the repair made (its edits applied, as the phone applies them); only with --app.
+// --phone-files DIR: what was pulled from the phone (capture/phone-files): the phone functions found for each section's needs
+// are looked up again with the app's search as it is now (its threshold, its lines), and an example whose answer calls one no
+// longer found is let go; only with --app. Without it the recorded ones are kept.
 //
 // Each run is what vera-probe-dynamic's tools/vera-harness/agent-run.js wrote: <run>/language.txt and
 // <run>/<label>/asks.jsonl, where `ask` events are the calls in the order they were made and `hole` events say how the
@@ -15,7 +20,9 @@
 // quotes an earlier failure. A hole reported as not possible goes to review.jsonl, to be read before it is trained on.
 //
 // The system prompt is shortened: the language (the skill with the catalogue, <run>/language.txt) is cut from its
-// front, leaving the section contract and its rules. The phone must send the local model exactly that.
+// front, leaving what the teacher was told after it (the section contract and its rules). With --app, render-local.js then
+// turns that into the app's form-only system (LocalPrompt.ets's localForm: LOCAL_SECTION_SYSTEM, the app's form,
+// LOCAL_WIDGET_SYSTEM; the rules are learned from the answers), which is what the phone sends a model with formOnly.
 //
 // Families come from prompts/batches/*.tsv (family<TAB>label<TAB>prompt); the split is a fixed hash of the family, written
 // down in <out>/splits.json the first time a family is met and read from there after (see splitOf).
@@ -29,6 +36,9 @@ const crypto = require('node:crypto')
 const {applyReviewedAnswers} = require('./reviewed-answers')
 
 const args = process.argv.slice(2)
+// Taken out first: the runs are told apart from the options by position.
+const repairedFirst = args.includes('--repaired-first')
+if (repairedFirst) args.splice(args.indexOf('--repaired-first'), 1)
 const outAt = args.indexOf('-o')
 if (outAt < 0 || args.length < outAt + 2) { console.error('usage: export.js -o OUTDIR RUN [RUN ...]'); process.exit(2) }
 const out = args[outAt + 1]
@@ -36,8 +46,38 @@ const appAt = args.indexOf('--app')
 const app = appAt < 0 ? '' : args[appAt + 1]
 const extraAt = args.indexOf('--extra')
 const extra = extraAt < 0 ? '' : args[extraAt + 1]
-const runs = args.filter((_, i) => (extraAt < 0 || (i !== extraAt && i !== extraAt + 1)) && i !== outAt && i !== outAt + 1 && (appAt < 0 || (i !== appAt && i !== appAt + 1)))
+const phoneAt = args.indexOf('--phone-files')
+const phoneFiles = phoneAt < 0 ? '' : args[phoneAt + 1]
+if (repairedFirst && !app) { console.error('--repaired-first needs --app'); process.exit(2) }
+const runs = args.filter((_, i) => (extraAt < 0 || (i !== extraAt && i !== extraAt + 1)) && i !== outAt && i !== outAt + 1 && (appAt < 0 || (i !== appAt && i !== appAt + 1)) &&
+  (phoneAt < 0 || (i !== phoneAt && i !== phoneAt + 1)))
+if (phoneFiles && !app) { console.error('--phone-files needs --app'); process.exit(2) }
 const root = path.join(__dirname, '..')
+
+/**
+ * A section repair as a first answer (--repaired-first): the request it repeats, and the whole section it ends with -- written
+ * again, or the failed one with its SEARCH/REPLACE edits applied (AgentCustom.ets's writeSection), its <cannot> sentences kept.
+ * Null when the edits do not apply or no whole section comes of them.
+ */
+let applyRepairOnce = null
+function repairedAsFirst(user, reply) {
+  const at = user.indexOf('\n\nYour section')
+  const failed = user.indexOf(FAILED_MARK)
+  if (at < 0 || failed < at) return null
+  const asked = user.slice(0, at)
+  let whole = reply.trim()
+  if (user.startsWith('\n\nYour section:\n', at)) {
+    if (!applyRepairOnce) applyRepairOnce = require(path.join(path.resolve(app), 'source-loader')).loadVera('VeraRepair').applyRepair
+    const held = user.slice(at + '\n\nYour section:\n'.length, failed)
+    const made = applyRepairOnce(held, reply.replace(/<cannot\s+need=[\s\S]*?<\/cannot>/g, ''))
+    if (made.error || made.edits === 0) return null
+    whole = made.source
+    const cannot = reply.match(/<cannot\s+need=[\s\S]*?<\/cannot>/g) || []
+    if (cannot.length) whole += '\n' + cannot.join('\n')
+  }
+  if (between(whole, 'functions') === null || whole.includes('<<<<<<<')) return null
+  return {user: asked, reply: whole}
+}
 
 const TEACHER = 'deepseek-flash'
 const FAILED_MARK = '\n\nIt failed:\n'
@@ -352,9 +392,12 @@ const verbOf = change => (String(change || '').trim().toLowerCase().match(/[a-z]
 
 const sameBodies = (a, b) => JSON.stringify(Object.entries(a || {}).sort()) === JSON.stringify(Object.entries(b || {}).sort())
 
-function main() {
+async function main() {
   const splitsFile = path.join(out, 'splits.json')
   if (fs.existsSync(splitsFile)) splitsKept = JSON.parse(fs.readFileSync(splitsFile, 'utf8'))
+  // Loaded first: its phone search stands in for the phone's before anything of the app is (--repaired-first applies edits with it).
+  // A run's plan of a screen (<run>/<label>/sketch.json) says which of its figures the app looks nothing up for.
+  const local = app ? require('./render-local').load(app, {phoneFiles, runs: new Map(runs.map(r => [path.basename(r), r]))}) : null
   const familyOf = families()
   const verdictOf = verdicts()
   // tools/refusal-check.js: rules for a program's refusal, a strict judge for a section's; a person's verdict wins.
@@ -365,6 +408,8 @@ function main() {
 const examinedOf = examined()
   const rows = {train: [], validation: [], test: []}
   const review = []
+  // How many partial declines each verdict key has had so far (a key is a label, or "<label> whole").
+  const partialKeys = new Map()
   const seen = new Set()
   // turn + catalogue answer -> how many requests it was kept for (SAME_BODIES_AT_MOST).
   const sameAnswers = new Map()
@@ -752,13 +797,26 @@ const examinedOf = examined()
         if (e.outcome === 'partial' && unmet.length > 0 && unmet.every(m => declined.some(d => sameNeed(d, m))) &&
             language !== null && last.system.startsWith(language) && last.finish === 'stop' && !SCENE.test(last.reply)) {
           const system = last.system.slice(language.length).trimStart()
-          // A whole screen and a section of the same request are read apart: "<label> whole" in review/verdicts.tsv.
-          const key = e.whole ? label + ' whole' : label
-          const verdict = verdictOf.get(key) || 'unread'
+          // A whole screen and a section of the same request are read apart: "<label> whole" in review/verdicts.tsv. A second
+          // partial decline under the same key (another section of the app, the label in another run) is read on its own:
+          // "<key> #2", so it does not take the first one's verdict.
+          const base = e.whole ? label + ' whole' : label
+          const seen = partialKeys.get(base) || 0
+          partialKeys.set(base, seen + 1)
+          const key = seen === 0 ? base : base + ' #' + (seen + 1)
+          // A person's verdict, else tools/refusal-check.js's judge.
+          const verdict = verdictOf.get(key) || autoOf.get(key) || 'unread'
           if (verdict === 'accept') {
             keep(family, system, last.user, last.reply, {task, turn: 'decline', label, run: path.basename(run), needs: e.needs,
               declined: unmet, calls: asks.length, phoneCalls: (last.reply.match(/sdk\.call\(/g) || []).length,
               teacher: last.model || TEACHER, usage: last.usage || null, checks: ['compiled', 'smoke run', 'targets found', 'Jev', 'refusal read']})
+            // A decline reached by a repair: its first answer as well (--repaired-first), the request without the failure.
+            const first = repairedFirst && last.user.includes(FAILED_MARK) ? repairedAsFirst(last.user, last.reply) : null
+            if (first !== null && matchesRecord(first.reply, e.code || '')) {
+              keep(family, system, first.user, first.reply, {task, turn: 'decline', repaired: true, label, run: path.basename(run), needs: e.needs,
+                declined: unmet, calls: asks.length, phoneCalls: (first.reply.match(/sdk\.call\(/g) || []).length,
+                teacher: last.model || TEACHER, usage: last.usage || null, checks: ['compiled', 'smoke run', 'targets found', 'Jev', 'refusal read']})
+            } else if (repairedFirst && last.user.includes(FAILED_MARK)) drop(why('partial decline: repaired, not a first answer'))
             continue
           }
           review.push({kind: 'partial decline', verdict, key, label, family, prompt: e.prompt, needs: e.needs, missed: unmet,
@@ -778,6 +836,15 @@ const examinedOf = examined()
           calls: asks.length, declines: (last.reply.match(/<cannot\s+need=/g) || []).length,
           phoneCalls: (last.reply.match(/sdk\.call\(/g) || []).length, teacher: last.model || TEACHER,
           usage: last.usage || null, checks: ['compiled', 'smoke run', 'targets found', 'Jev']})
+        const first = repairedFirst && turn === 'repair' ? repairedAsFirst(last.user, last.reply) : null
+        if (repairedFirst && turn === 'repair' && first === null) drop(why('repaired, not a first answer: its edits do not make a whole section'))
+        else if (first !== null && !matchesRecord(first.reply, e.code || '')) drop(why('repaired, not a first answer: not the section kept'))
+        else if (first !== null) {
+          keep(family, system, first.user, first.reply, {task, turn: 'first', repaired: true, label, run: path.basename(run), needs: e.needs,
+            calls: asks.length, declines: (first.reply.match(/<cannot\s+need=/g) || []).length,
+            phoneCalls: (first.reply.match(/sdk\.call\(/g) || []).length, teacher: last.model || TEACHER,
+            usage: last.usage || null, checks: ['compiled', 'smoke run', 'targets found', 'Jev']})
+        }
       }
       // What is left after the last hole is the assembled program's repair (AgentRepair.ets's settleProgram), when it took one.
       programRepair(group, run, family, label, language)
@@ -829,7 +896,6 @@ const examinedOf = examined()
   }
   fs.mkdirSync(out, {recursive: true})
   if (app) {
-    const local = require('./render-local').load(app)
     const {buildIndex} = require('./build-request-index')
     // Before the index: what they call is found by the requests like them.
     if (extra) {
@@ -846,6 +912,18 @@ const examinedOf = examined()
         count(stats.kept, m.task + ' ' + m.turn)
         count(stats.bySplit, m.split)
         count(stats.byFamily, m.family)
+        const first = repairedFirst && m.task === 'section' && m.turn === 'repair' ? repairedAsFirst(r.messages[1].content, r.messages[2].content) : null
+        if (repairedFirst && m.task === 'section' && m.turn === 'repair' && first === null) drop('section (extra): repaired, not a first answer')
+        const firstKey = first && crypto.createHash('sha256').update(r.messages[0].content + '\u0000' + first.user).digest('hex')
+        if (first !== null && !seen.has(firstKey)) {
+          seen.add(firstKey)
+          const md = Object.assign({}, m, {role: 'language', turn: 'first', repaired: true})
+          delete md.error_source
+          rows[m.split].push({messages: [r.messages[0], {role: 'user', content: first.user}, {role: 'assistant', content: first.reply}], metadata: md})
+          count(stats.kept, m.task + ' first')
+          count(stats.bySplit, m.split)
+          count(stats.byFamily, m.family)
+        }
       }
     }
     for (const split of Object.keys(rows)) rows[split] = rows[split].filter(r => {
@@ -870,6 +948,7 @@ const examinedOf = examined()
     const index = local.readRequestIndex(JSON.stringify(raw))
     const commit = require('node:child_process').execFileSync('git', ['-C', app, 'rev-parse', '--short', 'HEAD'], {encoding: 'utf8'}).trim() +
       (require('node:child_process').execFileSync('git', ['-C', app, 'status', '--porcelain', '--', path.resolve(app, '../../entry/src/main/ets')], {encoding: 'utf8'}).trim() ? '+' : '')
+    if (phoneFiles) console.log('needs looked up:', await local.lookups([].concat(...Object.values(rows))))
     for (const split of Object.keys(rows)) {
       const kept = []
       for (const r of rows[split]) {
@@ -932,4 +1011,4 @@ const examinedOf = examined()
   console.log(JSON.stringify(stats))
 }
 
-main()
+main().catch(e => { console.error(e); process.exit(1) })

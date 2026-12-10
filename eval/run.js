@@ -8,8 +8,12 @@
 // --reference scores the dataset's own answers: a check that fails those fails no model, so it says how far a score can go.
 // --local asks llama-server as the phone does (eval/local.js): Qwen3.5's template, temperature 0.2, top_p 0.95, context 16384 (a
 // longer request is an error, as on the phone), and the adapter the phone would put on when the server was started with them. The requests are the dataset's, whose system prompt is already cut.
+// Reads DATA/eval/<role>.jsonl, or the .jsonl.gz git has when it is not unpacked; no eval file at all is an error.
 // Writes OUT/answers.jsonl (a run goes on where it stopped) and OUT/summary.json. Not measured by it: whether the
 // change is the one asked for (tools/behaviour.js), chat and display text beyond their form.
+// A set without refine or repair (data/v3) is read as it is. eval/phone.jsonl, when there, is a set of its own (--role phone): its
+// sections are also held to the reference's phone calls (metadata.phone call, decline or no-call): whether the answer calls the
+// phone, the same function, and declines; summary.json's "phone" counts them.
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
@@ -24,6 +28,7 @@ const {parseSection, stillWorks, foundTargets} = loadVera('agent/AgentCustom')
 const {compositionFromJson, composeFrom} = loadVera('VeraComposition')
 const {writtenSectionAt} = loadVera('agent/AgentSectionEdit')
 const {checkWidgetProgram} = loadVera('agent/AgentWidget')
+const withSection = require('../tools/with-section').make(loadVera)
 // Not in an app before the on-device model edited collapsed programs.
 const fill = fs.existsSync(path.join(harness, '../../entry/src/main/ets/vera/LocalPassthrough.ets')) ? loadVera('LocalPassthrough').fillState : null
 // The programs of data/v2 are collapsed: without it every program edit would count as one that does not compile.
@@ -45,8 +50,21 @@ const model = url ? require('./local').load(harness, url) : null
 // A repair is answered by edits within 2000 tokens (EDIT_TOKENS in AgentRepair.ets and AgentCustom.ets), a widget's within its own.
 const BUDGET = {section: 6000, 'section-edit': 6000, 'program-edit': 8000, 'program-rewrite': 8000, 'program-repair': 2000, widget: 3000}
 
-const load = role => fs.readFileSync(path.join(data, 'eval', role + '.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
-const keyOf = r => crypto.createHash('sha256').update(JSON.stringify(r.messages.slice(0, -1))).digest('hex').slice(0, 16)
+// A set's eval file as it is in git (.jsonl.gz) or unpacked beside it (.jsonl); null when it has neither.
+const evalFile = role => [role + '.jsonl', role + '.jsonl.gz'].map(f => path.join(data, 'eval', f)).find(f => fs.existsSync(f)) || null
+const readEval = file => file.endsWith('.gz') ? require('node:zlib').gunzipSync(fs.readFileSync(file)).toString('utf8') : fs.readFileSync(file, 'utf8')
+// A phone row is asked again for its own set: the same request may be in language too.
+const load = role => readEval(evalFile(role)).split('\n').filter(Boolean).map(l => JSON.parse(l))
+  .map(r => role === 'phone' ? Object.assign(r, {set: 'phone'}) : r)
+const keyOf = r => (r.set ? r.set + ':' : '') + crypto.createHash('sha256').update(JSON.stringify(r.messages.slice(0, -1))).digest('hex').slice(0, 16)
+const PHONE_CALL = /sdk\.call\(\s*"(?!Vera\.Ask\.)|intent\.call\(/
+const phoneTargets = text => [...text.matchAll(/(?:sdk|intent)\.call\(\s*"([^"]+)"/g)].map(m => m[1]).filter(t => t !== ASK_TARGET)
+/** What a phone row's answer did with the phone, beside the reference's: {kind, calls, same, declines}. */
+function phoneOf(row, reply) {
+  const want = phoneTargets(content(row.messages[row.messages.length - 1]))
+  const made = phoneTargets(reply)
+  return {kind: row.metadata.phone, calls: PHONE_CALL.test(reply), same: want.length > 0 && want.every(t => made.includes(t)), declines: /<cannot\b/.test(reply)}
+}
 const content = m => typeof m.content === 'string' ? m.content : ''
 const ASK_TARGET = 'Vera.Ask.text'
 const targetsIn = text => [...text.matchAll(/sdk\.call\(\s*"([^"]+)"/g)].map(m => m[1])
@@ -112,6 +130,13 @@ function section(row, reply, declineExpected) {
   }
   const spec = parseSection(text)
   if (!spec) return no('form', 'not a section')
+  // A section tools/new-sections.js asked for joins the program its request shows, beside the section that program already has.
+  if (m.source === 'new-section') {
+    const so = user.match(/\n\nThe program so far, which the section joins \(do not repeat it\):\n([\s\S]*)$/)
+    const joined = so ? withSection(so[1], text) : null
+    if (joined === null) return no('harness', 'no program to join')
+    return checked(joined, text, user, reply, declineExpected)
+  }
   const file = path.join(root, 'capture', m.run, m.label, 'composition.json')
   const c = fs.existsSync(file) ? compositionFromJson(fs.readFileSync(file, 'utf8')) : null
   const at = c ? writtenSectionAt(c) : -1
@@ -119,7 +144,11 @@ function section(row, reply, declineExpected) {
   spec.criteria = c.blocks[at].literal.criteria
   const copy = c.copy()
   copy.blocks[at].literal = spec
-  const source = composeFrom(copy)
+  return checked(composeFrom(copy), text, user, reply, declineExpected)
+}
+
+/** The checks on a screen with the section in it: it compiles and runs, what it sets is read, it calls only what was found. */
+function checked(source, text, user, reply, declineExpected) {
   const [stage, why] = program(source)
   if (stage) return no(stage, why)
   if (!stillWorks(source)) return no('unread', 'a field it sets is never read')
@@ -189,7 +218,8 @@ async function main() {
   fs.mkdirSync(out, {recursive: true})
   const file = path.join(out, 'answers.jsonl')
   const done = new Map(fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).map(a => [a.key, a]) : [])
-  const roles = ['refine', 'repair', 'language'].filter(r => !onlyRole || r === onlyRole)
+  const roles = ['refine', 'repair', 'language', 'phone'].filter(r => (!onlyRole || r === onlyRole) && evalFile(r))
+  if (!roles.length) { console.error(path.join(data, 'eval') + ': no eval file' + (onlyRole ? ' for ' + onlyRole : '')); process.exit(2) }
   const LAST = ['chat', 'catalogue-content', 'ask-text']
   const rows = roles.flatMap(load).filter(r => !onlyTasks || onlyTasks.split(',').includes(r.metadata.task))
     .sort((a, b) => LAST.includes(a.metadata.task) - LAST.includes(b.metadata.task))
@@ -210,7 +240,7 @@ async function main() {
       else if (got.finish === 'length') verdict = no('cut off', 'the token limit')
       else try { verdict = score(row, got.reply, got.calls) } catch (e) { verdict = no('harness', 'check threw: ' + e.message) }
       const a = Object.assign({key: keyOf(row), role: row.metadata.role, task: row.metadata.task, turn: row.metadata.turn, family: row.metadata.family,
-        label: row.metadata.label, change: row.metadata.change}, got, verdict)
+        label: row.metadata.label, change: row.metadata.change}, got, verdict, row.set === 'phone' ? {role: 'phone', phone: phoneOf(row, got.reply || '')} : {})
       done.set(a.key, a)
       fs.appendFileSync(file, JSON.stringify(a) + '\n')
       const n = total - queue.length
@@ -230,7 +260,18 @@ async function main() {
     else t.stages[a.stage] = (t.stages[a.stage] || 0) + 1
     t.outTokens += (a.tokens && a.tokens.out) || 0
   }
-  fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify({data, seed: reference ? null : seed, asked: answers.length, of: rows.length, by}, null, 1) + '\n')
+  // The phone set: of the rows of each kind, how many answers called the phone, called the reference's functions, declined, passed.
+  const phone = {}
+  for (const a of answers.filter(x => x.phone)) {
+    const t = phone[a.phone.kind] = phone[a.phone.kind] || {n: 0, calls: 0, same: 0, declines: 0, pass: 0}
+    t.n++
+    if (a.phone.calls) t.calls++
+    if (a.phone.same) t.same++
+    if (a.phone.declines) t.declines++
+    if (a.pass) t.pass++
+  }
+  fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify({data, seed: reference ? null : seed, asked: answers.length, of: rows.length, by, phone}, null, 1) + '\n')
+  for (const [k, t] of Object.entries(phone)) console.log(('phone ' + k).padEnd(44), JSON.stringify(t))
   for (const [k, t] of Object.entries(by)) console.log(k.padEnd(44), (t.pass + '/' + t.measured).padStart(8), JSON.stringify(t.stages))
 }
 main().catch(e => { console.error(e); process.exit(1) })

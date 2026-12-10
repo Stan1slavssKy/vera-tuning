@@ -1,0 +1,229 @@
+{
+ "examples": {
+  "train": 6909,
+  "validation": 489,
+  "test": 672
+ },
+ "byTask": {
+  "section decline": {
+   "train": 45,
+   "validation": 12,
+   "test": 13
+  },
+  "section first": {
+   "train": 5048,
+   "validation": 269,
+   "test": 396
+  },
+  "catalogue-hole first": {
+   "train": 43,
+   "validation": 8,
+   "test": 4
+  },
+  "catalogue-content first": {
+   "train": 550,
+   "validation": 23,
+   "test": 71
+  },
+  "whole-screen first": {
+   "train": 29,
+   "validation": 2
+  },
+  "chat answer": {
+   "train": 814,
+   "validation": 62,
+   "test": 122
+  },
+  "chat tool-call": {
+   "train": 122,
+   "validation": 24,
+   "test": 49
+  },
+  "ask-text write": {
+   "train": 110,
+   "validation": 10,
+   "test": 17
+  },
+  "live-read read": {
+   "train": 96,
+   "validation": 41
+  },
+  "source-find candidates": {
+   "train": 25,
+   "validation": 16
+  },
+  "source-find paths": {
+   "train": 27,
+   "validation": 22
+  }
+ },
+ "eval": {
+  "examples": 174,
+  "byTask": {
+   "ask-text write": 17,
+   "catalogue-content first": 40,
+   "catalogue-hole first": 4,
+   "section decline": 1,
+   "section first": 35,
+   "chat answer": 37,
+   "chat tool-call": 40
+  }
+ },
+ "eval_phone": {
+  "call": 339,
+  "decline": 26,
+  "no-call": 194
+ },
+ "phone_calling_sections": {
+  "train": 472,
+  "validation": 147,
+  "test": 192
+ },
+ "phone_functions_train": {
+  "CalendarKit.Calendar.addEvent": 72,
+  "SensorServiceKit.vibrator.vibrate": 64,
+  "TelephonyKit.call.makeCall": 44,
+  "CameraKit.CameraManager.setTorchMode": 34,
+  "com.huawei.batterycare/batterycare/BatteryCareUIAbility/GetBatteryLife": 30,
+  "CameraKit.PhotoOutput.capture": 28,
+  "com.huawei.hmos.vassistant/entry/VoiceAbility/SendMessage": 27,
+  "com.huawei.hmos.meetimeservice/phone_default/IntentUIAbility/SendTextMessage": 26,
+  "AudioKit.TonePlayer.start": 21,
+  "com.huawei.hmos.maps.app/entry/EntryAbility/ViewRoutes": 10,
+  "AudioKit.audio.createTonePlayer": 9,
+  "BasicServicesKit.brightness.setValue": 9,
+  "CalendarKit.Calendar.addEvents": 8,
+  "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/GetLoadMapRouteCardData": 8,
+  "AudioKit.AudioRenderer.write": 6,
+  "NotificationKit.notificationManager.publish": 5,
+  "NotificationKit.notificationManager.requestEnableNotification": 4,
+  "com.huawei.hmos.soundrecorder/phone/MainAbility/StartRecord": 4,
+  "ArkUI.screen.setScreenRotationLocked": 4,
+  "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage": 4,
+  "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ActivateMode": 4,
+  "com.huawei.hmos.maps.app/entry/EntryAbility/MarkingLocations": 4,
+  "AudioKit.TonePlayer.load": 3,
+  "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ActivateModeByTimer": 3,
+  "BasicServicesKit.power.isActive": 3,
+  "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ModifyModeSwitch": 2,
+  "com.huawei.hmsapp.music/phone/MainAbility/PlayMusicList": 2,
+  "com.huawei.hmos.maps.app/entry/EntryAbility/StartNavigate": 2,
+  "com.huawei.hmos.notepad/NotepadPhone/MainAbility/ShareNote": 2,
+  "AudioKit.AudioManager.setRingerMode": 2,
+  "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/GetSettingSwitch": 2,
+  "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/CashierPicker": 2,
+  "SensorServiceKit.vibrator.isSupportEffect": 2,
+  "SensorServiceKit.vibrator.isSupportEffectSync": 2,
+  "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpFlashReminderPage": 2,
+  "AudioKit.AudioManager.setVolume": 2,
+  "com.amap.hmapp/entry/EntryAbility/StartNavigate": 2,
+  "com.huawei.hmsapp.intelligent/product/MainAbility/JumpIntelligentGridSearch": 2,
+  "ConnectivityKit.wifiManager.enableWifi": 2,
+  "PerformanceAnalysisKit.hiTraceMeter.traceByValue": 2,
+  "com.huawei.hmos.camera/phone/com.huawei.hmos.camera.MainAbility/TakePhoto": 1,
+  "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/SetSettingSwitch": 1,
+  "BackgroundTasksKit.reminderAgentManager.cancelAllReminders": 1,
+  "LocationKit.geoLocationManager.isPoiServiceSupported": 1,
+  "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/SaveMediaToGallery": 1,
+  "MediaKit.AVRecorder.start": 1,
+  "BasicServicesKit.screenLock.isLocked": 1,
+  "AccessibilityKit.accessibility.isFlashReminderEnabled": 1,
+  "AudioKit.TonePlayer.stop": 1,
+  "SensorServiceKit.vibrator.startVibration": 1,
+  "com.huawei.hmos.vassistant/entry/VoiceAbility/CreateDoraSkill": 1,
+  "LocationKit.geoLocationManager.isLocationEnabled": 1,
+  "ConnectivityKit.wifiManager.disableWifi": 1,
+  "com.huawei.hmos.screenreader/entry/MainAbility/TurnDownAudioVolumeSeekBar": 1,
+  "AudioKit.AudioManager.getRingerMode": 1,
+  "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterAppNotificationSettingPage": 1,
+  "com.huawei.hmos.camera/phone/com.huawei.hmos.camera.MainAbility/OpenCamera": 1,
+  "com.huawei.hmos.calendar/phone/MainAbility": 1,
+  "SensorServiceKit.vibrator.stopVibration": 1,
+  "NotificationKit.notificationManager.isSupportDoNotDisturbMode": 1,
+  "NotificationKit.notificationManager.setPriorityEnabled": 1,
+  "NetworkKit.connection.hasDefaultNetSync": 1,
+  "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/GetSettingStatus": 1,
+  "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/CheckSettingItem": 1,
+  "ConnectivityKit.wifiManager.isWifiActive": 1,
+  "com.huawei.hmsapp.music/phone/MainAbility/SaveMusicList": 1,
+  "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/NavigateAppSelector": 1,
+  "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/SetWifiAutoEnable": 1,
+  "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/SetFlashReminderSwitch": 1,
+  "com.huawei.hmos.parentcontrol/parentcontrol.phone/DefaultIntentBackgroundUiAbility/CheckSettingPage": 1,
+  "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenDeviceInterconnectivityPage": 1,
+  "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpSoundRecognitionPage": 1,
+  "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenSuperDevicePage": 1,
+  "com.huawei.hmsapp.litegames/entry/EntryAbility/ViewDownloadedContent": 1,
+  "com.huawei.hmsapp.himovie/entry/MainAbility/ViewDownloadedContent": 1,
+  "CoreFileKit.cloudSyncManager.notifyDataChange": 1,
+  "com.huawei.hmos.advisor/entry/IntentUIAbility/RecommendTopic": 1,
+  "LocalizationKit.System.getFirstDayOfWeek": 1,
+  "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenAlarmRingtoneSettingPage": 1,
+  "CalendarKit.CalendarManager.editEvent": 1,
+  "MDMKit.adminManager.getEnterpriseManagedTips": 1,
+  "com.huawei.hmos.health/entry/MainAbility/ViewWorkoutCourse": 1,
+  "com.huawei.hmos.vassistant/entry/VoiceAbility/ViewTaskList": 1,
+  "com.huawei.hms.payment/hmscore_pay/CashierIntentAbility/RequestPayment": 1
+ },
+ "dropped": {
+  "a phone call nobody asked for / train": 2,
+  "eval: left out": 37,
+  "generated decline not accepted (tools/refusal-check.js) / test": 28,
+  "generated decline not accepted (tools/refusal-check.js) / train": 83,
+  "generated decline not accepted (tools/refusal-check.js) / validation": 29,
+  "over 2 generated sections for one app / train": 196,
+  "over 60 sections calling one function / train": 45,
+  "over 8192 tokens / test": 15,
+  "over 8192 tokens / train": 44,
+  "over 8192 tokens / validation": 4,
+  "section not doing its need (tools/behaviour.js) / test": 54,
+  "section not doing its need (tools/behaviour.js) / train": 70,
+  "section not doing its need (tools/behaviour.js) / validation": 50,
+  "template answer copied more than 2 times / train": 174,
+  "template answer train has / test": 8,
+  "template answer train has / validation": 3,
+  "whenFinished hole / train": 2,
+  "whenFinished hole / validation": 1,
+  "widget / test": 30,
+  "widget / train": 215,
+  "widget / validation": 13
+ },
+ "changed": {
+  "chat emphasis taken out (spans)": 141,
+  "chat examples with emphasis": 42,
+  "answers corrected (review/answer-fixes.jsonl)": 2,
+  "eval: chat found again in test": 79
+ },
+ "max_len": 8192,
+ "copies": 2,
+ "app_commit": "46424b7",
+ "rag_version": "489d9f5e5d5f",
+ "runs": [
+  "b01",
+  "b02",
+  "b03",
+  "b04",
+  "b05",
+  "b06",
+  "b07",
+  "b08",
+  "b09",
+  "wg05",
+  "wg06",
+  "wg07",
+  "rw05",
+  "rw07",
+  "ch01",
+  "ch02",
+  "rt01",
+  "b10p",
+  "b10",
+  "b10r1",
+  "b11",
+  "b14",
+  "b15",
+  "b16",
+  "b17",
+  "b18"
+ ]
+}

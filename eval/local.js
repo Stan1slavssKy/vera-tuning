@@ -1,17 +1,20 @@
 // The model as the phone asks it: LocalModel.ets's request (the language cut out, the signatures and the call arguments put in, the
 // template), sent to llama-server's /completion. With adapters (llama-server --lora refine-lora.gguf --lora repair-lora.gguf
-// --lora-init-without-apply) the one the phone would put on is put on for the request, and none for the rest.
+// --lora-init-without-apply) the one the phone would put on is put on for the request, and none for the rest. The system prompt is
+// cut as the app's local-model.json says its release was trained (formOnly: the answer's form alone), or as options.formOnly says.
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
 const http = require('node:http')
 const CONTEXT = 16384
 
-function load(harness, url) {
+function load(harness, url, options = {}) {
   const {loadVera} = require(path.join(path.resolve(harness), 'source-loader'))
   const prompts = loadVera('LocalPrompt')
+  const release = loadVera('LocalModelConfig').parseLocalModelConfig(fs.readFileSync(path.join(path.resolve(harness), '../../entry/src/main/resources/rawfile/local-model.json'), 'utf8'))
+  const formOnly = options.formOnly !== undefined ? options.formOnly : release.formOnly
   const signatures = loadVera('LocalSignatures')
-  const {withCallHints} = loadVera('LocalCallHints')
+  const {withCallHints} = require('../tools/call-hints')
   const qwen = loadVera('QwenTemplate')
   signatures.setRequestIndexText(fs.readFileSync(path.join(path.resolve(harness), '../../entry/src/main/resources/rawfile/local-requests.json'), 'utf8'))
   // node:http and not fetch: fetch gives up when the answer's first byte takes over five minutes.
@@ -63,7 +66,7 @@ function load(harness, url) {
   }
   /** An AgentHost's askCode: a system prompt with the language and a request, as the app's hole writers make them. */
   const askCode = (language, seed, onAsk = () => {}) => async (system, user, budget) => {
-    const messages = withCallHints(signatures.withSignatures(prompts.localMessages([{role: 'system', content: system}, {role: 'user', content: user}], [language])))
+    const messages = withCallHints(signatures.withSignatures(prompts.localMessages([{role: 'system', content: system}, {role: 'user', content: user}], [language], formOnly)))
     const got = await complete(messages, null, budget, seed)
     onAsk(got)
     return got.error || got.finish === 'length' ? null : got.reply

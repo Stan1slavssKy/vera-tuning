@@ -179,3 +179,240 @@ color-mix	b11-new	parts and ratios	mix paint colors in ratio	hex to rgb with con
 sewing	b11-new	measurements to pieces	fabric needed for curtains	seam allowance calculator
 woodwork	b11-new	cuts from lengths	boards needed for shelves	cut list from 240 cm planks
 home-inventory	b11-new	values, warranties ending	warranty expiry of appliances	home inventory total value
+nap-log	b17-new	track naps with length and time so you can see a baby's or your own rest pattern	log a nap right now	how long was the last nap
+pushup-ladder	b17-new	count push-up sets and climb toward a daily total	add ten pushups done	what is todays total
+spice-ratio	b17-new	scale a spice blend to any batch size	scale this rub to two cups	halve the spice mix
+shelf-life	b17-new	note when opened food should be used by	when does this milk expire	opened jar today use by when
+pack-weight	b17-new	total up the weight of items going into a bag	add two kilos to pack	is my bag too heavy
+tips-jar	b17-new	log cash tips received by shift and total them	add twenty from tonight	what did i make this week
+invoice-chase	b17-new	list unpaid invoices and nudge when due	who still owes me money	remind me friday to chase
+sleep-debt	b17-new	compare hours slept against a target and track the gap	log seven hours last night	how much sleep debt now
+mood-weather	b17-new	tap a mood each morning and see the week as a strip	log my mood as low	show this weeks moods
+mobility-flow	b17-new	time a short stretching routine with cues	start a ten minute stretch	next hip stretch please
+backgammon-score	b17-new	keep score across a series of backgammon games	add a win for me	who leads the series
+tarot-draw	b17-new	draw random cards from a deck for fun	draw three cards for today	pull one card now
+stretching-check	b17-new	tick off daily stretches and keep a streak	mark hamstring stretch done	how many days in a row
+route-notes	b17-new	jot directions and landmarks for a walk or drive	save the turn at the oak	show my saved directions
+lunch-plan	b17-new	plan weekday lunches from what is in the fridge	plan lunches for the week	what can i make with eggs
+pet-weight	b17-new	log a pet's weight over time and spot change	log dog at fourteen kilos	how much has the cat changed
+hoop-count	b17-new	count basketball or netball shots made in practice	add a made free throw	what is my hit rate today
+yarn-stash	b17-new	catalogue yarn colours and amounts for knitting	add two skeins of blue	do i have enough green yarn
+measure-convert	b17-new	swap inches, centimetres and fractions for DIY	convert twelve inches to centimetres	half of seven eighths
+focus-music	b17-new	pick a timed playlist length for a work block	play a twenty five minute block	give me a five minute break
+keyboard-drill	b17-new	practise a sequence of keystrokes and time it	start the home row drill	how fast was that round
+phrasebook-drill	b17-new	practise travel phrases from your own list	quiz me on french phrases	show phrases for the airport
+mala-count	b17-new	count repetitions of a repeated phrase or bead	add ten to my count	reset the counter to zero
+rest-timer	b17-new	time rest between gym sets with a buzz	start ninety second rest	how long left to rest
+car-trip-math	b17-new	work out driving time and arrival from your own numbers	arrive by six leave when	how long is three hundred kms
+tackle-box	b17-new	inventory fishing lures and where they are	add two spinners to box	do i have a float rig
+kids-chore-rotate	b17-new	rotate household jobs among children fairly	rotate the jobs this week	who does dishes today
+coin-stack	b17-new	count coins and notes into a running total	add three pounds in coins	total the jar so far
+garden-harvest	b17-new	log what you picked and how much	log six tomatoes picked	what did i harvest this week
+study-syllabus	b17-new	list topics to revise and tick them off	add chapter five to revise	what is left to study
+flash-deck-build	b17-new	make quick question and answer cards for yourself	add a card capital of peru	quiz me from my deck
+meal-cost	b17-new	add up ingredient prices for a home meal	total the cost of this recipe	how much per portion
+practice-chord	b17-new	cycle through guitar chords you are learning	practise g c and d	show my chord list
+book-page-clock	b17-new	estimate reading time from pages and your own pace	how long for forty pages	set a thirty page goal
+wedding-plan	b17-new	track tasks and numbers for a small event	add book the hall task	what is left to plan
+breathing-count	b17-new	pace slow breaths with a count and a buzz	start four second breathing	how many breaths done
+tool-lend	b17-new	note which tool went to whom and when	lent drill to sam today	who has my ladder
+score-pad	b17-new	keep a running score for a pick-up game	add two points to us	what is the score now
+sock-match	b17-new	pair loose socks by colour and pattern	match these grey socks	how many pairs now
+paint-mix	b17-new	work out paint ratios to reach a shade	mix two parts white one blue	how much paint for one wall
+walk-count	b17-new	count laps or lengths walked around a loop	add a lap done	how many laps so far
+bake-timer	b17-new	run several bake timers with different buzzes	start ten minute oven timer	what timers are running
+gift-give	b17-new	track who you gave what to avoid repeats	gave scarf to alex	what did i give last year
+seed-tray	b17-new	label seed trays and note sowing dates	sowed basil in tray three	what is ready to pot on
+herb-dry	b17-new	schedule drying and storing of garden herbs	start drying mint today	when is the sage ready
+spell-drill	b17-new	practise spelling words you type in yourself	quiz me on these words	show words i got wrong
+sleep-window	b17-new	work out a bedtime from wake time and target hours	bedtime for seven am wake	when should i sleep tonight
+calendar-gap	b17-new	see free gaps between your own set events	where is my free hour	show gaps after lunch
+camp-check	b17-new	tick off gear packed for a camping trip	tick off the tent packed	what gear is missing
+mood-music	b17-new	pick a tone or song length for a mood break	give me a two minute calm	play a short upbeat break
+dice-story	b17-new	roll dice to spark story or drawing prompts	roll for a story prompt	give me a random scene
+wall-plan	b17-new	space pictures on a wall from your own sizes	space five frames evenly	how far apart should they go
+stitch-count	b17-new	count rows and stitches while knitting or crochet	add ten rows done	how many stitches left
+bill-split-room	b17-new	split a shared bill unevenly by what each had	split by what each ate	total everyone owes
+tooth-timer	b17-new	buzz after two minutes of brushing	start brushing timer	how long left brushing
+closet-outfit	b17-new	shuffle outfit combos from clothes you own	pick an outfit for work	shuffle a casual look
+kettlebell-tally	b17-new	counts swings and rounds during a kettlebell session	count my swings today	log kettlebell rounds fast
+squat-ladder	b17-new	builds up squat reps in easy rungs	start a squat ladder	add ten squats today
+plank-timer	b17-new	times plank holds and keeps a best time	time my plank hold	beat my plank record
+grip-strength	b17-new	tracks dead-hang and grip hold times	log my hang time	grip hold for a minute
+jump-rope-count	b17-new	counts skips and sets for jump rope	count my jump rope skips	start a rope set
+stair-climb	b17-new	counts flights climbed up and down	count flights of stairs	log stair climbing today
+pushup-pyramid	b17-new	runs a pushup pyramid up and down	start a pushup pyramid	next rung of my pyramid
+burpee-count	b17-new	counts burpees over timed intervals	count my burpees	burpee amrap for five
+hill-repeat	b17-new	counts hill sprint repeats and rests	count hill sprint repeats	start hill repeat session
+wall-sit-timer	b17-new	times wall sits and stores the best	time my wall sit	log a wall sit hold
+deadlift-set	b17-new	plans deadlift sets, reps and rest	plan my deadlift sets	next deadlift set rest
+walk-run-plan	b17-new	alternates walking and running intervals	start walk run intervals	plan my run walk ratio
+hike-time	b17-new	estimates hiking time from distance and pace	estimate my hike time	how long is this hike
+water-bottle	b17-new	tracks refills of a water bottle	count my bottle refills	log a bottle refill
+cook-timer	b17-new	runs several kitchen timers at once	timer for pasta and sauce	set two cook timers
+brine-math	b17-new	works out salt and water for brining	how much salt for brine	brine ratio for chicken
+dough-rise	b17-new	times dough proving stages and folds	time my dough rise	when to fold dough
+sourdough-feed	b17-new	reminds when to feed the sourdough starter	when to feed starter	log a sourdough feed
+pizza-dough	b17-new	scales pizza dough by number of pizzas	dough for four pizzas	scale my pizza dough
+rice-ratio	b17-new	measures rice and water by servings	rice for three people	how much water for rice
+mise-list	b17-new	lists prep steps before cooking starts	make my mise en place	list prep steps for dinner
+leftover-plan	b17-new	plans meals around leftovers on hand	plan meals from leftovers	what to do with leftovers
+can-math	b17-new	scales a recipe from one tin size to another	scale this tin size	recipe for two tins
+oven-swap	b17-new	converts oven temperature between fan and normal	convert fan to oven temp	oven temp for fan oven
+fridge-inventory	b17-new	lists what is in the fridge and when it expires	what is in my fridge	log fridge food expiry
+pantry-stock	b17-new	tracks pantry staples running low	what pantry items ran out	track pantry stock levels
+shopping-walk	b17-new	orders grocery stops into a walking route	plan my shopping route	sort grocery stops by aisle
+tip-percent	b17-new	works out tips and rounding on a bill	tip twenty percent of bill	round up the tip
+split-tax	b17-new	divides a bill including uneven tax	split bill with tax	share bill plus service
+cash-count	b17-new	counts notes and coins in a wallet	count my cash on hand	total coins in wallet
+petty-cash	b17-new	keeps a running petty cash balance	log petty cash spent	petty cash running balance
+savings-roundup	b17-new	adds spare change from spends to savings	round up my spending	add spare change to savings
+debt-snowball	b17-new	orders debts smallest first for payoff	snowball my small debts	order debts by balance
+bill-reminder	b17-new	reminds of household bills by due day	when is my next bill	remind me of bills due
+meter-read	b17-new	records meter readings and shows change	log my meter reading	how much meter moved
+fuel-mpg	b17-new	works out miles per gallon from fill-ups	calculate my mpg	what is my fuel economy
+toll-tally	b17-new	counts road tolls and parking paid	tally my road tolls	log parking paid today
+commute-cost	b17-new	estimates daily and monthly commute cost	cost of my commute	monthly commute spending
+tip-jar-split	b17-new	divides a shared tip jar by hours worked	split tips by hours	share the tip jar
+gift-wrap-list	b17-new	tracks gifts bought, wrapped and given	who still needs a gift	log gift wrapped status
+card-list	b17-new	lists who gets a card this year	who should get a card	plan my card list
+thankyou-list	b17-new	tracks thank-you notes still to write	who needs a thank you	log thank you notes sent
+chore-rotation	b17-new	rotates household chores among people	rotate chores this week	whose turn for chores
+bin-day	b17-new	reminds which bin goes out and when	which bin goes out	when is bin day
+plant-water-log	b17-new	tracks when each houseplant was watered	when did i water plants	log plant watering times
+repot-schedule	b17-new	plans when houseplants need repotting	when to repot plants	plan my repotting dates
+weed-plan	b17-new	schedules weeding rounds in the garden	plan my weeding rounds	when to weed the garden
+prune-calendar	b17-new	notes when to prune each shrub	when to prune roses	log my pruning dates
+lawn-height	b17-new	reminds mowing days and cut heights	when to mow the lawn	log my lawn height
+seed-chit	b17-new	tracks seeds chitting or sprouting on paper	track my chitting seeds	log sprouted seed count
+paint-quantity	b17-new	works out paint needed by wall area and coats	how much paint for walls	litres for two coats
+wallpaper-rolls	b17-new	estimates wallpaper rolls from room size	how many wallpaper rolls	rolls for my room size
+tile-count	b17-new	works out tiles needed with spares	how many tiles needed	tile count with spares
+drill-depth	b17-new	reminds drill and screw depths for jobs	how deep to drill screws	right screw depth for wood
+hook-weight	b17-new	checks safe weight loads for hooks and shelves	what weight can shelf hold	safe load for wall hook
+sanding-steps	b17-new	lists sanding grits in order for a finish	sanding grits for oak	order of sanding steps
+glue-cure	b17-new	times glue and finish cure stages	how long glue to cure	time my finish coats
+wood-moisture	b17-new	records wood moisture before working it	log wood moisture reading	is my wood dry enough
+yarn-yardage	b17-new	works out yarn needed from a gauge swatch	how much yarn for scarf	yardage from my swatch
+knit-gauge	b17-new	converts a pattern from one gauge to another	convert pattern to my gauge	how my knit gauge differs
+stretch-break	b17-new	times short standing breaks while you sit	remind me every hour	start my stretch break
+recipe-halve	b17-new	splits recipe amounts for smaller batches	halve two cups flour	scale recipe for four
+pan-size	b17-new	resizes baking tins and cooking times	swap eight inch to six	adjust time for square tin
+sauce-thicken	b17-new	works out flour or starch to thicken a sauce	thicken two cups gravy	how much cornstarch needed
+meat-rest	b17-new	times resting a roast after cooking	rest two kilo roast	start the resting timer
+pickle-brine	b17-new	calculates salt and vinegar for pickling	make brine for cucumbers	how much salt per litre
+coffee-ratio-water	b17-new	scales water to coffee dose	eighteen grams to water	adjust for two cups
+tea-steep	b17-new	times the steep for different teas	green tea three minutes	start oolong timer
+hydration-goal	b17-new	tracks glasses against a daily target	log one glass water	how many glasses left
+stretch-hold	b17-new	counts seconds holding each stretch	hold thirty seconds calf	start hamstring timer
+sprint-intervals	b17-new	calls out work and rest rounds	eight rounds thirty on	start sprint interval
+steps-convert	b17-new	turns step counts into distance and time	ten thousand steps km	how far is eight thousand
+heart-rate-zone	b17-new	finds training zones from age	my zone two range	calculate max heart rate
+plate-weight	b17-new	adds up plates on a barbell	two plates each side	what is on the bar
+pace-split	b17-new	splits a target time across a distance	half marathon under two	even pace per km
+swim-pace	b17-new	figures pace per hundred in the pool	pace for 1500 metres	split my swim time
+hike-pack	b17-new	estimates pack weight from a gear list	add tent two kilos	total pack weight
+water-boil	b17-new	adjusts cooking time for altitude	boil at two thousand metres	altitude cooking time
+med-dose-split	b17-new	works out divided doses across the day	split three doses today	times for twice daily
+pill-refill	b17-new	counts pills left and flags refill day	how many tablets left	when to refill
+symptom-streak	b17-new	counts days since a symptom started	log headache today	how many days now
+stretch-total	b17-new	adds minutes of stretching this week	add ten minutes stretch	weekly stretch total
+coin-jar-total	b17-new	adds up coins by denomination	add five of twenties	total jar value
+savings-per-week	b17-new	turns a goal into a weekly amount	save five hundred by june	weekly amount needed
+price-per-unit	b17-new	compares pack prices by unit cost	compare two pack sizes	price per hundred grams
+tip-round	b17-new	rounds a bill and tip to whole amounts	round up with tip	split rounded total
+cash-back-split	b17-new	splits a bill when someone pays cash	split with cash back	who owes what now
+fuel-split	b17-new	divides trip fuel cost between riders	split petrol three ways	cost per person
+parking-cost	b17-new	adds up parking fees for a stay	two hours at rates	total parking cost
+trip-days	b17-new	counts days until or into a trip	days until my trip	how many days away
+pack-check	b17-new	checks a packing list before leaving	pack passport and charger	what is still unpacked
+layover-math	b17-new	checks if a connection time is enough	forty minute layover	is my transfer enough
+time-zone-call	b17-new	finds the best hour to call abroad	call tokyo from here	when is it morning there
+reading-sessions	b17-new	tracks pages read in each sitting	log twenty pages read	pages left this book
+study-chunks	b17-new	splits a chapter into study blocks	split chapter into sessions	how many pages a day
+vocab-review	b17-new	schedules word reviews on a timer	review ten words now	when is next review
+spell-check-drill	b17-new	practises spelling a personal word list	test ten tricky words	start spelling drill
+piano-drill	b17-new	times scales and repeats hands separately	ten minutes right hand	start scale drill
+drum-tempo	b17-new	steps tempo up for practice reps	start at eighty bpm	add five each round
+chord-change	b17-new	counts chord changes per minute	count changes one minute	my change rate today
+draw-poses	b17-new	times quick sketching poses	start thirty second poses	ten poses timed
+yarn-substitute	b17-new	converts yardage between yarn weights	swap dk for worsted	how much yarn needed
+seam-allowance	b17-new	adds seam allowance to pattern sizes	add one cm seams	adjust pattern size
+soil-mix	b17-new	works out potting mix parts by volume	three parts soil one sand	how much mix needed
+fertilizer-dose	b17-new	dilutes plant feed to the right strength	mix feed for ten litres	how much fertiliser
+seed-spacing	b17-new	works out plants per row and bed	seeds per square metre	how many in this row
+fence-length	b17-new	estimates fence posts and rails needed	posts for twenty metres	how many rails
+paint-coats	b17-new	estimates paint for walls and coats	two coats this room	how much paint
+tile-layout	b17-new	works out tiles and cuts for a floor	tiles for this room	how many spare tiles
+screw-count	b17-new	counts screws and fixings for a job	screws for ten boards	how many fixings
+shelf-load	b17-new	checks weight on a shelf or bracket	how much a shelf holds	total books weight
+dog-walk-time	b17-new	plans walk length from your schedule	plan twenty minute walk	how far in an hour
+pet-water	b17-new	reminds when to refresh pet water	refill water at noon	when to change water
+plant-rotate	b17-new	reminds to turn houseplants for even light	remind to rotate plants	turn plants this week
+mending-list	b17-new	tracks clothes waiting to be repaired	add torn shirt to mend	what needs mending
+battery-check	b17-new	tracks battery levels of home devices	log smoke alarm battery	which batteries due
+chore-dice	b17-new	picks a random chore for each person	roll chores for kids	who does the dishes
+family-car-plan	b17-new	plans who needs the car when	plan car times today	who has the car
+word-rhyme	b17-new	finds rhymes and near words for a game	rhymes for cat	words that rhyme with star
+story-prompt	b17-new	spins a random story starter	give me a story idea	random writing prompt
+pill-split	b17-new	divides a daily dose into scheduled times	split my pills for the day	show morning and night doses
+insulin-carb-match	b17-new	estimates carbs from a typed meal list	add carbs for lunch	what carbs did i eat
+vision-test	b17-new	timed eye-cover reading drill with phone torch	run a sight check	cover left eye now
+hearing-sweep	b17-new	plays rising tones to self-check hearing range	start the tone sweep	test my left ear
+posture-reset	b17-new	buzzes at set intervals to fix sitting posture	remind me to sit straight	posture check every hour
+stand-reminder	b17-new	vibrates when sitting too long at desk	buzz when i sit long	stand reminder on
+grip-reset	b17-new	counted squeezes for hand recovery drills	count forty squeezes	start grip reset sets
+ankle-reps	b17-new	tracks ankle circle reps per foot	log ankle circles left	count ankle rolls today
+knee-drill	b17-new	counts straight-leg raises per side	count knee raises	log right leg raises
+nose-breath	b17-new	timed alternate-nostril breathing counting	start nostril breathing round	counting breath cycles now
+cold-shower	b17-new	timed cold finish for each shower	start cold shower timer	how long was cold
+sun-minute	b17-new	counts daily daylight minutes outside	log ten sun minutes	total daylight today
+salt-log	b17-new	tallies salty foods against a limit	add crisps to salt	salt left today
+sugar-cube	b17-new	converts typed sugar grams into cubes	convert sugar grams cubes	how many cubes today
+fiber-count	b17-new	adds rough fiber foods toward a target	log beans fiber	how much fiber left
+plate-balance	b17-new	checks meal halves veg and protein	check lunch plate balance	is dinner balanced
+chew-count	b17-new	counts chews per bite as a pace drill	start counting my chews	chews per bite
+leftover-label	b17-new	dates leftovers and warns when to toss	label leftover pasta	what expires first
+freezer-rotation	b17-new	orders frozen meals by oldest first	add chili to freezer	what freezer item is oldest
+spice-freshness	b17-new	notes when opened spices lose punch	log opened cumin date	which spice is stale
+knife-sharp	b17-new	counts sharpening strokes each side	count twenty strokes	log knife sharpening
+pan-preheat	b17-new	times pan preheat by stove setting	preheat pan on high	start pan warm timer
+rest-meat	b17-new	counts resting minutes after cooking	rest the steak now	how long to rest
+pet-water-refill	b17-new	schedules bowl refills and tracks drinks	log cat water refill	when to refill bowl
+litter-schedule	b17-new	reminds scooping on a set rotation	remind me scoop litter	next litter change
+nail-trim-pet	b17-new	tracks which pet nails are due	log dog nails done	when trim cat nails
+harness-check	b17-new	checks leash and tag checklist before walk	run walk gear check	is leash ready
+walk-route-pick	b17-new	picks a dog walk loop by time	pick a short walk	which loop for today
+fish-tank-check	b17-new	logs tank temperature and water change	log tank temp	when water change due
+plant-pest-scan	b17-new	schedules weekly leaf pest checks	remind pest scan	which plant to check
+rain-barrel	b17-new	tracks barrel water level by rain guesses	log barrel level	is barrel low
+seed-germinate	b17-new	counts days from sowing to sprout	log tomato sown	how many days sprouted
+bulb-planting	b17-new	plans bulb depth and spacing by type	space tulip bulbs	how deep plant daffodils
+succulent-rotate	b17-new	turns succulents on a window schedule	remind rotate succulents	which way turn pot
+mow-stripe	b17-new	plans mowing rows to alternate stripes	plan stripe mowing	which way mow today
+gutter-leaf	b17-new	reminds gutter clear on leaf-fall weeks	remind gutter clear	when check gutters
+smoke-alarm	b17-new	tracks alarm test and battery dates	when test alarms	log alarm battery
+radiator-bleed	b17-new	schedules radiator bleeding each autumn	remind radiator bleed	which radiator next
+filter-change	b17-new	tracks home filter swap cycles	log filter changed	when next filter
+bulb-replace	b17-new	counts burned bulbs and spares left	log bulb out kitchen	how many spares left
+paint-touchup	b17-new	notes leftover paint rooms and dates	log hallway paint	which paint for scuff
+key-hide	b17-new	records where spare keys are hidden	log spare key place	where is spare key
+card-gift-tally	b17-new	tracks cards sent and thank-yous owed	log card sent	who needs thank-you
+host-gift	b17-new	picks host gift by budget and occasion	pick host gift dinner	gift ideas under ten
+potluck-dish	b17-new	avoids duplicates in potluck sign-ups	claim salad potluck	what dishes taken
+seat-plan-fam	b17-new	arranges family table seating by rules	seat family for dinner	who sits next to gran
+toy-rotation	b17-new	swaps kids toy boxes on a timer	rotate toy box now	which toys swap out
+kids-countdown	b17-new	counts sleeps until a child's big day	count sleeps till party	how many days left
+uniform-plan	b17-new	plans school uniform for each day	plan uniform monday	what to wear to school
+packed-lunch	b17-new	builds kid lunch from allowed items	build a lunch box	pick healthy snack
+car-trip-plates	b17-new	plays number plate spotting while driving	start plate spotting	count plate colors
+road-sign-bingo	b17-new	bingo for road signs on a trip	start sign bingo	tick a speed sign
+hotel-tip-cash	b17-new	works out tip cash per hotel night	tip per hotel night	split hotel tips
+currency-coin	b17-new	counts foreign coins by value	add euro coins	total foreign coins
+phrase-tone	b17-new	drills polite tone with typed phrases	drill polite phrases	practise thank-you tone
+dice-word	b17-new	letters from dice build words in a round	roll letters for word	add word to round
+shadow-chess	b17-new	plays solo chess against your last move	start shadow chess	my reply to last move
+chord-progression	b17-new	turns numbers into chord progressions	chords for one four five	progress in a minor
+beat-count	b17-new	counts beats in a bar at a tempo	count beats at ninety	set four four beats
+dog-poop-log	b17-new	Tracks pet bathroom times and consistency for vet visits	log dog poop now	count poops this week
+kegel-timer	b17-new	Guided hold-and-release pelvic floor exercise timer	start kegel hold timer	count my kegel reps
