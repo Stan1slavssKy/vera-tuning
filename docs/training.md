@@ -396,7 +396,8 @@ How it is made:
    (`--per-function`, generated ones first, by hash); in train, more than 2 generated sections on one app (`--generated-per-app`; those that
    call the phone or decline kept first) and more than 2 copies of one template answer (`--copies`); examples over 8,192 tokens; the catalogue's
    `whenFinished` holes (three, with a system of their own, two wrong). It takes `**` and `*` out of chat answers (the phone shows them as
-   asterisks). `eval/language.jsonl` is the frozen one without all that; a chat it lost because its history was written again is found in test
+   asterisks). It puts in the answers `review/answer-fixes.jsonl` corrects for `language` (two sections), found by run, app, task, turn and
+   needs: the request is written again for this set, so the exact v2 request `applyReviewedAnswers` matches is not there. `eval/language.jsonl` is the frozen one without all that; a chat it lost because its history was written again is found in test
    by what was said. Everything is counted in `data/v3/stats.json`.
 3. `eval/phone.jsonl`, made by the same script: the sections of validation and test the phone's functions are found for, marked `call` (the
    answer calls one), `decline` (it says this phone cannot do a need) and `no-call` (as many as `call`, chosen by hash). `node eval/run.js

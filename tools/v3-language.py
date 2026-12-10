@@ -14,6 +14,8 @@ What it leaves out or changes, each counted in OUT/stats.json:
 - declines of tools/new-sections.js --decline that tools/refusal-check.js did not accept (review/auto-verdicts.tsv);
 - sections tools/behaviour.js found not to do their need (review/behaviour-sections*.jsonl: wrong, not made), except partial
   declines, whose declined need is not done by design (the judge of refusals reads those);
+- answers a person or a reviewer corrected (review/answer-fixes.jsonl, role language): found by their run, app, task, turn and needs,
+  since the request is written again for this set and the exact one export.js's applyReviewedAnswers matches is v2's;
 - in chat, ** and * emphasis, which the phone shows as asterisks (the system says: plain text, without markdown); lists stay;
 - in train, sections of tools/new-sections.js beyond --generated-per-app for one app (by hash): the program around them is the same;
 - in train, sections calling one phone function beyond --per-function (by the first one they call): generated ones
@@ -62,6 +64,16 @@ def new_declines_accepted():
 
 def new_section_key(m):
     return 'ns|' + hashlib.sha256((m['run'] + '|' + m['label'] + '|' + '\n'.join(m['needs'])).encode()).hexdigest()[:16]
+
+
+def answer_fixes():
+    """Corrected answers of review/answer-fixes.jsonl for the language set, by (run, label, task, turn, needs)."""
+    out = {}
+    for line in open('review/answer-fixes.jsonl', encoding='utf-8'):
+        f = json.loads(line)
+        if f.get('role') == 'language' and f.get('needs'):
+            out[json.dumps([f['run'], f['label'], f['task'], f['turn'], f['needs']])] = f['answer']
+    return out
 
 
 def not_done():
@@ -213,6 +225,7 @@ def main():
     in_train = {k for k in map(template_key, rows['train']) if k}
     wrong = not_done()
     declines_ok = new_declines_accepted()
+    fixes = answer_fixes()
     out = {}
     for split in SPLITS:
         copies = collections.Counter()
@@ -237,6 +250,10 @@ def main():
                 # The timer's end action, asked with a system of its own: 3 examples (b15), two of them wrong (return 0 for an alarm,
                 # a check of whether notifications are on instead of one): too few and too bad to teach that system.
                 why = 'whenFinished hole'
+            fix = fixes.get(json.dumps([m.get('run'), m['label'], m['task'], m['turn'], m.get('needs')]))
+            if why is None and fix is not None and answer(r).strip() != fix.strip():
+                r = dict(r, messages=r['messages'][:-1] + [dict(r['messages'][-1], content=fix)])
+                changed['answers corrected (review/answer-fixes.jsonl)'] += 1
             if why is None:
                 r, taken = plain_chat(r)
                 if taken:
