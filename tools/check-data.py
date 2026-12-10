@@ -3,6 +3,7 @@
 
     python3 tools/check-data.py data/v1        # flat: train/validation/test.jsonl
     python3 tools/check-data.py data/v2        # language/, refine/, repair/ with splits.json, and eval/ when it is there
+    python3 tools/check-data.py data/v3        # language/ alone, the same way
 
 Must hold for the roles of v2 on: an example is in one role, the one its metadata names; a repair quotes a failure and
 nothing else does; every family is on the side splits.json gives it, in all roles; eval/ holds only test examples.
@@ -50,7 +51,8 @@ def edited_text(user, task):
 
 
 def check_roles(root, roles, role_rows, users, must):
-    must(len(roles) == len(ROLES), f'role folders: {roles}')
+    # data/v2 has all three; data/v3 is language alone (no adapters).
+    must('language' in roles, f'role folders without language: {roles}')
     where = collections.defaultdict(set)
     wrong_role = wrong_mark = wrong_side = unknown = 0
     sides = json.load(open(os.path.join(root, 'splits.json'), encoding='utf-8'))
