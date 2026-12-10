@@ -33,7 +33,10 @@ const PHONE_TOOLS = new Set(['find_intent_function', 'find_sdk_function'])
 /** The section a change is asked of (AgentSectionEdit.ets): what it calls, it may go on calling. */
 const PREVIOUS = /\n\nThe section as it is now[^\n]*\n([\s\S]*?)(?=\n\nThe program so far)/
 /** The parts of a section request and answer whose calls the app checks against what was found (the program so far is not). */
-const CHECKED = [PREVIOUS, /\n\nYour section(?: was)?:\n([\s\S]*?)(?=\n\nIt failed:)/]
+const FAILED_SECTION = /\n\nYour section(?: was)?:\n([\s\S]*?)(?=\n\nIt failed:)/
+const CHECKED = [PREVIOUS, FAILED_SECTION]
+/** A decline's sentence beside a section's edits (AgentCustom.ets): not part of the edits. */
+const CANNOT_TAG = /<cannot\s+need\s*=\s*"[^"]*"\s*>[\s\S]*?<\/cannot>/g
 
 function load(harness, options = {}) {
   // The lookup's stand-ins must be in place before anything of the app is loaded (host-lookup.js).
@@ -54,6 +57,14 @@ function load(harness, options = {}) {
   const {checkPlainProgram} = loadVera('agent/AgentSurfaceEdit')
   // Looked up as the phone looks up for the model on it (DeepSeekEngine.ets's LOCAL_SEARCH_LIMIT), not for the cloud.
   if (lookup) loadVera('SettingsStore').settings.setLocalModel(true)
+  // What render and lookups need of the app and an app from before vera-probe-dynamic PR #75 does not have (editsBetween needs
+  // none of it): said once, by name, rather than "localForm is not a function" halfway through an export.
+  const absent = Object.entries({localForm, LOCAL_WIDGET_SYSTEM, widgetSignatures, lookupText, calledTargets})
+    .filter(([, v]) => v === undefined).map(([k]) => k)
+  function needsNewApp() {
+    if (absent.length > 0) throw Error('render-local: the app at ' + harness + ' has no ' + absent.join(', ') +
+      ': render and lookups need vera-probe-dynamic from PR #75 (lines format, formOnly) on')
+  }
 
   /** The rules a change is asked with on the phone (CHANGE_RULES in AgentSurfaceEdit.ets), read off a request the app makes. */
   let rules = ''
@@ -301,6 +312,7 @@ function load(harness, options = {}) {
   const chatFound = new Map()
   async function lookups(rows) {
     if (lookup === null) return 0
+    needsNewApp()
     await lookup.ready()
     for (const r of rows) {
       const user = r.messages[1] && typeof r.messages[1].content === 'string' ? r.messages[1].content : ''
@@ -362,8 +374,15 @@ function load(harness, options = {}) {
     // section being changed already calls; checked are the answer and the sections it changes.
     const previous = PREVIOUS.exec(user)
     const targets = new Set(foundTargets(phone).concat(previous ? calledTargets(previous[1]) : []))
+    // A repair's answer is checked as the section it leaves, as the app sees it: its edits applied to the failed section, or the
+    // section written again whole; a call the failed one had and the repair took out is gone. Edits that do not apply leave the
+    // answer and the failed section both checked.
     let checked = row.messages[2].content
-    for (const part of CHECKED) { const m = part.exec(user); if (m) checked += '\n' + m[1] }
+    const failed = FAILED_SECTION.exec(user)
+    const edits = checked.includes('<<<<<<< SEARCH')
+    const made = failed && edits ? applyRepair(failed[1], checked.replace(CANNOT_TAG, '')).source : ''
+    if (made) checked = made
+    else if (!failed || edits) for (const part of CHECKED) { const m = part.exec(user); if (m) checked += '\n' + m[1] }
     const missing = [...new Set([...checked.matchAll(/sdk\.call\(\s*"([^"]+)"/g)].map(m => m[1]))].filter(t => t !== ASK_TARGET && !targets.has(t))
     if (missing.length > 0) {
       // RENDER_LOCAL_MISSING=FILE: each such example with its needs, what was found for them then and now (to read why).
@@ -380,6 +399,7 @@ function load(harness, options = {}) {
 
   /** The row as the phone would ask and the model should answer; `why` when it cannot be. Rows that carry nothing new come back as they are. */
   function render(row, index, appCommit = '') {
+    needsNewApp()
     const meta = row.metadata
     let out = row
     if (lookup !== null && out.messages.length === 3 && typeof out.messages[1].content === 'string') {

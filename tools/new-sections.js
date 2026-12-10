@@ -380,21 +380,22 @@ async function main() {
     const l = x.last
     if (l.finish !== 'stop' || SCENE.test(l.reply) || /<cannot\b/.test(l.reply)) { note(l.finish !== 'stop' ? 'cut off' : 'scene or refusal'); continue }
     if (!l.user.includes('\n\nPhone functions found ')) { note('no phone function found'); continue }
-    // Asked to have the phone do something and done on the screen alone: Jev may let it pass, it is not what to learn.
-    if (phoneNeeds && !/(sdk\.call\(\s*"(?!Vera\.Ask\.)|intent\.call\()/.test(l.reply + (l.user.match(/\n\nYour section:\n([\s\S]*?)\n\nIt failed:/) || ['', ''])[1])) { note('a phone need with no call'); continue }
     const repair = l.user.includes(FAILED_MARK)
     if (repair && !l.reply.includes('<<<<<<< SEARCH')) { note('mended by writing it again'); continue }
     // The app finds a SEARCH by its lines, spaces aside; what is trained on copies them exactly, once.
     const held = repair && l.user.match(/\n\nYour section:\n([\s\S]*?)\n\nIt failed:/)
     if (repair && (!held || [...l.reply.matchAll(/<<<<<<< SEARCH\n([\s\S]*?)\n?=======\n/g)].some(m => held[1].split(m[1]).length !== 2))) { note('a SEARCH part not copied exactly'); continue }
+    // The section the answer leaves: a repair's edits applied to the failed one, so a call that only the failed one had does not count.
+    const made = repair ? loadVera('VeraRepair').applyRepair(held[1], l.reply).source : l.reply
+    // Asked to have the phone do something and done on the screen alone: Jev may let it pass, it is not what to learn.
+    if (phoneNeeds && !/(sdk\.call\(\s*"(?!Vera\.Ask\.)|intent\.call\()/.test(made || '')) { note('a phone need with no call'); continue }
     rows.push({messages: [{role: 'system', content: localSystem(l.system, l.user, [language])}, {role: 'user', content: l.user}, {role: 'assistant', content: l.reply.trim()}],
       metadata: Object.assign({family: x.family, split, role: repair ? 'repair' : 'language'}, repair ? {error_source: 'teacher'} : {}, {source: 'new-section', task: 'section', turn: repair ? 'repair' : 'first',
         label: x.label, run: x.run, needs: [x.need], calls: x.asks, teacher: l.model, usage: l.usage, checks: ['compiled', 'smoke run', 'targets found', 'Jev']}, x.topic ? {topic: x.topic} : {})})
     // For data/v3, which has no repair set: the section its edits made, as the first answer to the request without the failure.
     if (phoneNeeds && repair) {
       const asked = l.user.slice(0, l.user.indexOf('\n\nYour section:\n'))
-      const whole = loadVera('VeraRepair').applyRepair(held[1], l.reply).source
-      if (whole && parseSection(whole)) rows.push({messages: [{role: 'system', content: localSystem(l.system, asked, [language])}, {role: 'user', content: asked}, {role: 'assistant', content: whole}],
+      if (made && parseSection(made)) rows.push({messages: [{role: 'system', content: localSystem(l.system, asked, [language])}, {role: 'user', content: asked}, {role: 'assistant', content: made}],
         metadata: {family: x.family, split, role: 'language', source: 'new-section', task: 'section', turn: 'first', repaired: true,
           label: x.label, run: x.run, needs: [x.need], calls: x.asks, teacher: l.model, usage: l.usage, checks: ['compiled', 'smoke run', 'targets found', 'Jev'], ...(x.topic ? {topic: x.topic} : {})}})
     }

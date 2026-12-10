@@ -408,6 +408,8 @@ async function main() {
 const examinedOf = examined()
   const rows = {train: [], validation: [], test: []}
   const review = []
+  // How many partial declines each verdict key has had so far (a key is a label, or "<label> whole").
+  const partialKeys = new Map()
   const seen = new Set()
   // turn + catalogue answer -> how many requests it was kept for (SAME_BODIES_AT_MOST).
   const sameAnswers = new Map()
@@ -795,8 +797,13 @@ const examinedOf = examined()
         if (e.outcome === 'partial' && unmet.length > 0 && unmet.every(m => declined.some(d => sameNeed(d, m))) &&
             language !== null && last.system.startsWith(language) && last.finish === 'stop' && !SCENE.test(last.reply)) {
           const system = last.system.slice(language.length).trimStart()
-          // A whole screen and a section of the same request are read apart: "<label> whole" in review/verdicts.tsv.
-          const key = e.whole ? label + ' whole' : label
+          // A whole screen and a section of the same request are read apart: "<label> whole" in review/verdicts.tsv. A second
+          // partial decline under the same key (another section of the app, the label in another run) is read on its own:
+          // "<key> #2", so it does not take the first one's verdict.
+          const base = e.whole ? label + ' whole' : label
+          const seen = partialKeys.get(base) || 0
+          partialKeys.set(base, seen + 1)
+          const key = seen === 0 ? base : base + ' #' + (seen + 1)
           // A person's verdict, else tools/refusal-check.js's judge.
           const verdict = verdictOf.get(key) || autoOf.get(key) || 'unread'
           if (verdict === 'accept') {
