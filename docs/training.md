@@ -327,12 +327,14 @@ the way the app does (`workedByPlan`). A chat's searches (the discovery line and
 
 How it is made:
 
-1. Export as in section 10, step 5, with the app's tools/vera-harness at that commit and `--repaired-first`; then `make-eval.py OUT --rerender`
+1. Export as in section 10, step 5, with the app's tools/vera-harness at that commit, `--repaired-first` and `--extra
+   capture/mutations/extra-v3.jsonl` (`extra.jsonl` and the language rows of `ns-phone-train.jsonl`, `ns-phone-test.jsonl`); then `make-eval.py OUT --rerender`
    and `check-data.py OUT` (its one FAIL there, the catalogue's `whenFinished` holes, step 2 leaves out). A new chat query takes ~3 s alone:
    embed them first in batches (`llamaEmbedBatch`, 64 at a time) into the lookup's cache.
    `--repaired-first`: there is no repair set, so a section that passed only after a repair is a first answer too: the request without the
    failure, answered with the section the repair made (its SEARCH/REPLACE edits applied as the phone applies them, its `<cannot>` kept; a
-   captured one must still be the section the run kept). It is in `repair` as before.
+   captured one must still be the section the run kept). It is in `repair` as before. An accepted partial decline reached by a repair
+   becomes a first decline the same way.
 2. `.venv/bin/python tools/v3-language.py OUT data/v3`. It leaves out widgets; a section answer of `tools/templates.js` that train has, from
    validation and test, and beyond 3 copies in train; sections whose phone call nobody asked for (`DECORATIVE`, read one by one); sections
    `tools/behaviour.js` found not to do their need (`review/behaviour-sections*.jsonl`); examples over 8,192 tokens; the catalogue's
@@ -346,29 +348,40 @@ How it is made:
 
 | | train | validation | test | eval |
 |---|---|---|---|---|
-| examples | 6,046 | 289 | 441 | 178 |
-| sections | 4,333 | 90 | 183 | 40 |
-| sections that call a phone function | 114 | 17 | 39 | 6 |
+| examples | 6,285 | 286 | 506 | 178 |
+| sections (first answers and declines) | 4,575 | 88 | 249 | 40 |
+| sections that call a phone function | 328 | 12 | 102 | 6 |
 
-`eval/phone.jsonl`: 56 `call`, 56 `no-call`, no `decline` yet (none read).
+Train is 20.6 M tokens. Sections in train call 56 different phone functions; `vibrate` (93), the calendar's `addEvent` (73) and
+`makeCall` (43) the most. `eval/phone.jsonl`: 114 `call`, 6 `decline`, 79 `no-call` (fewer than `call`: there are no more).
 
-Sections over 8,192 tokens were 21% in v2's form; in this one, 48 examples of about 6,800 (left out). A chat now carries 31% of its tokens in phone search
-results (median 2,141, p95 4,467).
+Sections over 8,192 tokens were 21% in v2's form; in this one, 51 examples of about 7,100 (left out). A chat now carries 31% of its tokens in
+phone search results (median 2,141, p95 4,467).
 
-Runs `b15` and `b16` (400 requests of the ten phone topics, `prompts/batches/b15-phone.tsv`, `b16-phone-lively.tsv`, made with the app at
-`46424b7`) added 42 sections at first, 33 of them calling the phone: most of those apps call the phone from the composer's parts, which no
-model writes; of the 305 sections written, 90 declined a need in part and wait to be read, 58 missed one, 50 passed only after a repair
-(now first answers too).
+Where the sections that call the phone come from:
+- Runs `b15` and `b16` (400 requests of the ten phone topics, `prompts/batches/b15-phone.tsv`, `b16-phone-lively.tsv`, app at `46424b7`):
+  42 sections at first, 33 calling the phone. Most of those apps call the phone from the composer's parts, which no model writes; of the
+  305 sections written, 90 declined a need in part, 58 missed one, 50 passed only after a repair (now first answers too).
+- `tools/new-sections.js --phone` (`capture/mutations/ns-phone-*.jsonl`): one need the phone itself does (buzz, torch, calendar, call,
+  message, maps, settings, camera; not the clock's alarms, which this phone gives an app no way to set) for 500 apps of train and 150 of
+  test, the functions looked up as for the model on the phone (8 + 8), only sections that call the phone kept: 289 and 77 (a mended one
+  as its first answer too). 25.6 M + 8.0 M tokens in (90% cached), 0.8 M out, 8 minutes.
+- Repaired sections as first answers (`--repaired-first`).
 
-Partial declines (a section served with some needs declined in its own words) are kept when `review/verdicts.tsv` accepts them, or else when
-`tools/refusal-check.js`'s judge does (`review/auto-verdicts.tsv`, route `partial`): 154 wait.
+Checked, at a cost (DeepSeek):
+- Partial declines (a section served with some needs declined in its own words) are kept when `review/verdicts.tsv` accepts them, or else
+  when `tools/refusal-check.js`'s judge does (`review/auto-verdicts.tsv`, route `partial`): of 154, 27 accepted, 125 rejected, 2 not
+  answered. Most rejected ones say a thing cannot be done and still show a button or call that pretends to do it; a plainly named nearer
+  thing (one buzz instead of an alarm, a calendar event instead of a notification) is accepted.
+- `tools/behaviour.js --rows ... --task section` on the sections that call the phone or decline, those of `b15`/`b16` and the new ones
+  (`review/behaviour-sections-v3.jsonl`, 524 sections, 0.7 M + ~2 M tokens): 60 do not do their need (wrong 53, not made 7), 11%, the same
+  as the sample of 120. `v3-language.py` leaves them out (87 examples with their repaired twins; not partial declines, whose declined need
+  is not done by design).
 
-`tools/new-sections.js --phone` proposes needs the phone itself does (buzz, torch, calendar, call, message, maps, settings, camera; not the
-clock's alarms, which this phone gives an app no way to set), looks the functions up as for the model on the phone (8 + 8) and keeps only
-sections that call the phone; a pilot on 12 apps kept 3.
-
-Known gaps: sections that call the phone are still few; 54 were let go because the search with the threshold and the limit no longer finds
-what they call. About 11% of new sections do not quite do what was asked (a sample of 120); not checked in full.
+Known gaps: validation has few sections that call the phone (12; nothing was generated for it). The functions are lopsided: buzz,
+calendar and call are two thirds; maps, settings and torch are few. 54 sections were let go because the search with the threshold and the
+limit no longer finds what they call. Sections that call no phone function were not judged (about 11% of them do not quite do their need,
+by the sample).
 
 ## Terms
 

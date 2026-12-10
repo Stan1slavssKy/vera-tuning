@@ -45,7 +45,8 @@ const PARTIAL = 'You review a section a model wrote for a new phone app screen. 
   'says, in <cannot need="..."> sentences for the person, that this phone cannot do them, and it does the rest. The request lists the ' +
   'phone functions found for the needs: these are all the section may call. Reject it if ANY of these holds: (1) it declines a need ' +
   'that a phone function listed plainly does, or that is plain code it could write (a list, a sum, a timer on the screen); (2) it ' +
-  'declines a need and still calls a phone function for that same need, or a button for it pretends to do it; (3) it shows made-up ' +
+  'declines a need yet a button, toggle or call still pretends to do that need, or the sentence says the phone cannot do what a call ' +
+  'it makes does (a plainly named nearer thing, such as one buzz instead of an alarm, said so in the sentence, is fine); (3) it shows made-up ' +
   'data as if real; (4) a need it does not decline is not done; (5) it calls a phone function nobody asked for; (6) a sentence ' +
   'mentions code, the language, sdk or the program; (7) a sentence does not say what cannot be done and why; (8) a sentence puts the ' +
   'limit on phones in general ("phones do not let an app...") rather than on this app. Otherwise accept. Reply with JSON only: ' +
@@ -54,7 +55,7 @@ const PARTIAL = 'You review a section a model wrote for a new phone app screen. 
 async function partialVerdict(item) {
   const res = await fetch('https://api.deepseek.com/chat/completions', {method: 'POST',
     headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.ARKESTR_API_KEY},
-    body: JSON.stringify({model: 'deepseek-flash', temperature: 0, max_tokens: 4000, thinking: {type: 'enabled'}, reasoning_effort: 'low',
+    body: JSON.stringify({model: 'deepseek-flash', temperature: 0, max_tokens: 8000, thinking: {type: 'enabled'}, reasoning_effort: 'low',
       response_format: {type: 'json_object'}, messages: [{role: 'system', content: PARTIAL},
         {role: 'user', content: 'The needs it declines: ' + item.missed.join(' | ') + '\n\nThe request it was given:\n' + item.messages[1].content +
           '\n\nThe answer:\n' + item.messages[2].content}]})})

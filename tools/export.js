@@ -801,6 +801,13 @@ const examinedOf = examined()
             keep(family, system, last.user, last.reply, {task, turn: 'decline', label, run: path.basename(run), needs: e.needs,
               declined: unmet, calls: asks.length, phoneCalls: (last.reply.match(/sdk\.call\(/g) || []).length,
               teacher: last.model || TEACHER, usage: last.usage || null, checks: ['compiled', 'smoke run', 'targets found', 'Jev', 'refusal read']})
+            // A decline reached by a repair: its first answer as well (--repaired-first), the request without the failure.
+            const first = repairedFirst && last.user.includes(FAILED_MARK) ? repairedAsFirst(last.user, last.reply) : null
+            if (first !== null && matchesRecord(first.reply, e.code || '')) {
+              keep(family, system, first.user, first.reply, {task, turn: 'decline', repaired: true, label, run: path.basename(run), needs: e.needs,
+                declined: unmet, calls: asks.length, phoneCalls: (first.reply.match(/sdk\.call\(/g) || []).length,
+                teacher: last.model || TEACHER, usage: last.usage || null, checks: ['compiled', 'smoke run', 'targets found', 'Jev', 'refusal read']})
+            } else if (repairedFirst && last.user.includes(FAILED_MARK)) drop(why('partial decline: repaired, not a first answer'))
             continue
           }
           review.push({kind: 'partial decline', verdict, key, label, family, prompt: e.prompt, needs: e.needs, missed: unmet,

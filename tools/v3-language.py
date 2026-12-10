@@ -11,14 +11,15 @@ What it leaves out or changes, each counted in OUT/stats.json:
   and in train more than --copies of one answer to one need (the program around it differs, the answer does not);
 - sections whose phone call nobody asked for (DECORATIVE: read one by one), a teacher's extra the model should not learn;
 - the catalogue's whenFinished holes: three, with a system of their own, two of them wrong;
-- sections tools/behaviour.js found not to do their need (review/behaviour-sections*.jsonl: wrong, not made);
+- sections tools/behaviour.js found not to do their need (review/behaviour-sections*.jsonl: wrong, not made), except partial
+  declines, whose declined need is not done by design (the judge of refusals reads those);
 - in chat, ** and * emphasis, which the phone shows as asterisks (the system says: plain text, without markdown); lists stay;
 - examples longer than --max-len tokens of the model's tokenizer (contents and tool calls, plus 5 a message for the
   template), which training at that length would cut or leave out anyway.
 The answers are otherwise the teacher's, as exported. The same input gives the same files.
 
 eval/phone.jsonl: the sections of validation and test that the phone's functions are found for, each marked metadata.phone:
-call (the answer calls one), decline (it says this phone cannot do a need) and no-call (it calls none: as many as call, chosen by
+decline (it says this phone cannot do a need, a partial decline first), call (the answer calls one) and no-call (it calls none: as many as call, chosen by
 hash), so eval/run.js can say whether a model calls when it should, the function it should, and only then.
 """
 import argparse, collections, gzip, hashlib, json, os, re, shutil
@@ -61,9 +62,11 @@ def phone_kind(r):
     m = r['metadata']
     if m['task'] != 'section' or FOUND not in r['messages'][1]['content']:
         return None
+    if m['turn'] == 'decline':
+        return 'decline'
     if PHONE_CALL.search(answer(r)):
         return 'call'
-    if m['turn'] == 'decline' or '<cannot' in answer(r):
+    if '<cannot' in answer(r):
         return 'decline'
     return 'no-call'
 
@@ -163,7 +166,7 @@ def main():
                 why = 'template answer train has'
             elif key and split == 'train' and copies[key] >= a.copies:
                 why = 'template answer copied more than %d times' % a.copies
-            elif m['task'] == 'section' and '|'.join([m.get('run') or '', m['label'], 'Add to the screen: ' + '; '.join(m.get('needs') or [])]) in wrong:
+            elif m['task'] == 'section' and m['turn'] != 'decline' and '|'.join([m.get('run') or '', m['label'], 'Add to the screen: ' + '; '.join(m.get('needs') or [])]) in wrong:
                 why = 'section not doing its need (tools/behaviour.js)'
             elif decorative(r):
                 why = 'a phone call nobody asked for'
