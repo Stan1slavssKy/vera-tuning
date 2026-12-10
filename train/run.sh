@@ -25,8 +25,10 @@
 # Uses every GPU it sees (CUDA_VISIBLE_DEVICES to choose), one process each, still 16 examples an update in all. Needs python3 >= 3.10
 # (with venv), git, cmake, a C++ compiler, ~40 GB of disk and a GPU with 24 GB (16 GB: MAX_LEN=8192, which leaves the longest examples
 # out, every home-screen widget among them). The base model comes from the Hugging Face hub (REVISION, 1.7 GB), or MODEL=/a/local/copy. language goes on from its last
-# checkpoint when started again; an adapter starts again from its beginning. Flags after the command go to train/train.py of the one
-# step given: STEP=language train/run.sh --lr 2e-5. FAST=1 takes the optimized kernels too (not needed, not checked).
+# checkpoint when started again; an adapter starts again unless SAVE_ADAPTER_TRAINING_STATE=1 (full checkpoints, more disk).
+# LOSS_CHUNK_SIZE=128 opts into bounded answer projection memory; 0 (default) keeps the native loss. See docs/training.md.
+# Flags after the command go to train/train.py of the one step given: STEP=language train/run.sh --lr 2e-5.
+# FAST=1 installs optional optimized kernels; compatibility depends on the installed torch/CUDA build.
 # LORA=16 is the adapters' rank.
 set -euo pipefail
 cd "$(dirname "$0")/.."

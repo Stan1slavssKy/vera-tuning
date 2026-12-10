@@ -7,8 +7,9 @@ The scripts and data described here are on the branch `data-v2`.
 
 Numbers are as of 1 December 2026.
 
-**Status:** the data and the scripts are ready and were checked without training. Training itself has not been run in this form yet, so there are no
-results of the new model. What was checked and what was not is in section 9.
+**Status:** the original checks below describe the pre-training baseline. A subsequent VERA v2 run completed with the optional
+8K memory settings documented in section 6; this change records those operational settings, not a quality evaluation of the new model.
+The original validation scope is in section 9.
 
 ## 1. The task
 
@@ -91,6 +92,14 @@ that is no widget, and a held-out answer that train has whole. A live answer is 
 Known inaccuracies: by samples, about 8% of program edits (149 sampled) and 11% of new sections (120 sampled) do not do quite what was asked. The teacher's
 `repair` answers for sections were not checked for behaviour.
 
+A targeted follow-up on the exported v2 train split reviewed 11 program edits and 12 new sections with Inkling 2 Mini.
+The app harness verified three revised answers: room selection filters the intended group, step distance displays two
+decimal places, and frame margin appears as a single figure. The checks use the same program and inputs for the original
+and revised answers. [Reviewed answer manifest](../review/answer-fixes.jsonl)
+
+The phone-format exporter applies these replacements to exact training rows after rendering. Each entry records the SHA-256
+of the original messages, the revised assistant content and the observed behavior.
+
 ### What is in a request
 
 - **Signatures by request (RAG).** The full reference of components does not fit in the context. Similar past requests are found and the calls of their checked
@@ -163,7 +172,7 @@ Known inaccuracies: by samples, about 8% of program edits (149 sampled) and 11% 
   would take some 16 GB).
 - **LoRA:** rank 16, alpha 32, `layer(x) + (alpha/rank) · B(A(x))`. B starts at zero, so an adapter changes nothing at first. 150 layers are covered: 18 recurrent
   x 3 (`in_proj_qkv`, `in_proj_z`, `out_proj`), 6 attention x 4, 24 MLPs x 3. It is our own implementation, saved in the PEFT format.
-- **Saving:** weights after each epoch in `runs/<set>/epoch-N`. An interrupted base run goes on from its last checkpoint; an adapter starts again. Adapters take the
+- **Saving:** weights after each epoch in `runs/<set>/epoch-N`. An interrupted base run goes on from its last checkpoint; an adapter starts again unless resumable training state is enabled (below). Adapters take the
   base's last epoch; another can be given (`BASE=`).
 - **Stops:** loss before training above 2.5 (the model is built wrong); validation loss did not fall after training.
 
@@ -176,7 +185,50 @@ train/run.sh                # everything: setup, data, language, refine, repair,
 STEP=refine train/run.sh    # one step
 ```
 
-Needs Linux, an NVIDIA GPU with 24 GB (16 GB: `MAX_LEN=8192`, which leaves out every home-screen widget) and about 40 GB of disk. The GPU requirement is calculated, not tested on hardware.
+Needs Linux, an NVIDIA GPU and about 40 GB of disk (more for resumable adapter checkpoints). The original 24 GB estimate for 16K was calculated; the tested 16 GB fallback is described below.
+
+### Optional lower-memory loss and adapter restart
+
+The default remains the native answer-only loss. `LOSS_CHUNK_SIZE=128` (or `train/train.py --loss-chunk-size 128`)
+projects at most 128 answer tokens at a time through the vocabulary head and recomputes each chunk during backward.
+This reduces peak logits memory at the cost of recomputation; it does not reduce the transformer's activation memory.
+Set it to `0` to keep the original path. The option supports Qwen3.5 text causal LM only. Trainer still supplies the
+token count for gradient accumulation and DDP; no custom Trainer or loss scaling is introduced.
+The labeled forward returns loss without logits and requires dictionary output, no cache and aligned `shift_labels`
+when selecting positions. The supplied collator provides these labels; `--all-logits` also works. Calls without labels
+use the original forward, including generation. Other loss options are rejected rather than silently ignored.
+
+```bash
+# Smoke first with the same memory settings that the full run will use.
+MAX_LEN=8192 LOSS_CHUNK_SIZE=128 SMOKE=1 train/run.sh
+MAX_LEN=8192 LOSS_CHUNK_SIZE=128 train/run.sh
+# Keep resumable state for an adapter, every 100 updates; repeat the same command to resume.
+MAX_LEN=8192 LOSS_CHUNK_SIZE=128 SAVE_ADAPTER_TRAINING_STATE=1 STEP=repair train/run.sh --eval-steps 100
+# Equivalent direct training flag: --save-adapter-training-state
+```
+
+Resumable LoRA checkpoints in `runs/<set>/checkpoints/checkpoint-*` contain the **whole frozen base**, LoRA tensors,
+optimizer, scheduler, RNG and Trainer state. They are much larger than the exported adapters; the latest two are kept
+(the base run still keeps one). The flag must be enabled again when restarting, with the same local base, rank, data and
+training settings. A SHA-256 of the local base config and weights, its resolved path, and the training settings are recorded
+in `adapter-training-state.json`, atomically written only after Trainer finishes saving all ranks. Restart explicitly chooses
+the newest complete checkpoint and rejects a different identity; it does not silently switch to an older incompatible run.
+Missing or truncated saved files make a checkpoint incomplete, so a partial newer save falls back to the previous complete one.
+Only completed saves are rotated. Interrupted directories may occupy extra disk and can be removed after a successful restart.
+Checkpoints from before this marker existed cannot be resumed with this option; use a new output directory instead.
+The marker detects interrupted writes and file-size changes, not arbitrary same-size corruption. The existing data-fingerprint check
+still applies. Epoch and `final` directories remain adapter-only
+exports for conversion; they are not resumable Trainer checkpoints. Without the option, adapters still restart from the beginning.
+
+The completed VERA v2 run used an RTX 5080 16 GB, `MAX_LEN=8192`, `LOSS_CHUNK_SIZE=128`, torch 2.14.1+cu130,
+transformers 5.20.2 and an isolated compatible FLA 0.6.0 wheel. The optional `FAST=1` setup mechanism remains available,
+with wheels that match the installed torch/CUDA build.
+The 16K native, fast-kernel and chunked attempts stopped making useful progress after startup on that card.
+The 8K fallback excludes longer rows, including all home-screen widgets.
+That run also set `PYTORCH_ALLOC_CONF=garbage_collection_threshold:0.78` externally. Allocator settings are host-specific:
+`expandable_segments` failed with its allocator, and the scripts enable neither setting automatically.
+The restarted repair run saved full checkpoints with all 300 LoRA tensors. The settings above were measured on
+that configuration.
 `BASE=`, `REFINE=` and `REPAIR=` choose an epoch. Without a trained base the adapters do not start, and the GGUF step refuses an adapter trained over another base.
 
 The result is in `runs/out`: `base-q4_k_m.gguf` (~530 MB), `refine-lora.gguf` and `repair-lora.gguf` (~20 MB each, fp16). The llama.cpp converter is pinned to b10358.
@@ -238,7 +290,7 @@ To skip the choice, `train/run.sh` alone does steps 2, 3, 5 with the last epoch.
 | `the validation loss did not fall: do not use this model` | the run is kept, but the model is no better than it began: check the data, then the learning rate |
 | `has a checkpoint of other data` | the data changed since: move `runs/<set>` away and start again |
 | `was trained over ..., not over ...` | the adapter belongs to another base: give the same `BASE`, or train the adapter again |
-| interrupted | `STEP=language` goes on from its last checkpoint; an adapter starts again |
+| interrupted | `STEP=language` goes on from its last checkpoint; an adapter resumes only with `SAVE_ADAPTER_TRAINING_STATE=1` and an existing full checkpoint |
 
 Send the last 30 lines of `runs/<set>/train.log` and the command.
 

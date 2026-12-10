@@ -286,7 +286,7 @@
  },
  "errorSource": {},
  "answerChars": {
-  "train": 7521578,
+  "train": 7521490,
   "validation": 208813,
   "test": 430095
  }

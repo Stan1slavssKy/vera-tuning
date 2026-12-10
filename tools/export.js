@@ -33,6 +33,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const crypto = require('node:crypto')
+const {applyReviewedAnswers} = require('./reviewed-answers')
 
 const args = process.argv.slice(2)
 const outAt = args.indexOf('-o')
@@ -966,6 +967,7 @@ const examinedOf = examined()
         return false
       })
     }
+    applyReviewedAnswers(rows.train, path.join(root, 'review', 'answer-fixes.jsonl'))
     stats.rag_version = raw.version
     stats.app_commit = commit
   }
