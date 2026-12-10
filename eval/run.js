@@ -27,6 +27,7 @@ const {parseSection, stillWorks, foundTargets} = loadVera('agent/AgentCustom')
 const {compositionFromJson, composeFrom} = loadVera('VeraComposition')
 const {writtenSectionAt} = loadVera('agent/AgentSectionEdit')
 const {checkWidgetProgram} = loadVera('agent/AgentWidget')
+const withSection = require('../tools/with-section').make(loadVera)
 // Not in an app before the on-device model edited collapsed programs.
 const fill = fs.existsSync(path.join(harness, '../../entry/src/main/ets/vera/LocalPassthrough.ets')) ? loadVera('LocalPassthrough').fillState : null
 // The programs of data/v2 are collapsed: without it every program edit would count as one that does not compile.
@@ -126,6 +127,13 @@ function section(row, reply, declineExpected) {
   }
   const spec = parseSection(text)
   if (!spec) return no('form', 'not a section')
+  // A section tools/new-sections.js asked for joins the program its request shows, beside the section that program already has.
+  if (m.source === 'new-section') {
+    const so = user.match(/\n\nThe program so far, which the section joins \(do not repeat it\):\n([\s\S]*)$/)
+    const joined = so ? withSection(so[1], text) : null
+    if (joined === null) return no('harness', 'no program to join')
+    return checked(joined, text, user, reply, declineExpected)
+  }
   const file = path.join(root, 'capture', m.run, m.label, 'composition.json')
   const c = fs.existsSync(file) ? compositionFromJson(fs.readFileSync(file, 'utf8')) : null
   const at = c ? writtenSectionAt(c) : -1
@@ -133,7 +141,11 @@ function section(row, reply, declineExpected) {
   spec.criteria = c.blocks[at].literal.criteria
   const copy = c.copy()
   copy.blocks[at].literal = spec
-  const source = composeFrom(copy)
+  return checked(composeFrom(copy), text, user, reply, declineExpected)
+}
+
+/** The checks on a screen with the section in it: it compiles and runs, what it sets is read, it calls only what was found. */
+function checked(source, text, user, reply, declineExpected) {
   const [stage, why] = program(source)
   if (stage) return no(stage, why)
   if (!stillWorks(source)) return no('unread', 'a field it sets is never read')

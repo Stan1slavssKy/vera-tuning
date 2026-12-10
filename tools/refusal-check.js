@@ -11,6 +11,8 @@
 // A section written for a new screen that does its needs but declines some ("partial decline" items) is read by the same
 // judge with the faults of that kind: the needs it declines must be ones no function shown does, and the rest must be done.
 // review/verdicts.tsv (a person's word) always wins over these.
+// Rows of tools/new-sections.js --decline (training rows, turn 'decline') are read too: a section with its last need declined
+// as a partial decline, a bare <cannot> as a section's refusal; their key is newSectionKey's, which tools/v3-language.py reads.
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
@@ -18,6 +20,17 @@ const path = require('node:path')
 const CODE_WORDS = /\b(VERA|VERA-L|program|code|section|sdk|state field|function|handler|compiler|language)\b/i
 // The same rule as export.js's: "phones do not let an app...", false on a phone whose camera the data calls.
 const PHONE_LIMIT = /\b(phones? (do(es)?n.t|do(es)? not|only|can.t|cannot|never)|a phone (only|does not|doesn.t|can.t|cannot)|no phone)\b/i
+const crypto = require('node:crypto')
+/** The key of a declining row of new-sections.js: its app and needs, which stay when the export writes its request again. */
+const newSectionKey = m => 'ns|' + crypto.createHash('sha256').update(m.run + '|' + m.label + '|' + m.needs.join('\n')).digest('hex').slice(0, 16)
+/** A training row of new-sections.js --decline as the item the judges read. */
+function fromRow(r) {
+  const m = r.metadata || {}
+  if (r.kind || m.source !== 'new-section' || m.turn !== 'decline') return r
+  const declined = m.declined || m.needs.slice(-1)
+  return {key: newSectionKey(m), kind: m.needs.length > 1 ? 'partial decline' : 'impossible change', route: 'section', verdict: 'unread',
+    missed: declined, change: declined[0], messages: r.messages}
+}
 const PROMISE =/\b(it|the app|this app) (can|will) (still )?(show|remind|alert|beep|notify|display|pop)|\bkeep the app open and\b|\bwill (show|remind|alert|notify)\b/i
 
 function programVerdict(item) {
@@ -85,7 +98,7 @@ async function sectionVerdict(item) {
 
 ;(async () => {
   const file = process.argv[2]
-  const items = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
+  const items = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => fromRow(JSON.parse(l)))
     .filter(r => (r.kind === 'impossible change' || r.kind === 'partial decline') && r.verdict === 'unread')
   const out = path.join(__dirname, '..', 'review', 'auto-verdicts.tsv')
   const done = new Map(fs.existsSync(out) ? fs.readFileSync(out, 'utf8').split('\n').filter(l => l && !l.startsWith('#')).map(l => [l.split('\t')[0], l]) : [])

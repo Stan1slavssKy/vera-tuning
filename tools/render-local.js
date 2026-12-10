@@ -338,7 +338,15 @@ function load(harness, options = {}) {
     let checked = row.messages[2].content
     for (const part of CHECKED) { const m = part.exec(user); if (m) checked += '\n' + m[1] }
     const missing = [...new Set([...checked.matchAll(/sdk\.call\(\s*"([^"]+)"/g)].map(m => m[1]))].filter(t => t !== ASK_TARGET && !targets.has(t))
-    if (missing.length > 0) return {why: 'it calls ' + missing[0] + ', which the search does not find now'}
+    if (missing.length > 0) {
+      // RENDER_LOCAL_MISSING=FILE: each such example with its needs, what was found for them then and now (to read why).
+      if (process.env.RENDER_LOCAL_MISSING) {
+        fs.appendFileSync(process.env.RENDER_LOCAL_MISSING, JSON.stringify({run: row.metadata.run, label: row.metadata.label, task: row.metadata.task,
+          missing, then: user.substring(span[0] + PHONE_HEAD.length, span[1]),
+          now: needsIn(user).map(n => ({need: n, worked: worked(row.metadata, n), found: foundTargets(found.get(n) || '')}))}) + '\n')
+      }
+      return {why: 'it calls ' + missing[0] + ', which the search does not find now'}
+    }
     return {row: Object.assign({}, row, {messages: [row.messages[0], Object.assign({}, row.messages[1], {content: asked})].concat(row.messages.slice(2)),
       metadata: Object.assign({}, row.metadata, {phone_found: targets.size})})}
   }
