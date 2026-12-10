@@ -11,12 +11,17 @@ What it leaves out or changes, each counted in OUT/stats.json:
   and in train more than --copies of one answer to one need (the program around it differs, the answer does not);
 - sections whose phone call nobody asked for (DECORATIVE: read one by one), a teacher's extra the model should not learn;
 - the catalogue's whenFinished holes: three, with a system of their own, two of them wrong;
+- sections tools/behaviour.js found not to do their need (review/behaviour-sections*.jsonl: wrong, not made);
 - in chat, ** and * emphasis, which the phone shows as asterisks (the system says: plain text, without markdown); lists stay;
 - examples longer than --max-len tokens of the model's tokenizer (contents and tool calls, plus 5 a message for the
   template), which training at that length would cut or leave out anyway.
 The answers are otherwise the teacher's, as exported. The same input gives the same files.
+
+eval/phone.jsonl: the sections of validation and test that the phone's functions are found for, each marked metadata.phone:
+call (the answer calls one), decline (it says this phone cannot do a need) and no-call (it calls none: as many as call, chosen by
+hash), so eval/run.js can say whether a model calls when it should, the function it should, and only then.
 """
-import argparse, collections, gzip, json, os, re, shutil
+import argparse, collections, gzip, hashlib, json, os, re, shutil
 
 from tokenizers import Tokenizer
 
@@ -34,6 +39,34 @@ DECORATIVE = [
     ('shift-plan-015', 'tip box that shows a message', 'SensorServiceKit.vibrator.vibrate'),
     ('seed-start-001', 'Start seeds on', 'com.huawei.hmos.calendar/phone/MainAbility'),
 ]
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+PHONE_CALL = re.compile(r'sdk\.call\(\s*"(?!Vera\.Ask\.)|intent\.call\(')
+FOUND = '\n\nPhone functions found'
+
+
+def not_done():
+    """run|label|change of the sections tools/behaviour.js found not to do their need."""
+    out = set()
+    review = os.path.join(ROOT, 'review')
+    for f in sorted(os.listdir(review)):
+        if re.match(r'behaviour-sections.*\.jsonl$', f):
+            for x in read(os.path.join(review, f)):
+                if x.get('verdict') in ('wrong', 'not made'):
+                    out.add('|'.join([x['run'], x['label'], x['change']]))
+    return out
+
+
+def phone_kind(r):
+    m = r['metadata']
+    if m['task'] != 'section' or FOUND not in r['messages'][1]['content']:
+        return None
+    if PHONE_CALL.search(answer(r)):
+        return 'call'
+    if m['turn'] == 'decline' or '<cannot' in answer(r):
+        return 'decline'
+    return 'no-call'
+
 
 BOLD = re.compile(r'\*\*([^*\n]+)\*\*')
 ITALIC = re.compile(r'(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])')
@@ -115,6 +148,7 @@ def main():
                            r['messages'][1].get('content') if len(r['messages']) > 1 else None], ensure_ascii=False)
 
     in_train = {k for k in map(template_key, rows['train']) if k}
+    wrong = not_done()
     out = {}
     for split in SPLITS:
         copies = collections.Counter()
@@ -129,6 +163,8 @@ def main():
                 why = 'template answer train has'
             elif key and split == 'train' and copies[key] >= a.copies:
                 why = 'template answer copied more than %d times' % a.copies
+            elif m['task'] == 'section' and '|'.join([m.get('run') or '', m['label'], 'Add to the screen: ' + '; '.join(m.get('needs') or [])]) in wrong:
+                why = 'section not doing its need (tools/behaviour.js)'
             elif decorative(r):
                 why = 'a phone call nobody asked for'
             elif m['task'] == 'catalogue-hole' and '"whenFinished' in answer(r):
@@ -174,6 +210,16 @@ def main():
             continue
         ev.append(plain_chat(r)[0])
     write(os.path.join(a.out, 'eval', 'language.jsonl'), ev)
+    phone = {k: [] for k in ('call', 'decline', 'no-call')}
+    for split in ('validation', 'test'):
+        for r in out[split]:
+            k = phone_kind(r)
+            if k:
+                phone[k].append(dict(r, metadata=dict(r['metadata'], phone=k)))
+    by_hash = lambda r: hashlib.sha256(r['messages'][1]['content'].encode()).hexdigest()
+    phone['no-call'] = sorted(phone['no-call'], key=by_hash)[:len(phone['call'])]
+    phone_ev = phone['call'] + phone['decline'] + phone['no-call']
+    write(os.path.join(a.out, 'eval', 'phone.jsonl'), phone_ev)
     for f in ('splits.json', 'request-index.json'):
         shutil.copy(os.path.join(a.export, f), os.path.join(a.out, f))
 
@@ -184,7 +230,8 @@ def main():
             by_task[k][split] = by_task[k].get(split, 0) + 1
     ev_task = collections.Counter(r['metadata']['task'] + ' ' + r['metadata']['turn'] for r in ev)
     source = json.load(open(os.path.join(a.export, 'stats.json'), encoding='utf-8'))
-    stats = {'examples': {s: len(out[s]) for s in SPLITS}, 'byTask': by_task, 'eval': {'examples': len(ev), 'byTask': ev_task},
+    stats = {'examples': {s: len(out[s]) for s in SPLITS}, 'byTask': by_task, 'eval': {'examples': len(ev), 'byTask': ev_task}, 'eval_phone': {k: len(v) for k, v in phone.items()},
+             'phone_calling_sections': {s: sum(1 for r in out[s] if phone_kind(r) == 'call') for s in SPLITS},
              'dropped': dict(sorted(dropped.items())), 'changed': dict(changed), 'max_len': a.max_len, 'copies': a.copies,
              'app_commit': source.get('app_commit'), 'rag_version': source.get('rag_version'), 'runs': source.get('runs')}
     with open(os.path.join(a.out, 'stats.json'), 'w', encoding='utf-8') as f:

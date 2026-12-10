@@ -1,14 +1,14 @@
 {
  "examples": {
-  "train": 5077,
-  "validation": 264,
-  "test": 395
+  "train": 6046,
+  "validation": 289,
+  "test": 441
  },
  "byTask": {
   "section first": {
-   "train": 3373,
-   "validation": 65,
-   "test": 137
+   "train": 4333,
+   "validation": 90,
+   "test": 183
   },
   "catalogue-hole first": {
    "train": 43,
@@ -26,7 +26,7 @@
    "test": 61
   },
   "whole-screen first": {
-   "train": 17,
+   "train": 26,
    "validation": 1
   },
   "chat answer": {
@@ -69,11 +69,21 @@
    "chat tool-call": 40
   }
  },
+ "eval_phone": {
+  "call": 56,
+  "decline": 0,
+  "no-call": 56
+ },
+ "phone_calling_sections": {
+  "train": 114,
+  "validation": 17,
+  "test": 39
+ },
  "dropped": {
   "a phone call nobody asked for / train": 2,
   "eval: left out": 33,
   "over 8192 tokens / test": 8,
-  "over 8192 tokens / train": 27,
+  "over 8192 tokens / train": 38,
   "over 8192 tokens / validation": 2,
   "template answer copied more than 3 times / train": 140,
   "template answer train has / test": 8,
@@ -92,7 +102,7 @@
  "max_len": 8192,
  "copies": 3,
  "app_commit": "46424b7",
- "rag_version": "92b45b316a8a",
+ "rag_version": "997b6801587b",
  "runs": [
   "b01",
   "b02",

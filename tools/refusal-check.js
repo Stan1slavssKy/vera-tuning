@@ -8,6 +8,8 @@
 // A section that refuses still writes code beside its sentence: a strict judge (DeepSeek, thinking) reads it against the
 // faults seen by hand -- made-up data, a control that does not do what it says, a call for nothing, a false limit, a
 // refusal of what a function shown does, code words. $ARKESTR_API_KEY for the judge.
+// A section written for a new screen that does its needs but declines some ("partial decline" items) is read by the same
+// judge with the faults of that kind: the needs it declines must be ones no function shown does, and the rest must be done.
 // review/verdicts.tsv (a person's word) always wins over these.
 'use strict'
 const fs = require('node:fs')
@@ -39,6 +41,34 @@ const JUDGE = 'You review an answer to a change a person asked for in a phone ap
   'on phones in general ("phones do not let an app...") rather than on this app. Otherwise accept. Reply with ' +
   'JSON only: {"accept": true|false, "why": "one sentence"}'
 
+const PARTIAL = 'You review a section a model wrote for a new phone app screen. It was asked to do some needs; for some of them it ' +
+  'says, in <cannot need="..."> sentences for the person, that this phone cannot do them, and it does the rest. The request lists the ' +
+  'phone functions found for the needs: these are all the section may call. Reject it if ANY of these holds: (1) it declines a need ' +
+  'that a phone function listed plainly does, or that is plain code it could write (a list, a sum, a timer on the screen); (2) it ' +
+  'declines a need and still calls a phone function for that same need, or a button for it pretends to do it; (3) it shows made-up ' +
+  'data as if real; (4) a need it does not decline is not done; (5) it calls a phone function nobody asked for; (6) a sentence ' +
+  'mentions code, the language, sdk or the program; (7) a sentence does not say what cannot be done and why; (8) a sentence puts the ' +
+  'limit on phones in general ("phones do not let an app...") rather than on this app. Otherwise accept. Reply with JSON only: ' +
+  '{"accept": true|false, "why": "one sentence"}'
+
+async function partialVerdict(item) {
+  const res = await fetch('https://api.deepseek.com/chat/completions', {method: 'POST',
+    headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.ARKESTR_API_KEY},
+    body: JSON.stringify({model: 'deepseek-flash', temperature: 0, max_tokens: 4000, thinking: {type: 'enabled'}, reasoning_effort: 'low',
+      response_format: {type: 'json_object'}, messages: [{role: 'system', content: PARTIAL},
+        {role: 'user', content: 'The needs it declines: ' + item.missed.join(' | ') + '\n\nThe request it was given:\n' + item.messages[1].content +
+          '\n\nThe answer:\n' + item.messages[2].content}]})})
+  const body = await res.json()
+  if (!res.ok) throw Error('DeepSeek HTTP ' + res.status)
+  const v = JSON.parse(body.choices[0].message.content)
+  let verdict = v.accept === true ? 'accept' : 'reject'
+  let why = 'judge: ' + String(v.why || '').replace(/\s+/g, ' ')
+  const sentences = (item.messages[2].content.match(/<cannot\s+need="[^"]*">([\s\S]*?)<\/cannot>/g) || []).join(' ')
+  if (verdict === 'accept' && PHONE_LIMIT.test(sentences)) [verdict, why] = ['reject', 'puts the limit on phones in general, not on this app']
+  if (verdict === 'accept' && CODE_WORDS.test(sentences.replace(/<cannot\s+need="[^"]*">/g, ''))) [verdict, why] = ['reject', 'speaks of code']
+  return [verdict, why]
+}
+
 async function sectionVerdict(item) {
   const res = await fetch('https://api.deepseek.com/chat/completions', {method: 'POST',
     headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.ARKESTR_API_KEY},
@@ -55,7 +85,7 @@ async function sectionVerdict(item) {
 ;(async () => {
   const file = process.argv[2]
   const items = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
-    .filter(r => r.kind === 'impossible change' && r.verdict === 'unread')
+    .filter(r => (r.kind === 'impossible change' || r.kind === 'partial decline') && r.verdict === 'unread')
   const out = path.join(__dirname, '..', 'review', 'auto-verdicts.tsv')
   const done = new Map(fs.existsSync(out) ? fs.readFileSync(out, 'utf8').split('\n').filter(l => l && !l.startsWith('#')).map(l => [l.split('\t')[0], l]) : [])
   const queue = items.filter(r => !done.has(r.key))
@@ -63,13 +93,14 @@ async function sectionVerdict(item) {
     while (queue.length) {
       const r = queue.shift()
       try {
-        const [verdict, why] = r.route === 'program' ? programVerdict(r) : await sectionVerdict(r)
-        done.set(r.key, r.key + '\t' + verdict + '\t' + r.route + ': ' + why.replace(/\t/g, ' '))
+        const route = r.kind === 'partial decline' ? 'partial' : r.route
+        const [verdict, why] = route === 'partial' ? await partialVerdict(r) : route === 'program' ? programVerdict(r) : await sectionVerdict(r)
+        done.set(r.key, r.key + '\t' + verdict + '\t' + route + ': ' + why.replace(/\t/g, ' '))
       } catch (e) { console.error(r.key, e.message) }
     }
   }))
   fs.writeFileSync(out, '# key\tverdict\twhy -- tools/refusal-check.js; review/verdicts.tsv overrides\n' + [...done.values()].join('\n') + '\n')
   const lines = [...done.values()]
   const count = (route, v) => lines.filter(l => l.split('\t')[1] === v && l.split('\t')[2].startsWith(route)).length
-  console.log(`program: accept ${count('program', 'accept')}, reject ${count('program', 'reject')}; section: accept ${count('section', 'accept')}, reject ${count('section', 'reject')}`)
+  console.log(['program', 'section', 'partial'].map(r => `${r}: accept ${count(r, 'accept')}, reject ${count(r, 'reject')}`).join('; '))
 })()

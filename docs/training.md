@@ -327,30 +327,48 @@ the way the app does (`workedByPlan`). A chat's searches (the discovery line and
 
 How it is made:
 
-1. Export as in section 10, step 5, with the app's tools/vera-harness at that commit; then `make-eval.py OUT --rerender` and `check-data.py OUT`.
-   A new chat query takes ~3 s alone: embed them first in batches (`llamaEmbedBatch`, 64 at a time) into the lookup's cache.
+1. Export as in section 10, step 5, with the app's tools/vera-harness at that commit and `--repaired-first`; then `make-eval.py OUT --rerender`
+   and `check-data.py OUT` (its one FAIL there, the catalogue's `whenFinished` holes, step 2 leaves out). A new chat query takes ~3 s alone:
+   embed them first in batches (`llamaEmbedBatch`, 64 at a time) into the lookup's cache.
+   `--repaired-first`: there is no repair set, so a section that passed only after a repair is a first answer too: the request without the
+   failure, answered with the section the repair made (its SEARCH/REPLACE edits applied as the phone applies them, its `<cannot>` kept; a
+   captured one must still be the section the run kept). It is in `repair` as before.
 2. `.venv/bin/python tools/v3-language.py OUT data/v3`. It leaves out widgets; a section answer of `tools/templates.js` that train has, from
-   validation and test, and beyond 3 copies in train; sections whose phone call nobody asked for (`DECORATIVE`, read one by one); examples over
-   8,192 tokens. Also the catalogue's `whenFinished` holes (three, with a system of their own, two wrong). It takes `**` and `*` out of chat answers (the phone shows them as asterisks). `eval/language.jsonl` is the frozen one without
-   all that; a chat it lost because its history was written again is found in test by what was said. Everything is counted in `data/v3/stats.json`.
+   validation and test, and beyond 3 copies in train; sections whose phone call nobody asked for (`DECORATIVE`, read one by one); sections
+   `tools/behaviour.js` found not to do their need (`review/behaviour-sections*.jsonl`); examples over 8,192 tokens; the catalogue's
+   `whenFinished` holes (three, with a system of their own, two wrong). It takes `**` and `*` out of chat answers (the phone shows them as
+   asterisks). `eval/language.jsonl` is the frozen one without all that; a chat it lost because its history was written again is found in test
+   by what was said. Everything is counted in `data/v3/stats.json`.
+3. `eval/phone.jsonl`, made by the same script: the sections of validation and test the phone's functions are found for, marked `call` (the
+   answer calls one), `decline` (it says this phone cannot do a need) and `no-call` (as many as `call`, chosen by hash). `node eval/run.js
+   --data data/v3 --role phone ...` holds them to the app's checks and counts, for each kind, the answers that call the phone, call the
+   reference's functions and decline (`phone` in `summary.json`): whether the model calls when it should, what it should, and only then.
 
 | | train | validation | test | eval |
 |---|---|---|---|---|
-| examples | 5,077 | 264 | 395 | 178 |
-| sections | 3,376 | 66 | 138 | 40 |
-| sections that call a phone function | 72 | 7 | 20 | 6 |
+| examples | 6,046 | 289 | 441 | 178 |
+| sections | 4,333 | 90 | 183 | 40 |
+| sections that call a phone function | 114 | 17 | 39 | 6 |
 
-Sections over 8,192 tokens were 21% in v2's form; in this one, 37 of about 3,800 (left out). A chat now carries 31% of its tokens in phone search
+`eval/phone.jsonl`: 56 `call`, 56 `no-call`, no `decline` yet (none read).
+
+Sections over 8,192 tokens were 21% in v2's form; in this one, 48 examples of about 6,800 (left out). A chat now carries 31% of its tokens in phone search
 results (median 2,141, p95 4,467).
 
 Runs `b15` and `b16` (400 requests of the ten phone topics, `prompts/batches/b15-phone.tsv`, `b16-phone-lively.tsv`, made with the app at
-`46424b7`) added 42 sections, 33 of them calling the phone: most of those apps call the phone from the composer's parts, which no model writes,
-and of the 305 sections written, 90 declined a need in part and wait to be read (`review/verdicts.tsv`), 58 missed one, 50 passed only after a
-repair (kept in `repair`, not here).
+`46424b7`) added 42 sections at first, 33 of them calling the phone: most of those apps call the phone from the composer's parts, which no
+model writes; of the 305 sections written, 90 declined a need in part and wait to be read, 58 missed one, 50 passed only after a repair
+(now first answers too).
 
-Known gaps: sections that call the phone are still few (35 functions in train, `vibrate` the most); 54 were let go because the search with the
-threshold and the limit no longer finds what they call. About 11% of new
-sections do not quite do what was asked (a sample of 120); not checked in full.
+Partial declines (a section served with some needs declined in its own words) are kept when `review/verdicts.tsv` accepts them, or else when
+`tools/refusal-check.js`'s judge does (`review/auto-verdicts.tsv`, route `partial`): 154 wait.
+
+`tools/new-sections.js --phone` proposes needs the phone itself does (buzz, torch, calendar, call, message, maps, settings, camera; not the
+clock's alarms, which this phone gives an app no way to set), looks the functions up as for the model on the phone (8 + 8) and keeps only
+sections that call the phone; a pilot on 12 apps kept 3.
+
+Known gaps: sections that call the phone are still few; 54 were let go because the search with the threshold and the limit no longer finds
+what they call. About 11% of new sections do not quite do what was asked (a sample of 120); not checked in full.
 
 ## Terms
 

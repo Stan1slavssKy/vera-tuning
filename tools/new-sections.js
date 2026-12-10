@@ -4,7 +4,11 @@
 // need, the rounds of edits when it fails, Jev reading whether it does the need -- and the reply it kept is the example.
 // $ARKESTR_API_KEY, $TYPESAFE_API_KEY.
 //
-//   node tools/new-sections.js RAW_EXPORT -o FILE [--apps N] [--needs K] [--split train] [-j 10] [--app HARNESS] [--phone-files DIR]
+//   node tools/new-sections.js RAW_EXPORT -o FILE [--apps N] [--needs K] [--split train] [-j 10] [--app HARNESS] [--phone-files DIR] [--phone]
+//
+// --phone: the needs proposed are ones the phone itself does (PROPOSE_PHONE), and the functions are looked up as for the model
+// on the phone (8 intents and 8 SDK functions a need, SettingsStore.useLocalModel): what data/v3 has too few of. A section that
+// does not call the phone is not kept, and one mended by edits is kept as a first answer too (the section the edits made).
 //
 // FILE gets rows for export.js --extra (language; a section mended by edits is a repair). FILE.needs.jsonl has the proposals and
 // FILE.asks.jsonl every section asked for, so a run goes on where it stopped. The programs are the section rows' own "program so
@@ -23,6 +27,8 @@ const split = option('--split', 'train')
 const jobs = Number(option('-j', '10'))
 const harness = path.resolve(option('--app', path.join(root, '..', 'vera-probe-rag', 'tools', 'vera-harness')))
 const phoneFiles = option('--phone-files', path.join(root, 'capture', 'phone-files'))
+const phoneNeeds = args.includes('--phone')
+if (phoneNeeds) args.splice(args.indexOf('--phone'), 1)
 const llamaEmbedding = option('--llama-embedding', path.join(root, '..', 'vera-probe-dynamic', 'entry/src/main/cpp/llama.cpp/build-host/bin/llama-embedding'))
 const data = args[0]
 if (!out || !data) { console.error('usage: new-sections.js RAW_EXPORT -o FILE'); process.exit(2) }
@@ -31,6 +37,7 @@ const hostLookup = require(path.join(harness, 'host-lookup'))
 hostLookup.install({phoneFiles, llamaEmbedding})
 const {loadVera} = require(path.join(harness, 'source-loader'))
 console.info = () => {}
+if (phoneNeeds) loadVera('SettingsStore').settings.setLocalModel(true)
 const {CustomRequest, writeSection, parseSection} = loadVera('agent/AgentCustom')
 const {localSystem} = loadVera('LocalPrompt')
 const {collapseState, fillState} = loadVera('LocalPassthrough')
@@ -154,6 +161,16 @@ const PROPOSE = 'You plan small phone apps. Shown an app -- what the person aske
   'entered in the new section itself, possible with no internet and no other app, not something the screen already shows or does (nothing like undo, remove or clear when it is there), ' +
   'and simple enough for one section: no accounts, no notifications, no export, no camera. A section only adds to the screen: it cannot change, filter, sort or hide what is already there. Reply with JSON only: {"needs": ["...", "...", "..."]}'
 
+// What the phone does for an app, in general terms: the search finds the function, the section has to call it.
+const PROPOSE_PHONE = 'You plan small phone apps. Shown an app -- what the person asked for, its screen as it is drawn when it starts, its state -- you say what else it ' +
+  'should do with the phone itself, as needs for one more section each. Each need has the phone do one thing for the person, started by something they tap or enter in ' +
+  'that section: buzz or play a tone; turn the torch on or off; put an event in the calendar; call a number or open the dialer; write a text message; open ' +
+  'a place or a route in the maps; open a settings page or switch a setting (Wi-Fi, Bluetooth, brightness, screen rotation, theme); open the camera; read the ' +
+  'battery, the network or the location; keep the screen on. Not an alarm or a timer in the clock app: this phone gives an app no way to set one. Among the ' +
+  'needs use different kinds of these. Each is one ' +
+  'sentence, specific to this app, saying what the phone does and when, with the values it uses taken from the screen or entered in the new section itself ' +
+  '(a number, a time, a place, a text). A section only adds to the screen: it cannot change, filter, sort or hide what is already there. Reply with JSON only: {"needs": ["...", "...", "..."]}'
+
 async function propose(list) {
   const file = out + '.needs.jsonl'
   const done = new Map(fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).map(x => [x.key, x.needs]) : [])
@@ -164,7 +181,7 @@ async function propose(list) {
       let needs = []
       try {
         const state = (a.program.match(/class AppState \{\n([\s\S]*?)^\}/m) || [, ''])[1]
-        const got = JSON.parse(await deepseek(PROPOSE, 'The request: ' + a.request + '\n\nThe screen:\n' + screen(a.program).slice(0, 4000) + '\n\nIts state:\n' + state.slice(0, 1500) +
+        const got = JSON.parse(await deepseek(phoneNeeds ? PROPOSE_PHONE : PROPOSE, 'The request: ' + a.request + '\n\nThe screen:\n' + screen(a.program).slice(0, 4000) + '\n\nIts state:\n' + state.slice(0, 1500) +
           (a.had.length ? '\n\nOther sections already do: ' + a.had.join('; ').slice(0, 800) : '') + '\n\nWrite ' + (perApp + 1) + ' needs.', 900, {json: true, temperature: 0.8}))
         spent.proposals++
         needs = (got.needs || []).map(n => String(n).trim()).filter(n => n.length > 15 && n.length < 400 && !/\n/.test(n))
@@ -247,6 +264,8 @@ async function main() {
     const l = x.last
     if (l.finish !== 'stop' || SCENE.test(l.reply) || /<cannot\b/.test(l.reply)) { note(l.finish !== 'stop' ? 'cut off' : 'scene or refusal'); continue }
     if (!l.user.includes('\n\nPhone functions found ')) { note('no phone function found'); continue }
+    // Asked to have the phone do something and done on the screen alone: Jev may let it pass, it is not what to learn.
+    if (phoneNeeds && !/(sdk\.call\(\s*"(?!Vera\.Ask\.)|intent\.call\()/.test(l.reply + (l.user.match(/\n\nYour section:\n([\s\S]*?)\n\nIt failed:/) || ['', ''])[1])) { note('a phone need with no call'); continue }
     const repair = l.user.includes(FAILED_MARK)
     if (repair && !l.reply.includes('<<<<<<< SEARCH')) { note('mended by writing it again'); continue }
     // The app finds a SEARCH by its lines, spaces aside; what is trained on copies them exactly, once.
@@ -255,6 +274,14 @@ async function main() {
     rows.push({messages: [{role: 'system', content: localSystem(l.system, l.user, [language])}, {role: 'user', content: l.user}, {role: 'assistant', content: l.reply.trim()}],
       metadata: Object.assign({family: x.family, split, role: repair ? 'repair' : 'language'}, repair ? {error_source: 'teacher'} : {}, {source: 'new-section', task: 'section', turn: repair ? 'repair' : 'first',
         label: x.label, run: x.run, needs: [x.need], calls: x.asks, teacher: l.model, usage: l.usage, checks: ['compiled', 'smoke run', 'targets found', 'Jev']})})
+    // For data/v3, which has no repair set: the section its edits made, as the first answer to the request without the failure.
+    if (phoneNeeds && repair) {
+      const asked = l.user.slice(0, l.user.indexOf('\n\nYour section:\n'))
+      const whole = loadVera('VeraRepair').applyRepair(held[1], l.reply).source
+      if (whole && parseSection(whole)) rows.push({messages: [{role: 'system', content: localSystem(l.system, asked, [language])}, {role: 'user', content: asked}, {role: 'assistant', content: whole}],
+        metadata: {family: x.family, split, role: 'language', source: 'new-section', task: 'section', turn: 'first', repaired: true,
+          label: x.label, run: x.run, needs: [x.need], calls: x.asks, teacher: l.model, usage: l.usage, checks: ['compiled', 'smoke run', 'targets found', 'Jev']}})
+    }
   }
   rows.sort((p, q) => hash(JSON.stringify(p.messages[1])) < hash(JSON.stringify(q.messages[1])) ? -1 : 1)
   fs.writeFileSync(out, rows.map(r => JSON.stringify(r) + '\n').join(''))

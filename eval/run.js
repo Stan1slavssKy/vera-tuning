@@ -10,6 +10,9 @@
 // longer request is an error, as on the phone), and the adapter the phone would put on when the server was started with them. The requests are the dataset's, whose system prompt is already cut.
 // Writes OUT/answers.jsonl (a run goes on where it stopped) and OUT/summary.json. Not measured by it: whether the
 // change is the one asked for (tools/behaviour.js), chat and display text beyond their form.
+// A set without refine or repair (data/v3) is read as it is. eval/phone.jsonl, when there, is a set of its own (--role phone): its
+// sections are also held to the reference's phone calls (metadata.phone call, decline or no-call): whether the answer calls the
+// phone, the same function, and declines; summary.json's "phone" counts them.
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
@@ -45,8 +48,19 @@ const model = url ? require('./local').load(harness, url) : null
 // A repair is answered by edits within 2000 tokens (EDIT_TOKENS in AgentRepair.ets and AgentCustom.ets), a widget's within its own.
 const BUDGET = {section: 6000, 'section-edit': 6000, 'program-edit': 8000, 'program-rewrite': 8000, 'program-repair': 2000, widget: 3000}
 
-const load = role => fs.readFileSync(path.join(data, 'eval', role + '.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
-const keyOf = r => crypto.createHash('sha256').update(JSON.stringify(r.messages.slice(0, -1))).digest('hex').slice(0, 16)
+const evalFile = role => path.join(data, 'eval', role + '.jsonl')
+// A phone row is asked again for its own set: the same request may be in language too.
+const load = role => fs.readFileSync(evalFile(role), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
+  .map(r => role === 'phone' ? Object.assign(r, {set: 'phone'}) : r)
+const keyOf = r => (r.set ? r.set + ':' : '') + crypto.createHash('sha256').update(JSON.stringify(r.messages.slice(0, -1))).digest('hex').slice(0, 16)
+const PHONE_CALL = /sdk\.call\(\s*"(?!Vera\.Ask\.)|intent\.call\(/
+const phoneTargets = text => [...text.matchAll(/(?:sdk|intent)\.call\(\s*"([^"]+)"/g)].map(m => m[1]).filter(t => t !== ASK_TARGET)
+/** What a phone row's answer did with the phone, beside the reference's: {kind, calls, same, declines}. */
+function phoneOf(row, reply) {
+  const want = phoneTargets(content(row.messages[row.messages.length - 1]))
+  const made = phoneTargets(reply)
+  return {kind: row.metadata.phone, calls: PHONE_CALL.test(reply), same: want.length > 0 && want.every(t => made.includes(t)), declines: /<cannot\b/.test(reply)}
+}
 const content = m => typeof m.content === 'string' ? m.content : ''
 const ASK_TARGET = 'Vera.Ask.text'
 const targetsIn = text => [...text.matchAll(/sdk\.call\(\s*"([^"]+)"/g)].map(m => m[1])
@@ -189,7 +203,7 @@ async function main() {
   fs.mkdirSync(out, {recursive: true})
   const file = path.join(out, 'answers.jsonl')
   const done = new Map(fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).map(a => [a.key, a]) : [])
-  const roles = ['refine', 'repair', 'language'].filter(r => !onlyRole || r === onlyRole)
+  const roles = ['refine', 'repair', 'language', 'phone'].filter(r => (!onlyRole || r === onlyRole) && fs.existsSync(evalFile(r)))
   const LAST = ['chat', 'catalogue-content', 'ask-text']
   const rows = roles.flatMap(load).filter(r => !onlyTasks || onlyTasks.split(',').includes(r.metadata.task))
     .sort((a, b) => LAST.includes(a.metadata.task) - LAST.includes(b.metadata.task))
@@ -210,7 +224,7 @@ async function main() {
       else if (got.finish === 'length') verdict = no('cut off', 'the token limit')
       else try { verdict = score(row, got.reply, got.calls) } catch (e) { verdict = no('harness', 'check threw: ' + e.message) }
       const a = Object.assign({key: keyOf(row), role: row.metadata.role, task: row.metadata.task, turn: row.metadata.turn, family: row.metadata.family,
-        label: row.metadata.label, change: row.metadata.change}, got, verdict)
+        label: row.metadata.label, change: row.metadata.change}, got, verdict, row.set === 'phone' ? {role: 'phone', phone: phoneOf(row, got.reply || '')} : {})
       done.set(a.key, a)
       fs.appendFileSync(file, JSON.stringify(a) + '\n')
       const n = total - queue.length
@@ -230,7 +244,18 @@ async function main() {
     else t.stages[a.stage] = (t.stages[a.stage] || 0) + 1
     t.outTokens += (a.tokens && a.tokens.out) || 0
   }
-  fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify({data, seed: reference ? null : seed, asked: answers.length, of: rows.length, by}, null, 1) + '\n')
+  // The phone set: of the rows of each kind, how many answers called the phone, called the reference's functions, declined, passed.
+  const phone = {}
+  for (const a of answers.filter(x => x.phone)) {
+    const t = phone[a.phone.kind] = phone[a.phone.kind] || {n: 0, calls: 0, same: 0, declines: 0, pass: 0}
+    t.n++
+    if (a.phone.calls) t.calls++
+    if (a.phone.same) t.same++
+    if (a.phone.declines) t.declines++
+    if (a.pass) t.pass++
+  }
+  fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify({data, seed: reference ? null : seed, asked: answers.length, of: rows.length, by, phone}, null, 1) + '\n')
+  for (const [k, t] of Object.entries(phone)) console.log(('phone ' + k).padEnd(44), JSON.stringify(t))
   for (const [k, t] of Object.entries(by)) console.log(k.padEnd(44), (t.pass + '/' + t.measured).padStart(8), JSON.stringify(t.stages))
 }
 main().catch(e => { console.error(e); process.exit(1) })
