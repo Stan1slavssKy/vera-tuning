@@ -1,5 +1,8 @@
 #!/bin/bash
-# On a Linux machine with NVIDIA GPUs, from a fresh clone: the base model and the two adapters the phone loads, one command.
+# On a Linux machine with NVIDIA GPUs, from a fresh clone: the base model and the adapters the phone loads, one command.
+#
+#   DATA=data/v3 is the default: language alone (no refine, no repair), 8,192 tokens (its stats.json says max_len), so the
+#   result is base-q4_k_m.gguf alone. DATA=data/v2 trains the base and its two adapters, at 16,384.
 #
 #   SMOKE=1 train/run.sh        # FIRST: the whole chain in minutes (the 16 longest examples, 4 updates): memory, speed, GGUF
 #   train/run.sh                # then everything: setup, data, language, refine, repair, gguf
@@ -12,7 +15,8 @@
 # The sets are never mixed. On the phone the base is loaded once, and an adapter is switched on for a change (refine) or for what
 # failed (repair); a new section, chat and texts use the base alone.
 #
-# Result, in runs/out (or runs/smoke-out):  base-q4_k_m.gguf (~530 MB), refine-lora.gguf and repair-lora.gguf (~20 MB each).
+# Result, in runs/out (or runs/smoke-out):  base-q4_k_m.gguf (~530 MB), and refine-lora.gguf and repair-lora.gguf (~20 MB each) when
+# DATA has those sets.
 #
 # The base that the adapters stand on is the last epoch of language; another: BASE=runs/language/epoch-2 STEP=refine train/run.sh, then
 # the same BASE for repair and gguf (the adapters belong to the base they were trained on: a changed one needs both again).
@@ -28,8 +32,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO=Qwen/Qwen3.5-0.8B
 REVISION=2fc06364715b967f1860aea9cf38778875588b17
-DATA=${DATA:-data/v2}
-MAX_LEN=${MAX_LEN:-16384}
+DATA=${DATA:-data/v3}
+# The length the set was cut to (data/v3's stats.json: max_len), else v2's.
+MAX_LEN=${MAX_LEN:-$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1] + "/stats.json")).get("max_len", 16384))' "$DATA" 2>/dev/null || echo 16384)}
+# The adapters this set has a folder for: none in data/v3.
+ADAPTERS=()
+for name in refine repair; do [ ! -d "$DATA/$name" ] || ADAPTERS+=("$name"); done
 STEP=${STEP:-all}
 SMOKE=${SMOKE:-}
 LORA=${LORA:-16}
@@ -102,7 +110,7 @@ EOF
 fi
 
 if step data; then
-  for name in language refine repair; do
+  for name in language "${ADAPTERS[@]}"; do
     $PY train/prepare.py --model "$MODEL" --data "$DATA" --roles "$name" --out "runs/$P$name/prep" --max-len "$MAX_LEN"
   done
 fi
@@ -110,6 +118,10 @@ fi
 if step language; then train_set language "$MODEL" "$@"; fi
 for name in refine repair; do
   if step $name; then
+    if [ ! -d "$DATA/$name" ]; then
+      [ "$STEP" = all ] || { echo "$DATA has no $name set: nothing to train" >&2; exit 2; }
+      continue
+    fi
     base=${BASE:-$(last_of language)}
     train_set $name "$base" --lora "$LORA" "$@"
   fi
@@ -123,7 +135,7 @@ if step gguf; then
   PYTHONPATH=$LLAMA/gguf-py $PY "$LLAMA/convert_hf_to_gguf.py" "$base" --no-mtp --outtype f16 --outfile "$OUT/base-f16.gguf"
   "$LLAMA/build/bin/llama-quantize" "$OUT/base-f16.gguf" "$OUT/base-q4_k_m.gguf" q4_k_m
   rm -f "$OUT/base-f16.gguf"
-  for name in refine repair; do
+  for name in "${ADAPTERS[@]}"; do
     case $name in refine) adapter=${REFINE:-$(last_of refine)} ;; repair) adapter=${REPAIR:-$(last_of repair)} ;; esac
     # An adapter is only right over the base it was trained on.
     trained_on=$($PY -c 'import json, sys; print(json.load(open(sys.argv[1] + "/adapter_config.json"))["base_model_name_or_path"])' "$adapter")
@@ -131,5 +143,5 @@ if step gguf; then
     PYTHONPATH=$LLAMA/gguf-py $PY "$LLAMA/convert_lora_to_gguf.py" "$adapter" --base "$base" --outtype f16 --outfile "$OUT/$name-lora.gguf"
   done
   ls -la "$OUT"/*.gguf
-  echo "Done: $OUT -- base-q4_k_m.gguf, refine-lora.gguf, repair-lora.gguf"
+  echo "Done: $OUT -- base-q4_k_m.gguf${ADAPTERS[*]:+ and the adapters: ${ADAPTERS[*]}}"
 fi

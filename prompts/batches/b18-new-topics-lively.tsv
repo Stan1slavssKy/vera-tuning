@@ -1,0 +1,238 @@
+# family	label	prompt -- written by tools/gen-prompts.js from prompts/topics.tsv
+nap-log	nap-log-003	log my naps and show which day this week had the most total nap time
+pushup-ladder	pushup-ladder-003	i want to log my pushup sets and only count sets of ten or more toward today's goal
+spice-ratio	spice-ratio-003	scale my chili powder blend down to a quarter batch
+shelf-life	shelf-life-003	i open a jar of sauce today, when do i need to use it by
+pack-weight	pack-weight-003	add up weights of items in my hiking bag and tell me if over 12 kilos
+tips-jar	tips-jar-003	log tips each shift and total what i made this week
+invoice-chase	invoice-chase-003	list clients who owe me and flag the ones past 30 days
+sleep-debt	sleep-debt-003	log my sleep each night and show how far behind my eight hour target i am
+mood-weather	mood-weather-003	i want to tap how i feel each day and see the week as a colored strip
+mobility-flow	mobility-flow-003	i want a stretching app that gives me 5 moves, 40 seconds each, with a beep between them
+backgammon-score	backgammon-score-003	keep score of our backgammon games, gammons count double and backgammons triple
+tarot-draw	tarot-draw-003	draw three cards but skip any reversed ones and show them in order
+stretching-check	stretching-check-003	i want something to tick off my daily stretches and show how many days in a row i've done them
+route-notes	route-notes-003	save each direction with a landmark and show them in the order i typed them
+lunch-plan	lunch-plan-003	i want a lunch planner that uses up ingredients closest to expiry first
+pet-weight	pet-weight-003	i want to log my rabbit's weight each week and see if it dropped below two kilos
+hoop-count	hoop-count-003	i want to log made shots and misses so it shows my shooting percentage for the session
+yarn-stash	yarn-stash-003	yarn stash: list what i have sorted by colour and tell me if a pattern needs more than i own
+measure-convert	measure-convert-003	convert twenty three centimetres to inches and round down to nearest half
+focus-music	focus-music-003	i want a 45 minute focus block that plays only instrumental tracks
+keyboard-drill	keyboard-drill-003	i want to practise typing my password over and over and see my best time
+phrasebook-drill	phrasebook-drill-003	quiz me on my saved spanish phrases, only ones i keep getting wrong
+mala-count	mala-count-003	i want something to count my laps and only add one when i tap the big button, not double taps
+rest-timer	rest-timer-003	i want a rest timer that counts down from two minutes and buzzes when done
+car-trip-math	car-trip-math-003	leaving at two how long for 350 km with a 30 min break
+tackle-box	tackle-box-003	track my fishing lures by which box they are in and warn me when i have more than 5 of the same kind
+kids-chore-rotate	kids-chore-rotate-003	rotate the chores between my three kids each week, skip whoever did dishes last
+coin-stack	coin-stack-003	add coins one at a time and stop me at fifty pounds
+garden-harvest	garden-harvest-003	log what i picked and add up the total weight of carrots this month
+study-syllabus	study-syllabus-003	add chapter five to revise; what is left to study
+flash-deck-build	flash-deck-build-003	make flashcards for spanish words i type, show the ones i got wrong more often
+meal-cost	meal-cost-003	total up what this dinner cost from the ingredients i type and split it per person
+practice-chord	practice-chord-003	want to practice chords in the order i set, hardest first
+book-page-clock	book-page-clock-003	how many minutes to read 40 pages at my pace
+wedding-plan	wedding-plan-003	i want a wedding checklist that hides tasks once marked done and shows count left
+breathing-count	breathing-count-003	i want something to count my breaths and buzz every 5 seconds to keep me slow
+tool-lend	tool-lend-003	track what gardening tools i lend and who still has them
+score-pad	score-pad-003	keep score for our volleyball game, first to 15 wins by 2
+sock-match	sock-match-003	pair my socks by colour, count how many pairs i can make
+paint-mix	paint-mix-003	i want something to work out how many drops of colour to add to a tester pot to reach a shade, keep it under ten drops
+walk-count	walk-count-003	i want to log each loop i walk and only count it if i finish within 10 minutes
+bake-timer	bake-timer-003	i want a bake timer that runs several timers and buzzes differently for each one
+gift-give	gift-give-003	i want to log gifts i give people so i never repeat a gift to the same person
+seed-tray	seed-tray-003	i want to log which herbs go in which tray and see what's ready to pot on by days since sowing
+herb-dry	herb-dry-003	start drying thyme today, and tell me what's ready to jar each day after
+spell-drill	spell-drill-003	practice spelling these words and show me the ones i keep getting wrong
+sleep-window	sleep-window-003	i want it to tell me when to go to bed if i need to be up at six and want eight hours
+calendar-gap	calendar-gap-003	i want an app that finds my free gaps between things i type in
+camp-check	camp-check-003	camp gear checklist that shows what's still missing before we leave
+mood-music	mood-music-003	need a five minute focus break, nothing longer
+dice-story	dice-story-003	roll two dice to pick a character and a place for a bedtime story
+wall-plan	wall-plan-003	space four frames evenly across a wall, tell me the gap between each
+stitch-count	stitch-count-003	i want to track rows and tell me how many stitches left after i knit each row
+bill-split-room	bill-split-room-003	bill split where people who had wine pay more than those who only had water
+tooth-timer	tooth-timer-003	i want a brushing timer that counts down two minutes and beeps at the end
+closet-outfit	closet-outfit-003	shuffle a gym outfit from my clothes but never repeat the same combo twice in a day
+kettlebell-tally	kettlebell-tally-003	something to tally kettlebell swings and warn me when i hit 100
+squat-ladder	squat-ladder-003	start a squat ladder at five and add two reps each day
+plank-timer	plank-timer-003	something to time my wall sit and shout at me if i dont beat my best
+grip-strength	grip-strength-003	track my dead hang times and show the longest hold
+jump-rope-count	jump-rope-count-003	count my jump rope skips and show my best set today
+stair-climb	stair-climb-003	want something to count flights i climb each day and show if i hit my goal of 10
+pushup-pyramid	pushup-pyramid-003	i want a squat pyramid that goes up and back down, tell me the next set
+burpee-count	burpee-count-003	track burpees done in each one minute round, show best round
+hill-repeat	hill-repeat-003	count hill sprint repeats but stop counting after 8 and show rest time
+wall-sit-timer	wall-sit-timer-003	a wall sit timer that keeps my longest hold and shows it after each attempt
+deadlift-set	deadlift-set-003	i want something that plans my squat sets and tells me when to rest
+walk-run-plan	walk-run-plan-003	start walk run intervals with 2 min walk then 1 min run repeating 8 times
+hike-time	hike-time-003	i want an app that tells me when to leave for a walk so i arrive before dark
+water-bottle	water-bottle-003	log each bottle refill and show how many days in a row i hit my goal
+cook-timer	cook-timer-003	timer for roasting veg and one for the rice, keep them separate
+brine-math	brine-math-003	brine calculator where i type the weight of the meat and it tells me salt and water amounts
+dough-rise	dough-rise-003	something to track my sourdough proofing stages and tell me when to fold
+sourdough-feed	sourdough-feed-003	something to track my sourdough starter feeds and tell me if it's been too long since the last one
+pizza-dough	pizza-dough-003	scale pizza dough for however many pizzas i type, 250g flour each
+rice-ratio	rice-ratio-003	rice for four but i only have a small cup, tell me how many cups of water
+mise-list	mise-list-003	make a mise list for baking day, show steps in the order they must happen
+leftover-plan	leftover-plan-003	i want an app that makes a dinner plan for the week using only what leftovers i type in, oldest first
+can-math	can-math-003	scale a cake recipe from an 8 inch tin to a 10 inch tin
+oven-swap	oven-swap-003	convert any oven temp between fan and normal, i want it to also flag when the number is below 100
+fridge-inventory	fridge-inventory-003	want to track what's in my fridge and see which items expire soonest first
+pantry-stock	pantry-stock-003	i want an app that shows which pantry staples are below the amount i set
+shopping-walk	shopping-walk-003	order my errands route by distance and number of stops
+tip-percent	tip-percent-003	split a bill between people and tip fifteen percent each, round up to whole dollars
+split-tax	split-tax-003	split a dinner bill where tax is shared by what each person ordered
+cash-count	cash-count-003	count my cash but only keep notes over 10 and coins over 50 cents
+petty-cash	petty-cash-003	i want to log petty cash in and out and see balance drop below 50
+savings-roundup	savings-roundup-003	i want an app that rounds up my spending and puts the change in savings, but only round up purchases over 5
+debt-snowball	debt-snowball-003	sort my debts smallest to largest and show which one to pay off first
+bill-reminder	bill-reminder-003	i want a list of household bills sorted by due day so i see what's next
+meter-read	meter-read-003	log my electric meter each week and show how much it went up since last time
+fuel-mpg	fuel-mpg-003	sort my fill-ups by mpg worst to best so i see the thirsty ones
+toll-tally	toll-tally-003	keep a running total of tolls and parking i pay each month, reset on the 1st
+commute-cost	commute-cost-003	i want something to work out my daily and monthly commute cost from miles and mpg
+tip-jar-split	tip-jar-split-003	split tips between staff by hours each worked, show who gets what
+gift-wrap-list	gift-wrap-list-003	i want something to track which gifts i still need to buy and which are wrapped already
+card-list	card-list-003	i want a card list that only shows people i've known more than 2 years
+thankyou-list	thankyou-list-003	thankyou list where i mark who got a note already and who is still waiting
+chore-rotation	chore-rotation-003	rotate dishes and trash between me and my roommate each week
+bin-day	bin-day-003	i want something to remind me which bin goes out each week
+plant-water-log	plant-water-log-003	which plants haven't been watered in over a week, show the ones most overdue first
+repot-schedule	repot-schedule-003	which of my plants need repotting this month, sorted by most overdue first
+weed-plan	weed-plan-003	make a weeding schedule for my garden beds
+prune-calendar	prune-calendar-003	want a pruning calendar that tells me the best month for each shrub i type in
+lawn-height	lawn-height-003	track when my grass gets too tall and tell me the best day to cut it
+seed-chit	seed-chit-003	log seed packets chitting on damp paper and flag any that take over 10 days to sprout
+paint-quantity	paint-quantity-003	paint needed for my bedroom walls, two coats, minus the window
+wallpaper-rolls	wallpaper-rolls-003	how many wallpaper rolls for my room size, skip doors and windows
+tile-count	tile-count-003	i want something that works out how many tiles i need for a floor with a bit extra for cuts
+drill-depth	drill-depth-003	app that tells me how deep to drill for different screw sizes, show depth by screw length
+hook-weight	hook-weight-003	what weight can my shelf hold if i type the span and material
+sanding-steps	sanding-steps-003	i want something that lists sanding grits in the right order for pine, coarse to fine
+glue-cure	glue-cure-003	i want to log when i glue up a board and see how many hours it needs before i can work it
+wood-moisture	wood-moisture-003	log each board's moisture reading and flag any above 18 percent before i plane it
+yarn-yardage	yarn-yardage-003	how much yarn for a blanket from my gauge swatch
+knit-gauge	knit-gauge-003	convert a pattern written for 22 stitches per 10cm to my 18 stitches gauge
+stretch-break	stretch-break-003	stretch break app that buzzes me 5 minutes before each hour is up so i can stand
+recipe-halve	recipe-halve-003	halve a recipe for two people, round eggs down
+pan-size	pan-size-003	resize a recipe from a round 9 inch tin to a loaf tin and tell me the new bake time
+sauce-thicken	sauce-thicken-003	how much flour to thicken 3 cups of stew
+meat-rest	meat-rest-003	rest a 1.5 kg roast, timer per half kilo
+pickle-brine	pickle-brine-003	i want a brine calculator that tells me salt grams per litre of water and adjusts for the jar size i type
+coffee-ratio-water	coffee-ratio-water-003	coffee to water ratio, tell me how much water for 22g and bump it for 3 cups
+tea-steep	tea-steep-003	i want a timer that steeps each tea for its own set minutes, oolong longer than green
+hydration-goal	hydration-goal-003	i want to log glasses of water and see how many left before i hit my goal
+stretch-hold	stretch-hold-003	hold each stretch for 45 seconds but let me skip one
+sprint-intervals	sprint-intervals-003	i want an app that calls out ten rounds of forty seconds work and twenty rest, with a beep each switch
+steps-convert	steps-convert-003	i want steps into km but only count workdays and show weekly total
+heart-rate-zone	heart-rate-zone-003	i want an app that works out my max heart rate from my age and shows my five training zones
+plate-weight	plate-weight-003	something to add up the plates on each side and tell me the total weight on the bar
+pace-split	pace-split-003	i want to finish a 10k in 55 minutes, show my split for each km
+swim-pace	swim-pace-003	i want an app that works out my swim pace per hundred from a total time and distance i type in
+hike-pack	hike-pack-003	gear list for a weekend hike, show total weight and flag anything over three kilos
+water-boil	water-boil-003	pasta cooking time at 3000 feet altitude
+med-dose-split	med-dose-split-003	i want to split my pills into four doses across the day
+pill-refill	pill-refill-003	i want something that tracks my pills left and tells me when to reorder
+symptom-streak	symptom-streak-003	i want to log when my cough started and see how many days it's been now
+stretch-total	stretch-total-003	keeps a running total of my stretching minutes for the week
+coin-jar-total	coin-jar-total-003	i want something that adds up coins by type and shows the total, ignore anything that isn't 1p 2p 5p 10p 50p or £1
+savings-per-week	savings-per-week-003	i want to save 1200 by december, tell me what to put aside each week
+price-per-unit	price-per-unit-003	compare price per unit for two pack sizes and show which is cheaper
+tip-round	tip-round-003	i want an app that rounds my restaurant bill up to the nearest whole number and shows the tip
+cash-back-split	cash-back-split-003	i want to split a restaurant bill where one person pays cash and we work out who owes what
+fuel-split	fuel-split-003	split fuel money between riders but the driver pays half share
+parking-cost	parking-cost-003	i want something to add up parking fees for a stay, first hour 3 then 2 each hour after
+trip-days	trip-days-003	days until my beach trip, show countdown only not weeks
+pack-check	pack-check-003	pack check for beach day, tell me what's still unpacked
+layover-math	layover-math-003	i want an app that checks if my layover is long enough
+time-zone-call	time-zone-call-003	best hour to call my sister in berlin without waking her, she sleeps before 7am
+reading-sessions	reading-sessions-003	want to log how many pages i read each sitting and see my total for the day
+study-chunks	study-chunks-003	i want an app that splits my textbook chapter into study blocks by minutes i set
+vocab-review	vocab-review-003	something to review words i keep missing more often than the ones i know
+spell-check-drill	spell-check-drill-003	spelling drill for my own list, only words i got wrong last time
+piano-drill	piano-drill-003	i want a piano drill that plays each scale 5 times then switches hands
+drum-tempo	drum-tempo-003	start at 70 bpm and increase by 4 every 2 minutes until i stop
+chord-change	chord-change-003	count how many gear shifts i do in a minute while driving
+draw-poses	draw-poses-003	poses that get longer each round, start at ten seconds and add five
+yarn-substitute	yarn-substitute-003	an app that tells me how many balls of chunky i need if the pattern says dk, working it out from the metres on the label
+seam-allowance	seam-allowance-003	add seam allowance to my measurements and show each pattern piece size
+soil-mix	soil-mix-003	i want a soil mix calculator that gives parts by volume for three parts soil to one sand, tell me how much of each for a pot size
+fertilizer-dose	fertilizer-dose-003	i want something to tell me how much feed to add for any size watering can
+seed-spacing	seed-spacing-003	i want to work out how many seeds to sow per row if i put them 15cm apart in a 3m row
+fence-length	fence-length-003	fence posts for 30 metres with a post every 2m, tell me how many posts
+paint-coats	paint-coats-003	how much paint for two coats on this room, i type the sizes
+tile-layout	tile-layout-003	i want something to work out how many boxes of tiles for my kitchen floor and how many spares left over
+screw-count	screw-count-003	screws for a fence with 12 posts, 4 screws per post and a spare of 3
+shelf-load	shelf-load-003	i want to know if my shelf can hold my record collection total weight limit
+dog-walk-time	dog-walk-time-003	plan a walk that fits between my meetings, max 30 min
+pet-water	pet-water-003	i want something to remind me to change the cat water every morning and mark when it was last done
+plant-rotate	plant-rotate-003	i want something to remind me which plants to turn each week so they get even light
+mending-list	mending-list-003	i want something to log clothes that need mending and show which ones i fixed first
+battery-check	battery-check-003	log every device battery and tell me which are under 20 percent
+chore-dice	chore-dice-003	i want something to assign each person a random chore from a list i type, no repeats
+family-car-plan	family-car-plan-003	i want something to sort out who gets the car each day and flag clashes
+word-rhyme	word-rhyme-003	rhymes for moon but only words with two syllables
+story-prompt	story-prompt-003	something that gives me a random story starter each time i tap, no repeats till the list runs out
+pill-split	pill-split-003	i want to split my vitamins into two times a day
+insulin-carb-match	insulin-carb-match-003	keep a running carb total for my meal and warn me when i go over 60
+vision-test	vision-test-003	i want a timed eye cover drill that tells me when to switch eyes
+hearing-sweep	hearing-sweep-003	test my right ear with rising tones and stop at the first one i can't hear
+posture-reset	posture-reset-003	something to nudge me to stand tall every 30 minutes but stay quiet after 9pm
+stand-reminder	stand-reminder-003	vibrate after i've been sitting for 45 minutes, reset when i stand
+grip-reset	grip-reset-003	count forty squeezes and stop, no more than that
+ankle-reps	ankle-reps-003	track ankle circles each foot, show which foot has more today
+knee-drill	knee-drill-003	count straight leg raises each side with a daily target
+nose-breath	nose-breath-003	something to count my alternate nostril rounds and stop at 10
+cold-shower	cold-shower-003	cold finish timer that counts how long i stay under and shows if i beat last time
+sun-minute	sun-minute-003	i want to log minutes outside in sun and see total for today only
+salt-log	salt-log-003	something to track salty snacks against a daily salt limit and show what is left
+sugar-cube	sugar-cube-003	how many sugar cubes is 37 grams, round down
+fiber-count	fiber-count-003	log today's fiber foods and show how much is left to my 30 gram goal
+plate-balance	plate-balance-003	i want something to check if my dinner plate is half veg and half protein
+chew-count	chew-count-003	count my chews and warn me when i go over 20 per bite
+leftover-label	leftover-label-003	label each container i put in the fridge and tell me which one to eat first
+freezer-rotation	freezer-rotation-003	add leftovers to freezer, show what to eat first by date
+spice-freshness	spice-freshness-003	something to track when i open each spice jar and tell me which ones are too old to use
+knife-sharp	knife-sharp-003	count strokes on each side, tell me when one side is ahead
+pan-preheat	pan-preheat-003	start a pan preheat timer that counts down from 5 minutes on high and 8 on low
+rest-meat	rest-meat-003	a timer that counts resting minutes once i take the roast out and flags when it hits the limit
+pet-water-refill	pet-water-refill-003	log each time i refill the dog bowl and remind me when it's been too long
+litter-schedule	litter-schedule-003	i want an app that reminds me to scoop the litter box every 2 days and full change every 7
+nail-trim-pet	nail-trim-pet-003	log each pet's nail trims and tell me whose are overdue by their own schedule
+harness-check	harness-check-003	walk check: leash, collar tag, poop bags all ticked or no go
+walk-route-pick	walk-route-pick-003	pick a dog walk loop that fits under 30 minutes, longest first
+fish-tank-check	fish-tank-check-003	i want something to log my tank temp and tell me when a water change is due based on days since last one
+plant-pest-scan	plant-pest-scan-003	something to remind me which plant to check for pests each week, sorted by how long since last checked
+rain-barrel	rain-barrel-003	i want something to log how full my rain barrel is after each storm and flag it when it drops below a quarter
+seed-germinate	seed-germinate-003	track when i sow each seed and show days until it sprouts
+bulb-planting	bulb-planting-003	how far apart do i plant alliums and how deep
+succulent-rotate	succulent-rotate-003	i want something to remind me when to rotate my succulents so each side gets equal sun
+mow-stripe	mow-stripe-003	plan mowing rows so stripes alternate each cut
+gutter-leaf	gutter-leaf-003	remind me to clear the gutters each week once the leaves start falling
+smoke-alarm	smoke-alarm-003	something to log when i test each smoke alarm and flag the ones overdue
+radiator-bleed	radiator-bleed-003	remind me to bleed radiators each autumn and tell me which one is next
+filter-change	filter-change-003	log every time i change the furnace filter and tell me when the next one is due
+bulb-replace	bulb-replace-003	track which bulbs burned out by room and how many spares i have left
+paint-touchup	paint-touchup-003	log each room's paint color and leftover cans with date opened, show which is oldest
+key-hide	key-hide-003	log where each spare key is hidden and who was told
+card-gift-tally	card-gift-tally-003	log every card i send and flag who still owes a thank you
+host-gift	host-gift-003	host gift ideas for a housewarming under twenty
+potluck-dish	potluck-dish-003	potluck sign up where i claim a dish and it shows what's taken so nobody doubles up
+seat-plan-fam	seat-plan-fam-003	seat family for a reunion dinner, keep two cousins apart and put the eldest at the head
+toy-rotation	toy-rotation-003	i want an app that swaps my kids toy boxes every two weeks and shows which box is up next
+kids-countdown	kids-countdown-003	how many sleeps until my birthday, count them down
+uniform-plan	uniform-plan-003	plan my school uniform for the week, no same top twice
+packed-lunch	packed-lunch-003	i want a lunchbox app that only shows snacks under 150 calories and no nuts
+car-trip-plates	car-trip-plates-003	i want a plate spotting game where i enter a region code and it only counts plates starting with that letter
+road-sign-bingo	road-sign-bingo-003	road trip bingo but only signs with red circles count and first to five wins
+hotel-tip-cash	hotel-tip-cash-003	something to work out tip cash per hotel night, split by number of nights and people, lower notes only
+currency-coin	currency-coin-003	i want something to add up my leftover euro coins and tell me the total in euros
+phrase-tone	phrase-tone-003	i want something to practise saying sorry politely, showing which attempts sound rude
+dice-word	dice-word-003	roll six letter dice each round and let me type words from them, only words i haven't used yet
+shadow-chess	shadow-chess-003	shadow chess that plays my previous move back at me
+chord-progression	chord-progression-003	turn these numbers into chords in a minor key
+beat-count	beat-count-003	count beats in a bar at a tempo i choose
+dog-poop-log	dog-poop-log-003	log every poop with time and consistency, show only the runny ones from the last 3 days
+kegel-timer	kegel-timer-003	i want a kegel timer that holds 5 sec and rests 5 sec for 10 reps

@@ -3,7 +3,7 @@
 program there (no refine, no repair, no adapters). Read from an export made with --app and --phone-files (tools/export.js),
 its eval rerendered (tools/make-eval.py OUT --rerender):
 
-    .venv/bin/python tools/v3-language.py EXPORT data/v3 [--max-len 8192] [--copies 3] [--per-function 60]
+    .venv/bin/python tools/v3-language.py EXPORT data/v3 [--max-len 8192] [--copies 2] [--per-function 60] [--generated-per-app 2]
 
 What it leaves out or changes, each counted in OUT/stats.json:
 - home-screen widgets (task widget): not in this release;
@@ -15,6 +15,7 @@ What it leaves out or changes, each counted in OUT/stats.json:
 - sections tools/behaviour.js found not to do their need (review/behaviour-sections*.jsonl: wrong, not made), except partial
   declines, whose declined need is not done by design (the judge of refusals reads those);
 - in chat, ** and * emphasis, which the phone shows as asterisks (the system says: plain text, without markdown); lists stay;
+- in train, sections of tools/new-sections.js beyond --generated-per-app for one app (by hash): the program around them is the same;
 - in train, sections calling one phone function beyond --per-function (by the first one they call): generated ones
   (new-sections.js) go first, by hash, so a few kinds of call do not drown the rest;
 - examples longer than --max-len tokens of the model's tokenizer (contents and tool calls, plus 5 a message for the
@@ -145,6 +146,23 @@ def plain_chat(r):
 CALLED = re.compile(r'(?:sdk|intent)\.call\(\s*"(?!Vera\.Ask\.)([^"]+)"')
 
 
+def cap_generated(rows, limit, dropped, gone, ident):
+    """At most `limit` sections of tools/new-sections.js on one app's program: those that call the phone or decline first, then by hash."""
+    order = sorted((i for i, r in enumerate(rows) if r['metadata'].get('source') == 'new-section'),
+                   key=lambda i: (not (rows[i]['metadata']['turn'] == 'decline' or CALLED.search(answer(rows[i]))),
+                                  hashlib.sha256(rows[i]['messages'][1]['content'].encode()).hexdigest()))
+    seen, out_ = collections.Counter(), set()
+    for i in order:
+        app = (rows[i]['metadata'].get('run'), rows[i]['metadata']['label'])
+        seen[app] += 1
+        if seen[app] > limit:
+            out_.add(i)
+    for i in out_:
+        dropped['over %d generated sections for one app / train' % limit] += 1
+        gone.add(ident(rows[i]))
+    return [r for i, r in enumerate(rows) if i not in out_]
+
+
 def cap_functions(rows, limit, dropped, gone, ident):
     """At most `limit` sections whose first phone call is one function; generated ones are let go first, by hash."""
     def first_call(r):
@@ -170,7 +188,8 @@ def main():
     ap.add_argument('export')
     ap.add_argument('out')
     ap.add_argument('--max-len', type=int, default=8192)
-    ap.add_argument('--copies', type=int, default=3)
+    ap.add_argument('--copies', type=int, default=2)
+    ap.add_argument('--generated-per-app', type=int, default=2, help='train sections of tools/new-sections.js for one app at most (0: no limit)')
     ap.add_argument('--per-function', type=int, default=60, help='train sections calling one phone function at most (0: no limit)')
     ap.add_argument('--eval-from', default='data/v2/eval/language.jsonl', help='the eval the export started from')
     a = ap.parse_args()
@@ -232,6 +251,8 @@ def main():
             if key:
                 copies[key] += 1
             kept.append(r)
+        if split == 'train' and a.generated_per_app:
+            kept = cap_generated(kept, a.generated_per_app, dropped, gone, ident)
         if split == 'train' and a.per_function:
             kept = cap_functions(kept, a.per_function, dropped, gone, ident)
         out[split] = kept

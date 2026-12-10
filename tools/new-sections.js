@@ -12,6 +12,9 @@
 //
 // --topics 'key: what the phone does|...' (with --phone): each app is given one of them in turn, so the needs are of that kind and
 // not the ones a proposer reaches for first (buzz, the calendar, a call). --from N skips the first N apps, those of an earlier run.
+// --runs b17,b18: the apps of those runs (capture/<run>/<label>) instead of RAW_EXPORT's, those of --split by their family's hash as
+// export.js's splitOf: a section request the app sent there gives the request, the program so far and its parts as the phone sent them
+// (its needs then count as done already); else program.vera and the prompt, the parts read off the program as for an edit's.
 // --decline (with --phone): pairs of needs, one the app can do and one this phone gives an app no way to do (PROPOSE_DECLINE);
 // two jobs in three ask both, the rest the second alone. Only declines are kept: the section for the first with the second
 // declined beside it (<cannot need>), or a bare <cannot> for the second alone; tools/refusal-check.js judges them after.
@@ -38,6 +41,7 @@ const phoneNeeds = flag('--phone')
 const declines = flag('--decline')
 const topics = option('--topics', '').split('|').map(t => t.trim()).filter(Boolean)
 const skipApps = Number(option('--from', '0'))
+const runsGiven = option('--runs', '').split(',').filter(Boolean)
 if ((declines || topics.length) && !phoneNeeds) { console.error('--decline and --topics go with --phone'); process.exit(2) }
 const llamaEmbedding = option('--llama-embedding', path.join(root, '..', 'vera-probe-dynamic', 'entry/src/main/cpp/llama.cpp/build-host/bin/llama-embedding'))
 const data = args[0]
@@ -71,7 +75,61 @@ const withSection = require('./with-section').make(loadVera)
 
 // ---- the apps ----
 
+/** export.js's splitOf for a family it has no side for: 80/10/10 by the name's hash. */
+function sideOf(family) {
+  const kept = JSON.parse(fs.readFileSync(path.join(root, 'data/v2/splits.json'), 'utf8'))
+  if (Object.prototype.hasOwnProperty.call(kept, family)) return kept[family]
+  const bucket = parseInt(hash(family).slice(0, 8), 16) % 1000
+  return bucket < 800 ? 'train' : bucket < 900 ? 'validation' : 'test'
+}
+
+/** The parts an edit's program has, read off it: a list of entries (its form, buttons and rows are there already). */
+function partsOf(program) {
+  const parts = []
+  const cls = program.match(/class LogEntry \{\n([\s\S]*?)^\}/m)
+  if (cls && /\bentries: LogEntry\[\];/.test(program) && /\bminute: number;/.test(cls[1])) {
+    const fields = [...cls[1].matchAll(/(\w+): (\w+);/g)].map(x => x[1] + ': ' + x[2]).join(', ')
+    parts.push('a list of entries: state.entries is LogEntry[] with the fields {' + fields + '}. Its form, its Add and Remove buttons and its rows are already on the screen. ' +
+      'The section makes no list of its own for the same entries; to add one it copies state.entries into a new array, pushes a LogEntry (minute: time.hourOfDay() * 60 + time.minuteOfHour()) and returns {entries: thatArray __PASSTHROUGH__}.')
+  }
+  return parts
+}
+
+/** The apps of --runs on the --split side. */
+function runApps() {
+  const list = []
+  for (const run of runsGiven) {
+    const dir = path.join(root, 'capture', run)
+    for (const label of fs.readdirSync(dir).filter(l => fs.existsSync(path.join(dir, l, 'result.json')))) {
+      const family = label.replace(/-\d+$/, '')
+      if (sideOf(family) !== split) continue
+      const result = JSON.parse(fs.readFileSync(path.join(dir, label, 'result.json'), 'utf8'))
+      let asked = null
+      const asks = path.join(dir, label, 'asks.jsonl')
+      if (fs.existsSync(asks)) {
+        for (const l of fs.readFileSync(asks, 'utf8').split('\n').filter(Boolean)) {
+          let x = null
+          try { x = JSON.parse(l) } catch (_e) { continue }
+          const u = x && x.user
+          if (typeof u === 'string' && /^Request: /.test(u) && u.includes('\n\nThe program so far, which the section joins (do not repeat it):\n') && !u.includes(FAILED_MARK)) { asked = u; break }
+        }
+      }
+      if (asked) {
+        const program = asked.match(/\n\nThe program so far, which the section joins \(do not repeat it\):\n([\s\S]*)$/)[1]
+        const parts = asked.match(/\n\nThe program already has these: use them, do not make your own:\n- ([\s\S]*?)\n\n/)
+        const had = (asked.match(/\n\nThe section must do:\n([\s\S]*?)\n\n/) || ['', ''])[1].split('\n').map(n => n.replace(/^- /, '').trim()).filter(Boolean)
+        list.push({run, label, family, request: asked.match(/^Request: ([^\n]*)/)[1], program, parts: parts ? parts[1].split('\n- ') : [], had})
+      } else {
+        const program = fs.readFileSync(path.join(dir, label, 'program.vera'), 'utf8')
+        if (!SCENE.test(program)) list.push({run, label, family, request: result.prompt, program, parts: partsOf(program), had: []})
+      }
+    }
+  }
+  return list.map(a => [hash('new-sections' + a.run + a.label), a]).sort((x, y) => x[0] < y[0] ? -1 : 1).map(x => x[1]).slice(skipApps, skipApps + appsWanted)
+}
+
 function apps() {
+  if (runsGiven.length) return runApps()
   const rd = (role, s) => fs.readFileSync(path.join(data, role, s + '.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
   const list = [], seen = new Set()
   const add = a => { const k = a.run + '|' + a.label; if (seen.has(k) || SCENE.test(a.program)) return; seen.add(k); list.push(a) }

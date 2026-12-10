@@ -171,7 +171,8 @@ Known inaccuracies: by samples, about 8% of program edits (149 sampled) and 11% 
 
 ```bash
 SMOKE=1 train/run.sh        # first: the whole chain on the 16 longest examples, 4 updates
-train/run.sh                # everything: setup, data, language, refine, repair, gguf
+train/run.sh                # everything: setup, data, language, refine, repair, gguf (DATA=data/v3, the default: language and gguf alone,
+                            # at its stats.json's max_len, 8,192; DATA=data/v2 for the base with its two adapters, at 16,384)
 STEP=refine train/run.sh    # one step
 ```
 
@@ -328,7 +329,8 @@ the way the app does (`workedByPlan`). A chat's searches (the discovery line and
 How it is made:
 
 1. Export as in section 10, step 5, with the app's tools/vera-harness at that commit, `--repaired-first` and `--extra
-   capture/mutations/extra-v3b.jsonl` (`extra.jsonl` and the language rows of `ns-phone-*.jsonl` and `ns3-*.jsonl`); then `make-eval.py OUT --rerender`
+   capture/mutations/extra-v3c.jsonl` (`extra.jsonl`, the language rows of `ns-phone-*.jsonl`, `ns3-*.jsonl`, `ns4-topics-*-phone.jsonl`, and
+   every row of `ns4-topics-{train,validation,test}.jsonl`, whose mended sections the export makes first answers of), runs `b15`-`b18`; then `make-eval.py OUT --rerender`
    and `check-data.py OUT` (its one FAIL there, the catalogue's `whenFinished` holes, step 2 leaves out). A new chat query takes ~3 s alone:
    embed them first in batches (`llamaEmbedBatch`, 64 at a time) into the lookup's cache.
    `--repaired-first`: there is no repair set, so a section that passed only after a repair is a first answer too: the request without the
@@ -339,7 +341,8 @@ How it is made:
    validation and test, and beyond 3 copies in train; sections whose phone call nobody asked for (`DECORATIVE`, read one by one); sections
    `tools/behaviour.js` found not to do their need (`review/behaviour-sections*.jsonl`); declines of `new-sections.js --decline` the
    judge did not accept (`review/auto-verdicts.tsv`, keys `ns|...`); in train, sections whose first phone call is one function beyond 60
-   (`--per-function`, generated ones first, by hash); examples over 8,192 tokens; the catalogue's
+   (`--per-function`, generated ones first, by hash); in train, more than 2 generated sections on one app (`--generated-per-app`; those that
+   call the phone or decline kept first) and more than 2 copies of one template answer (`--copies`); examples over 8,192 tokens; the catalogue's
    `whenFinished` holes (three, with a system of their own, two wrong). It takes `**` and `*` out of chat answers (the phone shows them as
    asterisks). `eval/language.jsonl` is the frozen one without all that; a chat it lost because its history was written again is found in test
    by what was said. Everything is counted in `data/v3/stats.json`.
@@ -355,14 +358,17 @@ How it is made:
 
 | | train | validation | test | eval |
 |---|---|---|---|---|
-| examples | 6,422 | 433 | 588 | 178 |
-| sections (first answers and declines) | 4,712 | 235 | 331 | 40 |
-| sections that call a phone function | 446 | 149 | 175 | 6 |
-| declines | 44 | 12 | 13 | 1 |
+| examples | 6,912 | 489 | 676 | 174 |
+| topics | 379 | 34 | 42 | |
+| sections (first answers and declines) | 5,093 | 281 | 409 | 36 |
+| sections that call a phone function | 472 | 147 | 192 | 6 |
+| declines | 45 | 12 | 13 | 1 |
 
-Train is 21.1 M tokens. Sections in train call 72 different phone functions; the calendar's `addEvent` (72), `vibrate` (63), `makeCall`
+Train is 22.7 M tokens (`train/prepare.py`: about 17% of them answers, the part trained on). Sections in train call 84 different phone functions; the calendar's `addEvent` (72), `vibrate` (64), `makeCall`
 (44), the torch (34), the battery (30), a photo (28) and text messages (27 + 26) the most; maps, settings and the screen are 4 to 9 each.
-`eval/phone.jsonl`: 324 `call`, 25 `decline`, 79 `no-call` (fewer than `call`: there are no more).
+`eval/phone.jsonl`: 339 `call`, 26 `decline`, 194 `no-call` (fewer than `call`: there are no more). `eval/language.jsonl` lost 4 sections the
+judge found wrong (178 to 174). Every example renders the same through the phone's `QwenTemplate.ets` as through transformers over
+`train/qwen3.5-chat-template.jinja` (byte for byte, all splits).
 
 Sections over 8,192 tokens were 21% in v2's form; in this one, 51 examples of about 7,100 (left out). A chat now carries 31% of its tokens in
 phone search results (median 2,141, p95 4,467).
@@ -385,6 +391,13 @@ Where the sections that call the phone come from:
   (21 / 10 / 9). The ones it rejected mostly do not say why it cannot, put the limit on the phone in general, or leave a button for the
   declined need. Asked for the second need alone, the writer either found a way (a reminder) or wrote a section that only declines it;
   none is kept.
+- New topics (2026-12-10): `tools/new-topics.js` proposed 250 kinds of app that no topic, family or batch has; 13 that nearly repeat an old
+  topic on another side of the split (`golf-scorecard` in test, `golf` in train) were taken out; 237 are in `prompts/topics.tsv` (`b17-new`),
+  each on its side by its name's hash (182 train, 25 validation, 30 test). `gen-prompts.js` wrote 474 short requests (`b17-new-topics.tsv`)
+  and 237 lively ones (`b18-new-topics-lively.tsv`), run through the app on the host (`agent-run.js -r`, runs `b17`, `b18`). Most of those
+  apps are the composer's parts alone: 77 sections, 125 screen texts, 4 whole screens. So `new-sections.js --runs b17,b18` wrote sections
+  for their programs too (the section request the app sent there, else `program.vera`): two needs an app (405 / 37 / 54 first answers, and
+  the mended ones made first answers by the export) and, for validation and test, one the phone does (31 / 40). 35 M tokens in, 0.9 M out.
 - Repaired sections as first answers (`--repaired-first`).
 
 Checked, at a cost (DeepSeek):
@@ -396,13 +409,16 @@ Checked, at a cost (DeepSeek):
   (`review/behaviour-sections-v3.jsonl`, 524 sections, 0.7 M + ~2 M tokens): 60 do not do their need (wrong 53, not made 7), 11%, the same
   as the sample of 120. `v3-language.py` leaves them out (87 examples with their repaired twins; not partial declines, whose declined need
   is not done by design).
+- The same on every section of validation and test no one had judged (`review/behaviour-sections-v3b.jsonl`, 650): 87 do not do their need
+  (wrong 73, not made 14), left out with the rest.
 
 Known gaps:
-- Sections that call no phone function were not judged (about 11% of them do not quite do their need, by the sample).
+- Sections of train that call no phone function were not judged (about 11% of them do not quite do their need, by the sample); those of
+  validation and test were.
 - Generated sections join a program that already has its written section (same `c_` names): the phone never sends that; the model
   only sees more context than it will get.
 - Maps, settings and the screen are still few (the writer often does them on the screen alone, or Jev does not read them as done).
-- 25 declines in `eval/phone`, not 30 or more.
+- 26 declines in `eval/phone`, not 30 or more.
 - 53 sections (once each) were let go because the search no longer finds what they call (`RENDER_LOCAL_MISSING=FILE` writes them out):
   about half call what nobody asked for (a buzz on a random pick, the calendar for a worked-out date); most of the rest call a sibling of
   what is found (`ViewRoutes` and `StartNavigate`, `addEvent` and `addEvents`). A real miss of the search: "send a notification" does not

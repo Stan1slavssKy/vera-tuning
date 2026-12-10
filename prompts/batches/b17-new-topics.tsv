@@ -1,0 +1,475 @@
+# family	label	prompt -- written by tools/gen-prompts.js from prompts/topics.tsv
+nap-log	nap-log-001	track my baby naps today
+nap-log	nap-log-002	when did i last nap
+pushup-ladder	pushup-ladder-001	add twenty squats completed
+pushup-ladder	pushup-ladder-002	how many situps today
+spice-ratio	spice-ratio-001	make this marinade for four pounds
+spice-ratio	spice-ratio-002	triple the dry rub recipe
+shelf-life	shelf-life-001	when should i use this yogurt by
+shelf-life	shelf-life-002	opened sauce today use by when
+pack-weight	pack-weight-001	total weight of my hiking gear
+pack-weight	pack-weight-002	how heavy is my suitcase
+tips-jar	tips-jar-001	log tips from saturday shift
+tips-jar	tips-jar-002	how much did i make today
+invoice-chase	invoice-chase-001	track late rent payments and remind me
+invoice-chase	invoice-chase-002	list overdue client bills and send reminders
+sleep-debt	sleep-debt-001	log six hours last night
+sleep-debt	sleep-debt-002	what's my sleep gap
+mood-weather	mood-weather-001	rate my anxiety each morning
+mood-weather	mood-weather-002	track my energy every day
+mobility-flow	mobility-flow-001	start a five minute morning stretch
+mobility-flow	mobility-flow-002	next shoulder stretch please
+backgammon-score	backgammon-score-001	record a win for my opponent
+backgammon-score	backgammon-score-002	show the running total for the series
+tarot-draw	tarot-draw-001	draw a card for my mood
+tarot-draw	tarot-draw-002	pull two cards for tomorrow
+stretching-check	stretching-check-001	check off daily water intake
+stretching-check	stretching-check-002	track daily reading minutes streak
+route-notes	route-notes-001	keep the left turn at the red barn
+route-notes	route-notes-002	show my route to the creek
+lunch-plan	lunch-plan-001	plan dinners from pantry items
+lunch-plan	lunch-plan-002	make meals with leftover chicken
+pet-weight	pet-weight-001	track my rabbit weight weekly
+pet-weight	pet-weight-002	show my horse weight trend
+hoop-count	hoop-count-001	track my soccer goals this week
+hoop-count	hoop-count-002	count volleyball serves that land in
+yarn-stash	yarn-stash-001	log three balls of red wool
+yarn-stash	yarn-stash-002	how much cotton yarn do i have left
+measure-convert	measure-convert-001	convert three quarters of a metre to feet
+measure-convert	measure-convert-002	add five eighths and seven sixteenths
+focus-music	focus-music-001	play a fifty minute focus session
+focus-music	focus-music-002	give me a ten minute cool down
+keyboard-drill	keyboard-drill-001	time my number row typing
+keyboard-drill	keyboard-drill-002	drill the top row keys
+phrasebook-drill	phrasebook-drill-001	quiz me on spanish phrases
+phrasebook-drill	phrasebook-drill-002	practice phrases for the hotel
+mala-count	mala-count-001	count my prayer beads up to 108
+mala-count	mala-count-002	tap to tally how many laps i swim
+rest-timer	rest-timer-001	time two minute rest between lifts
+rest-timer	rest-timer-002	count down my break between exercises
+car-trip-math	car-trip-math-001	what time do i get there leaving at noon
+car-trip-math	car-trip-math-002	if i drive two hundred miles how many hours
+tackle-box	tackle-box-001	log three jigs in box
+tackle-box	tackle-box-002	where are my crankbaits
+kids-chore-rotate	kids-chore-rotate-001	swap chores between kids weekly
+kids-chore-rotate	kids-chore-rotate-002	fair job rotation for siblings
+coin-stack	coin-stack-001	count the notes in my wallet
+coin-stack	coin-stack-002	add five euro coins one by one
+garden-harvest	garden-harvest-001	log two pounds of beans picked
+garden-harvest	garden-harvest-002	how many carrots did i pull this month
+study-syllabus	study-syllabus-001	add organic chemistry topics to revise
+study-syllabus	study-syllabus-002	check off physics chapters i finished
+flash-deck-build	flash-deck-build-001	make flashcards for spanish verbs
+flash-deck-build	flash-deck-build-002	quiz me on world war two dates
+meal-cost	meal-cost-001	add up what this grocery run cost
+meal-cost	meal-cost-002	cost per serving of this dinner
+practice-chord	practice-chord-001	practise jazz chords i am learning
+practice-chord	practice-chord-002	cycle through piano chords for beginners
+book-page-clock	book-page-clock-001	how long for fifty pages
+book-page-clock	book-page-clock-002	set a twenty page goal
+wedding-plan	wedding-plan-001	track tasks for a small garden party
+wedding-plan	wedding-plan-002	add book the caterer task
+breathing-count	breathing-count-001	count my breaths for five minutes
+breathing-count	breathing-count-002	breathe in for six seconds out for six
+tool-lend	tool-lend-001	lent my tent to alex last weekend
+tool-lend	tool-lend-002	who borrowed my power drill
+score-pad	score-pad-001	tally the rounds for our darts match
+score-pad	score-pad-002	keep score for our card game
+sock-match	sock-match-001	pair up all the striped socks
+sock-match	sock-match-002	sort mismatched gloves by colour
+paint-mix	paint-mix-001	mix three colors to get sage green
+paint-mix	paint-mix-002	how much paint for a bookshelf
+walk-count	walk-count-001	count laps around the block
+walk-count	walk-count-002	how many pool lengths swum
+bake-timer	bake-timer-001	start a forty minute bread timer
+bake-timer	bake-timer-002	set three cake timers with alarms
+gift-give	gift-give-001	gift log for mom and dad
+gift-give	gift-give-002	what did i give cousin last christmas
+seed-tray	seed-tray-001	started tomato seeds in tray two
+seed-tray	seed-tray-002	which seedlings need repotting today
+herb-dry	herb-dry-001	start drying basil tomorrow
+herb-dry	herb-dry-002	when is the thyme ready
+spell-drill	spell-drill-001	test me on my vocab list
+spell-drill	spell-drill-002	track the words i misspell
+sleep-window	sleep-window-001	bedtime if i need eight hours sleep
+sleep-window	sleep-window-002	calculate my bedtime for a five am start
+calendar-gap	calendar-gap-001	when am i free this afternoon
+calendar-gap	calendar-gap-002	find gaps between my meetings
+camp-check	camp-check-001	check off hiking gear packed
+camp-check	camp-check-002	which fishing items are still missing
+mood-music	mood-music-001	give me a three minute chill
+mood-music	mood-music-002	play a quick happy burst
+dice-story	dice-story-001	roll dice for drawing ideas
+dice-story	dice-story-002	random character generator dice
+wall-plan	wall-plan-001	arrange three shelves on wall
+wall-plan	wall-plan-002	plan photo grid for hallway
+stitch-count	stitch-count-001	count rows done on sweater sleeve
+stitch-count	stitch-count-002	how many rows until armhole shaping
+bill-split-room	bill-split-room-001	split cab fare by distance each rode
+bill-split-room	bill-split-room-002	divide hotel cost by nights each stayed
+tooth-timer	tooth-timer-001	time my flossing session
+tooth-timer	tooth-timer-002	tongue scraping countdown
+closet-outfit	closet-outfit-001	shuffle a rainy day outfit
+closet-outfit	closet-outfit-002	random gym clothes combo
+kettlebell-tally	kettlebell-tally-001	tally my kettlebell swings session
+kettlebell-tally	kettlebell-tally-002	track rounds during kettlebell workout
+squat-ladder	squat-ladder-001	start a pushup ladder
+squat-ladder	squat-ladder-002	build up pullup reps in easy steps
+plank-timer	plank-timer-001	time my wall sit hold
+plank-timer	plank-timer-002	track my longest cold plunge
+grip-strength	grip-strength-001	track my dead hang seconds
+grip-strength	grip-strength-002	time my grip strength holds
+jump-rope-count	jump-rope-count-001	count skips on my rope
+jump-rope-count	jump-rope-count-002	track jump rope sets today
+stair-climb	stair-climb-001	track flights up in my building
+stair-climb	stair-climb-002	log stair climbs at work
+pushup-pyramid	pushup-pyramid-001	start a squat pyramid
+pushup-pyramid	pushup-pyramid-002	next level of my pullup pyramid
+burpee-count	burpee-count-001	count my pushups over five minutes
+burpee-count	burpee-count-002	squat tabata rounds for me
+hill-repeat	hill-repeat-001	track stair climbing intervals
+hill-repeat	hill-repeat-002	count cycling sprint intervals
+wall-sit-timer	wall-sit-timer-001	track my plank hold time
+wall-sit-timer	wall-sit-timer-002	time how long i can balance
+deadlift-set	deadlift-set-001	plan my squat sets and rest
+deadlift-set	deadlift-set-002	map out my bench press reps
+walk-run-plan	walk-run-plan-001	build my walk jog interval plan
+walk-run-plan	walk-run-plan-002	set up run walk timer sessions
+hike-time	hike-time-001	how long to walk this trail
+hike-time	hike-time-002	calculate cycling time for a route
+water-bottle	water-bottle-001	track my coffee mug refills
+water-bottle	water-bottle-002	count water cooler cups drunk
+cook-timer	cook-timer-001	time my roast and veggies
+cook-timer	cook-timer-002	three timers for thanksgiving sides
+brine-math	brine-math-001	how much salt for pickling brine
+brine-math	brine-math-002	brine ratio for turkey
+dough-rise	dough-rise-001	track my sourdough proof stages
+dough-rise	dough-rise-002	when to punch down bread dough
+sourdough-feed	sourdough-feed-001	reminder to feed my sourdough
+sourdough-feed	sourdough-feed-002	track sourdough feeding times
+pizza-dough	pizza-dough-001	pasta dough for six servings
+pizza-dough	pizza-dough-002	scale my bread dough by loaves
+rice-ratio	rice-ratio-001	rice portions for four people
+rice-ratio	rice-ratio-002	water amount for two cups rice
+mise-list	mise-list-001	list prep steps for baking bread
+mise-list	mise-list-002	make my morning routine checklist
+leftover-plan	leftover-plan-001	use up leftover ingredients tonight
+leftover-plan	leftover-plan-002	meal ideas from what is in fridge
+can-math	can-math-001	scale cake for smaller tin
+can-math	can-math-002	change recipe to square tin
+oven-swap	oven-swap-001	convert cup measurements to grams
+oven-swap	oven-swap-002	convert celsius to fahrenheit quickly
+fridge-inventory	fridge-inventory-001	track pantry shelf life dates
+fridge-inventory	fridge-inventory-002	log freezer meals and use by days
+pantry-stock	pantry-stock-001	track which spices are running low
+pantry-stock	pantry-stock-002	log freezer food amounts left
+shopping-walk	shopping-walk-001	plan my errand walking route
+shopping-walk	shopping-walk-002	sort pharmacy stops by aisle
+tip-percent	tip-percent-001	split the tip three ways
+tip-percent	tip-percent-002	tip fifteen percent on a meal
+split-tax	split-tax-001	split dinner bill with tip
+split-tax	split-tax-002	divide hotel room cost with fees
+cash-count	cash-count-001	count money in my purse
+cash-count	cash-count-002	total bills in my wallet
+petty-cash	petty-cash-001	track office coffee fund spending
+petty-cash	petty-cash-002	record cash box withdrawals and deposits
+savings-roundup	savings-roundup-001	round up coffee purchases to savings
+savings-roundup	savings-roundup-002	save spare change from gas station buys
+debt-snowball	debt-snowball-001	sort my bills smallest to largest
+debt-snowball	debt-snowball-002	pay off tiny debts first plan
+bill-reminder	bill-reminder-001	what subscriptions renew this week
+bill-reminder	bill-reminder-002	alert me before rent is due
+meter-read	meter-read-001	track my water meter usage
+meter-read	meter-read-002	record electricity meter each week
+fuel-mpg	fuel-mpg-001	track my gas mileage
+fuel-mpg	fuel-mpg-002	work out my mpg
+toll-tally	toll-tally-001	tally bridge tolls this week
+toll-tally	toll-tally-002	log parking meters paid
+commute-cost	commute-cost-001	cost of my daily commute
+commute-cost	commute-cost-002	weekly commute spending estimate
+tip-jar-split	tip-jar-split-001	divide pooled tips by shift hours
+tip-jar-split	tip-jar-split-002	split tip money among staff by time
+gift-wrap-list	gift-wrap-list-001	track which gifts are wrapped
+gift-wrap-list	gift-wrap-list-002	who i still need gifts for
+card-list	card-list-001	who gets a valentine this year
+card-list	card-list-002	make my holiday card list
+thankyou-list	thankyou-list-001	track thank you notes i owe
+thankyou-list	thankyou-list-002	who i still need to thank
+chore-rotation	chore-rotation-001	rotate dishes duty this week
+chore-rotation	chore-rotation-002	who is on laundry today
+bin-day	bin-day-001	which recycling bin goes out tonight
+bin-day	bin-day-002	when to put the green bin out
+plant-water-log	plant-water-log-001	when did i last water each plant
+plant-water-log	plant-water-log-002	track my succulent watering schedule
+repot-schedule	repot-schedule-001	track when to repot my succulents
+repot-schedule	repot-schedule-002	remind me to repot seedlings
+weed-plan	weed-plan-001	schedule my weeding days
+weed-plan	weed-plan-002	plan weed pulling rounds
+prune-calendar	prune-calendar-001	when to trim hedges
+prune-calendar	prune-calendar-002	track my hedge cutting days
+lawn-height	lawn-height-001	track grass cutting schedule
+lawn-height	lawn-height-002	remember hedge trim dates
+seed-chit	seed-chit-001	track my sprouting avocado pits
+seed-chit	seed-chit-002	log发芽 potato eyes count
+paint-quantity	paint-quantity-001	paint needed for three rooms
+paint-quantity	paint-quantity-002	gallons for one coat ceiling
+wallpaper-rolls	wallpaper-rolls-001	wallpaper rolls for bedroom walls
+wallpaper-rolls	wallpaper-rolls-002	how many rolls to paper hallway
+tile-count	tile-count-001	wallpaper rolls needed for a room
+tile-count	tile-count-002	flooring planks count with waste
+drill-depth	drill-depth-001	how deep for wall anchors
+drill-depth	drill-depth-002	drill depth for concrete bolts
+hook-weight	hook-weight-001	how much can this coat hook hold
+hook-weight	hook-weight-002	safe weight for ceiling hook
+sanding-steps	sanding-steps-001	sanding steps for pine furniture
+sanding-steps	sanding-steps-002	grit order for finishing maple
+glue-cure	glue-cure-001	how long resin to cure
+glue-cure	glue-cure-002	time my epoxy stages
+wood-moisture	wood-moisture-001	check firewood moisture before burning
+wood-moisture	wood-moisture-002	track lumber moisture after drying
+yarn-yardage	yarn-yardage-001	yarn needed for a blanket
+yarn-yardage	yarn-yardage-002	calculate yarn from gauge square
+knit-gauge	knit-gauge-001	resize crochet pattern for my tension
+knit-gauge	knit-gauge-002	convert blanket pattern to chunky yarn
+stretch-break	stretch-break-001	nudge me to stand up every 30 minutes
+stretch-break	stretch-break-002	timer for quick desk stretches
+recipe-halve	recipe-halve-001	halve cake recipe amounts
+recipe-halve	recipe-halve-002	split soup recipe for two
+pan-size	pan-size-001	convert round cake tin to loaf pan
+pan-size	pan-size-002	scale cupcake batch down to mini muffins
+sauce-thicken	sauce-thicken-001	thicken sauce with arrowroot powder
+sauce-thicken	sauce-thicken-002	how much flour for thin sauce
+meat-rest	meat-rest-001	time resting a whole chicken
+meat-rest	meat-rest-002	rest timer for two racks of ribs
+pickle-brine	pickle-brine-001	make brine for carrots
+pickle-brine	pickle-brine-002	salt ratio for pickled onions
+coffee-ratio-water	coffee-ratio-water-001	scale water to tea leaves
+coffee-ratio-water	coffee-ratio-water-002	adjust for four cups
+tea-steep	tea-steep-001	white tea two minutes timer
+tea-steep	tea-steep-002	black tea four minute steep
+hydration-goal	hydration-goal-001	track cups of tea against daily goal
+hydration-goal	hydration-goal-002	add one serving of fruit each day
+stretch-hold	stretch-hold-001	hold forty five seconds hip flexor
+stretch-hold	stretch-hold-002	time twenty seconds shoulder stretch
+sprint-intervals	sprint-intervals-001	ten rounds twenty seconds on
+sprint-intervals	sprint-intervals-002	begin interval timer forty on twenty off
+steps-convert	steps-convert-001	how many miles is twelve thousand steps
+steps-convert	steps-convert-002	steps to minutes walking calculator
+heart-rate-zone	heart-rate-zone-001	find my cardio zone
+heart-rate-zone	heart-rate-zone-002	heart rate zones for running
+plate-weight	plate-weight-001	how much am i lifting
+plate-weight	plate-weight-002	add up the plates
+pace-split	pace-split-001	5k in under 25 minutes
+pace-split	pace-split-002	marathon in four hours
+swim-pace	swim-pace-001	pace for 400 metres freestyle
+swim-pace	swim-pace-002	split my open water swim
+hike-pack	hike-pack-001	add sleeping bag one kilo
+hike-pack	hike-pack-002	show total pack weight
+water-boil	water-boil-001	boil at five thousand feet
+water-boil	water-boil-002	cooking time at high altitude
+med-dose-split	med-dose-split-001	split four doses today
+med-dose-split	med-dose-split-002	times for three daily
+pill-refill	pill-refill-001	how many doses left in inhaler
+pill-refill	pill-refill-002	when to reorder vitamin gummies
+symptom-streak	symptom-streak-001	log back pain today
+symptom-streak	symptom-streak-002	days since cough started
+stretch-total	stretch-total-001	log five minutes stretching
+stretch-total	stretch-total-002	track yoga minutes this week
+coin-jar-total	coin-jar-total-001	add three of quarters
+coin-jar-total	coin-jar-total-002	total piggy bank amount
+savings-per-week	savings-per-week-001	save two thousand by december
+savings-per-week	savings-per-week-002	how much weekly to reach my goal
+price-per-unit	price-per-unit-001	compare price per sheet paper towels
+price-per-unit	price-per-unit-002	which cereal box is cheaper per ounce
+tip-round	tip-round-001	round up with service charge
+tip-round	tip-round-002	split rounded bill three ways
+cash-back-split	cash-back-split-001	split rent with cash back
+cash-back-split	cash-back-split-002	who pays what for dinner
+fuel-split	fuel-split-001	split cab fare four ways
+fuel-split	fuel-split-002	divide ferry ticket cost among six
+parking-cost	parking-cost-001	three days garage fees total
+parking-cost	parking-cost-002	weekend parking charges sum
+trip-days	trip-days-001	countdown to beach vacation days
+trip-days	trip-days-002	days left until moving day
+pack-check	pack-check-001	check camping gear before leaving
+pack-check	pack-check-002	did i pack the tent stakes
+layover-math	layover-math-001	fifty minute connection enough
+layover-math	layover-math-002	tight train transfer check
+time-zone-call	time-zone-call-001	best time to call someone in india
+time-zone-call	time-zone-call-002	when is it evening in london
+reading-sessions	reading-sessions-001	track minutes reading each night
+reading-sessions	reading-sessions-002	how many pages until chapter ends
+study-chunks	study-chunks-001	break my notes into 20 minute chunks
+study-chunks	study-chunks-002	plan reading by page count per day
+vocab-review	vocab-review-001	quiz me on five spanish words
+vocab-review	vocab-review-002	schedule my kanji reviews
+spell-check-drill	spell-check-drill-001	practice my weekly spelling words
+spell-check-drill	spell-check-drill-002	drill twenty hard vocabulary words
+piano-drill	piano-drill-001	five minutes left hand drill
+piano-drill	piano-drill-002	begin arpeggio practice slow
+drum-tempo	drum-tempo-001	start at sixty seconds rest; cut ten each set
+drum-tempo	drum-tempo-002	begin at hundred beats; add two per lap
+chord-change	chord-change-001	count my chord changes per minute
+chord-change	chord-change-002	track chord changes every minute
+draw-poses	draw-poses-001	start sixty second poses
+draw-poses	draw-poses-002	five poses timed
+yarn-substitute	yarn-substitute-001	convert sport weight to bulky
+yarn-substitute	yarn-substitute-002	yarn amount for a blanket
+seam-allowance	seam-allowance-001	add seam allowance to quilt pieces
+seam-allowance	seam-allowance-002	adjust seam allowance for stretch fabric
+soil-mix	soil-mix-001	two parts compost one perlite for seedlings
+soil-mix	soil-mix-002	how much mix for ten pots
+fertilizer-dose	fertilizer-dose-001	mix plant food for five litres
+fertilizer-dose	fertilizer-dose-002	fertiliser dose for my watering can
+seed-spacing	seed-spacing-001	bulbs per metre in my border
+seed-spacing	seed-spacing-002	how many potatoes in this bed
+fence-length	fence-length-001	deck boards for twelve feet
+fence-length	fence-length-002	pickets for thirty metres
+paint-coats	paint-coats-001	paint estimate for hallway walls
+paint-coats	paint-coats-002	how many gallons for three coats
+tile-layout	tile-layout-001	tiles for a bathroom floor
+tile-layout	tile-layout-002	how many tiles for kitchen
+screw-count	screw-count-001	nails for a shed build
+screw-count	screw-count-002	bolts for a deck frame
+shelf-load	shelf-load-001	weight on a wall bracket
+shelf-load	shelf-load-002	how much a shelf can hold
+dog-walk-time	dog-walk-time-001	plan a walk around my meetings
+dog-walk-time	dog-walk-time-002	fit a quick walk before lunch
+pet-water	pet-water-001	remind me to refill dog bowl
+pet-water	pet-water-002	when to change cat water
+plant-rotate	plant-rotate-001	remind me to turn succulents
+plant-rotate	plant-rotate-002	rotate houseplants weekly reminder
+mending-list	mending-list-001	add broken zipper jacket to repairs
+mending-list	mending-list-002	what clothes need fixing
+battery-check	battery-check-001	track carbon monoxide detector battery
+battery-check	battery-check-002	when to change doorbell battery
+chore-dice	chore-dice-001	spin the wheel for housework
+chore-dice	chore-dice-002	random cleaning task picker
+family-car-plan	family-car-plan-001	who needs the car tomorrow
+family-car-plan	family-car-plan-002	plan weekend car schedule
+word-rhyme	word-rhyme-001	rhymes for blue
+word-rhyme	word-rhyme-002	words that rhyme with moon
+story-prompt	story-prompt-001	give me a random story starter
+story-prompt	story-prompt-002	spin a story idea for me
+pill-split	pill-split-001	divide my vitamins into morning and evening
+pill-split	pill-split-002	spread my supplements across the day
+insulin-carb-match	insulin-carb-match-001	count carbs for breakfast
+insulin-carb-match	insulin-carb-match-002	carbs in my dinner tonight
+vision-test	vision-test-001	test right eye with phone light
+vision-test	vision-test-002	timed eye cover reading check
+hearing-sweep	hearing-sweep-001	check my hearing with rising beeps
+hearing-sweep	hearing-sweep-002	test how high i can hear
+posture-reset	posture-reset-001	buzz me when i slouch at my desk
+posture-reset	posture-reset-002	stand up straight reminder every 30 minutes
+stand-reminder	stand-reminder-001	vibrate after sitting too long
+stand-reminder	stand-reminder-002	remind me to stand up often
+grip-reset	grip-reset-001	count twenty grip squeezes
+grip-reset	grip-reset-002	start finger rehab squeeze sets
+ankle-reps	ankle-reps-001	track ankle rotations right foot
+ankle-reps	ankle-reps-002	count ankle reps per day
+knee-drill	knee-drill-001	count arm raises per side
+knee-drill	knee-drill-002	track shoulder lifts left and right
+nose-breath	nose-breath-001	start alternate nostril breathing timer
+nose-breath	nose-breath-002	begin left right nostril breath count
+cold-shower	cold-shower-001	time my cold plunge session
+cold-shower	cold-shower-002	track cold bath duration daily
+sun-minute	sun-minute-001	track daily rain minutes
+sun-minute	sun-minute-002	log weekly reading minutes
+salt-log	salt-log-001	track sodium from canned soup
+salt-log	salt-log-002	how much salt in takeaway
+sugar-cube	sugar-cube-001	convert sugar grams into sugar cubes
+sugar-cube	sugar-cube-002	how many sugar cubes did i eat
+fiber-count	fiber-count-001	track fiber from vegetables today
+fiber-count	fiber-count-002	fiber left after breakfast
+plate-balance	plate-balance-001	check breakfast plate balance
+plate-balance	plate-balance-002	is my snack plate balanced
+chew-count	chew-count-001	count my sips of water
+chew-count	chew-count-002	track my blinks per minute
+leftover-label	leftover-label-001	label leftover soup date
+leftover-label	leftover-label-002	which leftovers go bad first
+freezer-rotation	freezer-rotation-001	add leftover soup to freezer
+freezer-rotation	freezer-rotation-002	which frozen meal expires first
+spice-freshness	spice-freshness-001	track spice jar open dates
+spice-freshness	spice-freshness-002	alert me when dried herbs expire
+knife-sharp	knife-sharp-001	track guitar string changes per string
+knife-sharp	knife-sharp-002	count laps swimming each stroke
+pan-preheat	pan-preheat-001	warm pan on medium heat
+pan-preheat	pan-preheat-002	time pan heating on low
+rest-meat	rest-meat-001	rest the turkey after roasting
+rest-meat	rest-meat-002	time resting for grilled chicken
+pet-water-refill	pet-water-refill-001	track dog water bowl refills
+pet-water-refill	pet-water-refill-002	remind me to refill pet bowl
+litter-schedule	litter-schedule-001	remind me to change cat litter
+litter-schedule	litter-schedule-002	litter box cleaning schedule
+nail-trim-pet	nail-trim-pet-001	track when bunny nails trimmed
+nail-trim-pet	nail-trim-pet-002	log parrot beak trim dates
+harness-check	harness-check-001	check my hike gear list
+harness-check	harness-check-002	bike ride safety check
+walk-route-pick	walk-route-pick-001	choose a park run route by distance
+walk-route-pick	walk-route-pick-002	pick a bike loop by hilliness
+fish-tank-check	fish-tank-check-001	track tank ph level
+fish-tank-check	fish-tank-check-002	remind when filter needs cleaning
+plant-pest-scan	plant-pest-scan-001	remind me to check leaves
+plant-pest-scan	plant-pest-scan-002	schedule weekly pest checks
+rain-barrel	rain-barrel-001	check rain barrel water level
+rain-barrel	rain-barrel-002	how full is my barrel
+seed-germinate	seed-germinate-001	track pepper seeds planted to sprout
+seed-germinate	seed-germinate-002	count days from planting to first sprout
+bulb-planting	bulb-planting-001	space hyacinth bulbs
+bulb-planting	bulb-planting-002	how deep plant alliums
+succulent-rotate	succulent-rotate-001	when to turn my cactus
+succulent-rotate	succulent-rotate-002	succulent rotation schedule reminder
+mow-stripe	mow-stripe-001	map my lawn mowing stripes
+mow-stripe	mow-stripe-002	stripe pattern for mowing the yard
+gutter-leaf	gutter-leaf-001	remind me to scoop gutters
+gutter-leaf	gutter-leaf-002	when gutters need clearing
+smoke-alarm	smoke-alarm-001	track smoke detector test days
+smoke-alarm	smoke-alarm-002	when to replace alarm batteries
+radiator-bleed	radiator-bleed-001	track which radiator needs bleeding
+radiator-bleed	radiator-bleed-002	autumn reminder for each radiator
+filter-change	filter-change-001	track fridge water filter replacement
+filter-change	filter-change-002	log air purifier filter swap
+bulb-replace	bulb-replace-001	track burned bulbs in hallway
+bulb-replace	bulb-replace-002	count spare bulbs in garage
+paint-touchup	paint-touchup-001	track leftover stain cans per room
+paint-touchup	paint-touchup-002	note fence paint color and year
+key-hide	key-hide-001	track hidden spare key spot
+key-hide	key-hide-002	remember where spare key is
+card-gift-tally	card-gift-tally-001	track birthday cards mailed out
+card-gift-tally	card-gift-tally-002	who still owes a thank you note
+host-gift	host-gift-001	host gift for housewarming
+host-gift	host-gift-002	find thank you gift ideas
+potluck-dish	potluck-dish-001	pick dessert for bake sale
+potluck-dish	potluck-dish-002	claim side dish for cookout
+seat-plan-fam	seat-plan-fam-001	seat cousins at wedding table
+seat-plan-fam	seat-plan-fam-002	plan thanksgiving seating no arguments
+toy-rotation	toy-rotation-001	swap toy bins every sunday
+toy-rotation	toy-rotation-002	tell me what toys to switch
+kids-countdown	kids-countdown-001	count sleeps until my birthday
+kids-countdown	kids-countdown-002	days left till our holiday
+uniform-plan	uniform-plan-001	plan my outfit for the week
+uniform-plan	uniform-plan-002	pick clothes for each school day
+packed-lunch	packed-lunch-001	make a school lunch tray
+packed-lunch	packed-lunch-002	choose dinner foods for kids
+car-trip-plates	car-trip-plates-001	spot out of state plates
+car-trip-plates	car-trip-plates-002	track yellow car sightings
+road-sign-bingo	road-sign-bingo-001	spot animals bingo on a drive
+road-sign-bingo	road-sign-bingo-002	tick off road signs on a trip
+hotel-tip-cash	hotel-tip-cash-001	tip per night hotel stay
+hotel-tip-cash	hotel-tip-cash-002	split hotel tips roommates
+currency-coin	currency-coin-001	add japanese yen coins
+currency-coin	currency-coin-002	total my british coins
+phrase-tone	phrase-tone-001	practise apology tone drills
+phrase-tone	phrase-tone-002	drill friendly greeting phrases
+dice-word	dice-word-001	roll letter tiles to spell words
+dice-word	dice-word-002	add each word to the pot
+shadow-chess	shadow-chess-001	shadow checkers against my last move
+shadow-chess	shadow-chess-002	solo chess practice mirror game
+chord-progression	chord-progression-001	chords for a two five one
+chord-progression	chord-progression-002	make a sad chord progression
+beat-count	beat-count-001	count beats at one twenty
+beat-count	beat-count-002	count beats in six eight time
+dog-poop-log	dog-poop-log-001	track cat litter box visits daily
+dog-poop-log	dog-poop-log-002	log puppy potty accidents today
+kegel-timer	kegel-timer-001	guide me through kegel exercises
+kegel-timer	kegel-timer-002	time my pelvic floor holds

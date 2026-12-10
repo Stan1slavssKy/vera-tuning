@@ -37,7 +37,7 @@ const {compositionFromJson, composeFrom} = loadVera('VeraComposition')
 const {writtenSectionAt} = loadVera('agent/AgentSectionEdit')
 const {collapseState, fillState} = loadVera('LocalPassthrough')
 // The program with a section put in, as new-sections.js makes it.
-const withSection = eval('(' + fs.readFileSync(path.join(__dirname, 'new-sections.js'), 'utf8').match(/function withSection[\s\S]*?\n}\n/)[0].trim() + ')')
+const withSection = require('./with-section').make(loadVera)
 const I = loadVera('VeraInterpreter')
 const U = loadVera('VeraUi')
 
