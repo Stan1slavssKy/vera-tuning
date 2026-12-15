@@ -1,0 +1,497 @@
+import argparse
+import gzip
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = 'c10f853185664063b2546019de18e491db9ba3cc'
+TRAIN = 'language/train.jsonl.gz'
+FROZEN = (
+    'language/validation.jsonl.gz', 'language/test.jsonl.gz',
+    'eval/language.jsonl.gz', 'eval/phone.jsonl.gz', 'request-index.json',
+)
+SPLITS = 'splits.json'
+PILOT = 'tools/v4-synthetic.js'
+BEHAVIOR = 'eval/one-shot-behavior.js'
+TEMPLATE = 'train/qwen3.5-chat-template.jinja'
+REVIEW_FIXES = 'review/answer-fixes.jsonl'
+PROGRAM = '\n\nThe program so far, which the section joins (do not repeat it):\n'
+FOUND = '\n\nPhone functions found'
+VIEW = re.compile(r'<view>(.*?)</view>', re.S)
+CANNOT = re.compile(r'<cannot\s+need="(.*?)"\s*>(.*?)</cannot>', re.S)
+PHONE = re.compile(r'(?:sdk|intent)\.call\(\s*"(?!Vera\.Ask\.)([^"]+)"')
+RARE = 10
+FIRST_CALL_CAP = 54
+VERIFIED_CONTEXT = {
+    '34f2df133d1606b1d4deeaeca4e7c50317aa6412967fa3139552a1f09c0ba612':
+        'Interest saved is already computed and displayed by the base plan comparison.',
+    'ac10c84f99f5846815152a55cd82dd532f6d860b723eafc450df1839e5cdff72':
+        'The base settings already edit the same hourly rate, overtime threshold, and multiplier.',
+    '5d4dad2dabeaf0e78f4b12ab68d4e3d8cd917564b56e6aa697ca27a42309da06':
+        'Current run already displays the same c_currentRun count requested as Current streak.',
+    '0fffc38fcdae4f08dd734318445bf3bd63c48863ddcfd2dce89731b49e85e088':
+        'The same Still to cook construct already renders the same c_stillToCook result.',
+    '32fb5162b41f4036a994b1d6e05595ba80fc42a3004dc02a3f1ad04fe7b769ac':
+        'The base Split by Nights section already renders the requested Your share, with the same calculation.',
+}
+Data = dict
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def canonical(data):
+    return json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+
+
+def json_file(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+
+
+def committed(path):
+    return subprocess.check_output(['git', 'show', f'{BASE}:{path}'], cwd=ROOT)
+
+
+@dataclass
+class Row:
+    line: int
+    raw: bytes
+    data: Data
+
+    @property
+    def m(self):
+        return self.data['metadata']
+
+    @property
+    def answer(self):
+        return self.data['messages'][-1].get('content') or ''
+
+    @property
+    def user(self):
+        return self.data['messages'][1].get('content') or ''
+
+    @property
+    def program(self):
+        return self.user.partition(PROGRAM)[2]
+
+    @property
+    def first_section(self):
+        return self.m['task'] == 'section' and self.m['turn'] == 'first'
+
+    @property
+    def generated(self):
+        return self.m.get('source') == 'new-section'
+
+    @property
+    def repaired(self):
+        return self.m.get('repaired', False)
+
+    @property
+    def calls(self):
+        return tuple(dict.fromkeys(PHONE.findall(self.answer)))
+
+    @property
+    def digest(self):
+        return sha(self.raw)
+
+    @property
+    def task_turn(self):
+        return f"{self.m['task']} {self.m['turn']}"
+
+
+def read_rows(data):
+    return [Row(i, line, json.loads(line)) for i, line in enumerate(gzip.decompress(data).splitlines(keepends=True), 1)]
+
+
+def normalize(text):
+    return ' '.join(text.split())
+
+
+def copied_view(row):
+    view = VIEW.search(row.answer)
+    if view and len(view[1].strip()) >= 80 and normalize(view[1]) in normalize(row.program):
+        return len(view[1].strip())
+    return None
+
+
+def review_key(m):
+    return (m.get('run'), m['label'], m['task'], m['turn'], tuple(m.get('needs') or ()))
+
+
+def duplicate_cannot(row):
+    tags = list(CANNOT.finditer(row.answer))
+    require(set(t[1] for t in tags) == set(row.m['declined']), f'Declined needs mismatch: train line {row.line}')
+    kept = {tag[1]: tag.start() for tag in tags}
+    repeated = [tag for tag in tags if kept[tag[1]] != tag.start()]
+    if not repeated:
+        return row.answer, 0
+    answer = row.answer
+    for tag in reversed(repeated):
+        end = tag.end()
+        if answer[end:end + 1] == '\n':
+            end += 1
+        answer = answer[:tag.start()] + answer[end:]
+    require([t[1] for t in CANNOT.finditer(answer)] == row.m['declined'], f'Decline order mismatch: train line {row.line}')
+    return answer, len(repeated)
+
+
+def replace_answer(row, answer):
+    messages = row.data['messages']
+    data = dict(row.data, messages=messages[:-1] + [dict(messages[-1], content=answer)])
+    return Row(row.line, (json.dumps(data, ensure_ascii=False) + '\n').encode(), data)
+
+
+class Overlay:
+    def __init__(self, rows, reviewed):
+        self.rows = {r.line: r for r in rows}
+        self.reviewed = reviewed
+        self.actions = []
+
+    def record(self, row, action, reason, evidence, output=None):
+        self.actions.append(dict(
+            baseline_line=row.line, baseline_sha256=row.digest, run=row.m.get('run'), label=row.m['label'],
+            family=row.m['family'], task_turn=row.task_turn, repaired=row.repaired, action=action, reason=reason,
+            evidence=evidence, **({'output_sha256': output.digest} if output is not None else {}),
+        ))
+        if output is None:
+            del self.rows[row.line]
+        else:
+            self.rows[row.line] = output
+
+    def fix_defects(self):
+        matched = set()
+        for row in list(self.rows.values()):
+            if row.generated and row.first_section:
+                require(bool(row.program), f'No program boundary: train line {row.line}')
+                copied = copied_view(row)
+                if copied:
+                    self.record(row, 'drop', 'complete_view_in_context', {'view_characters': copied})
+                    continue
+                if row.digest in VERIFIED_CONTEXT:
+                    matched.add(row.digest)
+                    self.record(row, 'drop', 'requested_feature_already_in_context', VERIFIED_CONTEXT[row.digest])
+                    continue
+            if row.first_section and row.repaired and re.search(r'<cannot\b', row.answer):
+                require('refusal read' not in row.m['checks'], f'Reviewed first-turn refusal: train line {row.line}')
+                self.record(row, 'drop', 'unreviewed_refusal_in_repaired_first',
+                            'Contains a refusal despite turn=first; no accepted refusal verdict is carried for this row.')
+            elif row.m['task'] == 'section' and row.m['turn'] == 'decline':
+                answer, removed = duplicate_cannot(row)
+                if removed:
+                    self.record(row, 'edit', 'duplicate_cannot', {'tags_removed': removed, 'kept': 'last per need'},
+                                replace_answer(row, answer))
+        require(matched == set(VERIFIED_CONTEXT), 'Missing manually verified contaminated rows')
+
+    def regularize(self):
+        rows = list(self.rows.values())
+        phone = phone_targets(rows)
+        families = Counter(r.m['family'] for r in rows)
+        topics = Counter(r.m['topic'] for r in rows if r.m.get('topic'))
+        no_call = Counter(r.m['family'] for r in rows if r.first_section and not r.calls)
+        first = first_targets(rows)
+
+        def can_trim(row):
+            m = row.m
+            return (row.first_section and families[m['family']] > RARE and review_key(m) not in self.reviewed
+                    and (not m.get('topic') or topics[m['topic']] > RARE)
+                    and (all(phone[t] > RARE for t in row.calls) if row.calls else no_call[m['family']] > RARE))
+
+        def trim(row, reason, evidence):
+            require(can_trim(row), f'Regularization would trim a protected row: {row.line}')
+            self.record(row, 'drop', reason, evidence)
+            families[row.m['family']] -= 1
+            if row.m.get('topic'):
+                topics[row.m['topic']] -= 1
+            phone.subtract(row.calls)
+            if row.calls:
+                first[row.calls[0]] -= 1
+            else:
+                no_call[row.m['family']] -= 1
+
+        by_context = defaultdict(list)
+        by_template = defaultdict(list)
+        for row in rows:
+            if not row.first_section or row.calls:
+                continue
+            m = row.m
+            if row.generated and row.repaired:
+                by_context[(m['run'], m['label'], sha(row.program.encode()))].append(row)
+            elif m.get('source') == 'template':
+                by_template[(m['family'], tuple(m.get('needs') or []), normalize(row.answer))].append(row)
+        for groups, reason in ((by_context, 'reconstructed_no_call_on_same_program'),
+                               (by_template, 'duplicate_template_in_family')):
+            for group in groups.values():
+                if len(group) < 2:
+                    continue
+                order = sorted(group, key=lambda row: (can_trim(row), row.digest, row.line))
+                for row in order[1:]:
+                    if can_trim(row):
+                        trim(row, reason, {'kept_baseline_line': order[0].line})
+
+        candidates = sorted((r for r in rows if r.first_section and r.repaired and r.calls),
+                            key=lambda r: (not r.generated, r.digest, r.line))
+        for row in candidates:
+            target = row.calls[0]
+            if first[target] > FIRST_CALL_CAP and can_trim(row):
+                trim(row, 'common_reconstructed_first_call', {'target': target, 'cap': FIRST_CALL_CAP})
+
+
+def first_targets(rows):
+    return Counter(r.calls[0] for r in rows if r.first_section and r.calls)
+
+
+def phone_targets(rows):
+    return Counter(target for r in rows if r.m['task'] == 'section' for target in r.calls)
+
+
+def summary(rows):
+    return dict(
+        examples=len(rows), families=len({r.m['family'] for r in rows}), task_turn=Counter(r.task_turn for r in rows),
+        first_sections=sum(r.first_section for r in rows),
+        reconstructed_first_sections=sum(r.first_section and r.repaired for r in rows),
+        generated_sections=sum(r.generated for r in rows),
+        phone_calling_first_sections=sum(r.first_section and bool(r.calls) for r in rows),
+        phone_calling_sections_with_lookup=sum(r.first_section and bool(r.calls) and FOUND in r.user for r in rows),
+        first_phone_targets=first_targets(rows), all_section_phone_targets=phone_targets(rows),
+        synthetic_added=sum(r.m.get('source') == 'synthetic-runtime' for r in rows),
+    )
+
+
+def validate_overlay(before, after, fixes):
+    require({r.m['family'] for r in before} == {r.m['family'] for r in after}, 'Lost a training family')
+    for subset in (lambda r: not r.first_section and r.m['turn'] != 'decline',
+                   lambda r: r.first_section and not r.repaired and not r.generated and r.m.get('source') != 'template'):
+        require([r.raw for r in before if subset(r)] == [r.raw for r in after if subset(r)], 'Unexpected row change')
+    require([r.data['messages'][:-1] for r in before if r.m['turn'] == 'decline']
+            == [r.data['messages'][:-1] for r in after if r.m['turn'] == 'decline'], 'Changed a decline prompt or count')
+    calls_before, calls_after = phone_targets(before), phone_targets(after)
+    require(all(calls_after[t] >= min(n, RARE) for t, n in calls_before.items()), 'Lost rare phone target support')
+    require({review_key(r.m): r.raw for r in before if review_key(r.m) in fixes}
+            == {review_key(r.m): r.raw for r in after if review_key(r.m) in fixes}, 'Changed a reviewed answer fix')
+    require(all(not (r.generated and r.first_section and copied_view(r)) for r in after), 'Copied view still in train')
+    require(all(not (r.first_section and re.search(r'<cannot\b', r.answer)) for r in after), 'Unlabelled refusal still in train')
+    require(all(duplicate_cannot(r)[1] == 0 for r in after if r.m['turn'] == 'decline'), 'Duplicate refusal still in train')
+
+
+def stats_for(new, held, baseline):
+    splits = {'train': new, 'validation': held[FROZEN[0]], 'test': held[FROZEN[1]]}
+    by_task = defaultdict(dict)
+    for split, rows in splits.items():
+        for key, count in Counter(r.task_turn for r in rows).items():
+            by_task[key][split] = count
+    phone_by_split = {split: summary(rows)['phone_calling_sections_with_lookup'] for split, rows in splits.items()}
+    return dict(
+        examples={split: len(rows) for split, rows in splits.items()}, byTask=by_task,
+        eval=baseline['eval'], eval_phone=baseline['eval_phone'],
+        phone_calling_sections=phone_by_split, phone_functions_train=first_targets(new),
+        max_len=baseline['max_len'], app_commit=baseline['app_commit'], rag_version=baseline['rag_version'],
+        runs=baseline['runs'],
+    )
+
+
+def train_bucket(family):
+    return int(sha(family.encode())[:8], 16) % 1000
+
+
+def add_pilot(args, env, index, overlay, original, held, assignment, baseline):
+    node = shutil.which('node')
+    require(node is not None, 'Node.js is required to verify synthetic sections')
+    payload = json.loads(subprocess.check_output([node, str(ROOT / PILOT), str(args.harness.resolve())],
+                                                input=index, cwd=ROOT, env=env))
+    require(0 < len(payload) <= 8, 'Expected a modest synthetic pilot')
+    seen_rows = [*original, *(r for rows in held.values() for r in rows)]
+
+    def norm(text):
+        return normalize(text).casefold()
+
+    prompts = {norm(r.user.splitlines()[0]) for r in seen_rows if r.user}
+    needs = {norm(n) for r in seen_rows for n in r.m.get('needs') or []}
+    answers = {normalize(r.answer) for r in seen_rows}
+    programs = {normalize(r.program) for r in seen_rows if r.program}
+    labels = {r.m['label'] for r in seen_rows}
+    signatures = {r.data['messages'][0]['content'] for r in original if r.first_section}
+    additions = {}
+    result = []
+    records = []
+    for i, item in enumerate(payload, len(original) + 1):
+        data = item['row']
+        row = Row(i, (json.dumps(data, ensure_ascii=False) + '\n').encode(), data)
+        family = row.m['family']
+        bucket = train_bucket(family)
+        require(re.fullmatch(r'[a-z]+(?:-[a-z]+)+', family) and family not in assignment and family not in additions
+                and bucket < 800, f'Not a new train family: {family}')
+        require(row.m['label'] not in labels and row.m['split'] == 'train' and row.m['role'] == 'language' and row.first_section
+                and row.m['source'] == 'synthetic-runtime' and not row.repaired, f'Unexpected pilot row: {family}')
+        require(row.data['messages'][0]['content'] in signatures and row.m['rag_version'] == baseline['rag_version']
+                and row.m['app_commit'] == baseline['app_commit'] and not row.m['signatures_missed'], f'Prompt contract mismatch: {family}')
+        require(row.program and sha(row.program.encode()) == item['verification']['base_sha256'] and not copied_view(row)
+                and not row.calls and '<cannot' not in row.answer, f'Unverified section behavior: {family}')
+        prompt = norm(row.user.splitlines()[0])
+        row_needs = {norm(n) for n in row.m['needs']}
+        require(prompt not in prompts and not row_needs.intersection(needs) and normalize(row.answer) not in answers
+                and normalize(row.program) not in programs, f'Duplicate synthetic content: {family}')
+        prompts.add(prompt)
+        needs.update(row_needs)
+        answers.add(normalize(row.answer))
+        programs.add(normalize(row.program))
+        additions[family] = 'train'
+        result.append(row)
+        records.append(dict(item['verification'], row_sha256=row.digest, output_line=len(overlay) + len(result), split_bucket=bucket))
+    tokenizer_code = '''
+import json, sys
+from pathlib import Path
+from transformers import AutoTokenizer
+sys.path.insert(0, str(Path.cwd() / 'train'))
+from prepare import render
+model, template = sys.argv[1:]
+tok = AutoTokenizer.from_pretrained(model, local_files_only=True)
+tok.chat_template = Path(template).read_text(encoding='utf-8')
+assert tok.eos_token == '<|im_end|>'
+print(json.dumps([[len(tok(s, add_special_tokens=False)['input_ids']) for s in render(tok, row)] for row in json.load(sys.stdin)]))
+'''
+    lengths = json.loads(subprocess.check_output(
+        [str(args.tokenizer_python.absolute()), '-B', '-c', tokenizer_code, str(args.model.resolve()), TEMPLATE],
+        input=json.dumps([r.data for r in result]).encode(), cwd=ROOT, env=env))
+    for record, (prompt_tokens, answer_tokens) in zip(records, lengths, strict=True):
+        require(prompt_tokens + answer_tokens <= baseline['max_len'], 'Synthetic example exceeds Qwen length limit')
+        record.update(prompt_tokens=prompt_tokens, answer_tokens=answer_tokens)
+    return result, records, additions
+
+
+def build(stage, args):
+    paths = (TRAIN, *FROZEN, SPLITS, 'stats.json')
+    inputs = {path: committed(f'data/v3/{path}') for path in paths}
+    fixes = committed(REVIEW_FIXES)
+    reviewed = {review_key(m) for m in map(json.loads, fixes.splitlines()) if m.get('role') == 'language' and m.get('needs')}
+    baseline = json.loads(inputs['stats.json'])
+    original = read_rows(inputs[TRAIN])
+    held = {path: read_rows(inputs[path]) for path in FROZEN if path.endswith('.gz')}
+    require(len(original) == baseline['examples']['train'], 'Baseline train count mismatch')
+    for path, rows in held.items():
+        split = Path(path).name.split('.')[0]
+        expected = (baseline['examples'][split] if path.startswith('language/') else
+                    baseline['eval']['examples'] if split == 'language' else sum(baseline['eval_phone'].values()))
+        require(len(rows) == expected, f'Baseline count mismatch: {path}')
+    require(all(r.m['task'] != 'widget' for rows in [original, *held.values()] for r in rows), 'Unexpected widget task')
+    assignment = json.loads(inputs[SPLITS])
+    require(all(assignment[r.m['family']] == r.m['split'] == 'train' for r in original), 'Invalid train ownership')
+    phone_pool = {canonical(r.data) for path in FROZEN[:2] for r in held[path]}
+    require(all(canonical(dict(r.data, metadata={k: v for k, v in r.m.items() if k != 'phone'})) in phone_pool
+                for r in held['eval/phone.jsonl.gz']), 'Phone eval row not in frozen validation or test')
+
+    overlay = Overlay(original, reviewed)
+    overlay.fix_defects()
+    overlay.regularize()
+    filtered = list(overlay.rows.values())
+    validate_overlay(original, filtered, reviewed)
+    env = dict(PATH=os.defpath, TZ='UTC', LC_ALL='C.UTF-8', HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1',
+               VERA_TYPESCRIPT_PATH=str(args.typescript.resolve()))
+    pilot, verification, additions = add_pilot(args, env, inputs['request-index.json'], filtered, original, held,
+                                                assignment, baseline)
+    final = filtered + pilot
+    for path in FROZEN:
+        dst = stage / path
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(inputs[path])
+    with (stage / TRAIN).open('wb') as out, gzip.GzipFile(filename='', mode='wb', fileobj=out, mtime=0) as archive:
+        for row in final:
+            archive.write(row.raw)
+    json_file(stage / SPLITS, {**assignment, **additions})
+    written_splits = json.loads((stage / SPLITS).read_bytes())
+    require({k: v for k, v in written_splits.items() if k not in additions} == assignment, 'Baseline split changed')
+    for path in FROZEN:
+        require((stage / path).read_bytes() == inputs[path], f'Frozen artifact differs: {path}')
+    require([r.raw for r in read_rows((stage / TRAIN).read_bytes())] == [r.raw for r in final], 'Train gzip round trip differs')
+    before, after = summary(original), summary(final)
+    actions = sorted(overlay.actions, key=lambda x: x['baseline_line'])
+    require(len(original) + len(pilot) - len(final) == sum(x['action'] == 'drop' for x in actions), 'Drop accounting mismatch')
+    stats = stats_for(final, held, baseline)
+    stats['dropped'] = Counter(x['reason'] for x in actions if x['action'] == 'drop')
+    stats['changed'] = Counter(x['reason'] for x in actions if x['action'] == 'edit')
+    stats['synthetic'] = dict(examples=len(pilot), families=len(additions),
+                              positive_fixtures=sum(len(r['fixtures']) for r in verification),
+                              disabled_control_checks=sum(len(r['disabled']) for r in verification),
+                              teacher_approval=False)
+    json_file(stage / 'stats.json', stats)
+    subprocess.run([sys.executable, '-B', str(ROOT / 'tools/check-data.py'), str(stage)], check=True, cwd=ROOT, env=env)
+    json_file(stage / 'manifest.json', dict(
+        schema=2, builder='tools/v4-language.py', builder_sha256=sha(Path(__file__).read_bytes()), baseline_commit=BASE,
+        input_sha256={**{f'data/v3/{p}': sha(data) for p, data in inputs.items()}, REVIEW_FIXES: sha(fixes),
+                      **{p: sha((ROOT / p).read_bytes()) for p in (PILOT, BEHAVIOR, TEMPLATE, 'tools/with-section.js', 'train/prepare.py')}},
+        output_sha256={p: sha((stage / p).read_bytes()) for p in paths}, frozen=list(FROZEN),
+        policy=dict(rare_support_floor=RARE, first_call_cap=FIRST_CALL_CAP, split_additions=additions,
+                    context='No credible clean preimage for confirmed contaminated rows; exclude, do not rewrite prompts.',
+                    refusal='Keep the last existing tag per need; no new verdict.'),
+        synthetic=dict(authoring='new hand-written bases, requests and answers; no teacher approval',
+                       verification='VERA first-attempt writer and phone renderer, app composition and exact prompt join; '
+                       'all positive fixtures must fail on the empty contribution',
+                       skipped='No SDK or partial-decline synthesis without a verified phone lookup context.',
+                       limitation='Offline behavior coverage only; model first-shot impact not measured.',
+                       tokenizer_sha256={p: sha((args.model / p).read_bytes()) for p in ('tokenizer.json', 'tokenizer_config.json')},
+                       rows=verification),
+        train_before=before, train_after=after, train_actions=actions,
+    ))
+
+
+def compare(expected, actual):
+    paths = {p.relative_to(expected) for p in expected.rglob('*') if p.is_file()}
+    seen = {p.relative_to(actual) for p in actual.rglob('*') if p.is_file()}
+    require(paths == seen, f'V4 output files differ: missing={sorted(paths - seen)}, extra={sorted(seen - paths)}')
+    for path in sorted(paths):
+        require((expected / path).read_bytes() == (actual / path).read_bytes(), f'V4 output differs: {path}')
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Build the deterministic train-only v4 overlay from committed v3.')
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument('--check', action='store_true', help='rebuild and compare without publishing')
+    action.add_argument('--replace', action='store_true', help='replace an existing build after validation')
+    parser.add_argument('--harness', type=Path, default=ROOT.parent / 'vera-v3-data/tools/vera-harness')
+    parser.add_argument('--typescript', type=Path, default=Path('/usr/share/nodejs/typescript'))
+    parser.add_argument('--model', type=Path, default=ROOT.parent / 'deal-llm-grammar-benchmark/.deps/hf-qwen2.5-coder-1.5b')
+    parser.add_argument('--tokenizer-python', type=Path, default=ROOT.parent / 'vera-tuning/.venv/bin/python')
+    args = parser.parse_args()
+    out = ROOT / 'data/v4'
+    if args.check and not out.is_dir():
+        parser.error('data/v4 is not materialized')
+    for key in ('harness', 'typescript', 'model', 'tokenizer_python'):
+        if not getattr(args, key).exists():
+            parser.error(f'provide an existing --{key.replace("_", "-")}')
+    with tempfile.TemporaryDirectory(prefix='.v4-build-', dir=out.parent) as temp:
+        stage = Path(temp) / 'v4'
+        stage.mkdir()
+        build(stage, args)
+        if args.check or (out.exists() and not args.replace):
+            compare(stage, out)
+            print('data/v4: byte-identical rebuild')
+        else:
+            previous = Path(temp) / 'previous'
+            if out.exists():
+                out.rename(previous)
+            try:
+                stage.rename(out)
+            except OSError:
+                if previous.exists():
+                    previous.rename(out)
+                raise
+            print('data/v4: checked and published')
+
+
+if __name__ == '__main__':
+    main()

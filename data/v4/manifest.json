@@ -1,0 +1,1695 @@
+{
+  "baseline_commit": "c10f853185664063b2546019de18e491db9ba3cc",
+  "builder": "tools/v4-language.py",
+  "builder_sha256": "4dc4d5853aa51208fcf1e16ecbde56ce7d21502306f76f02cb05d3143bd28986",
+  "frozen": [
+    "language/validation.jsonl.gz",
+    "language/test.jsonl.gz",
+    "eval/language.jsonl.gz",
+    "eval/phone.jsonl.gz",
+    "request-index.json"
+  ],
+  "input_sha256": {
+    "data/v3/eval/language.jsonl.gz": "4d3a0aabcb4a3be5b9617f31956d40a13bf2b769beb060472773466de77b7413",
+    "data/v3/eval/phone.jsonl.gz": "b6b2cb2ca9929cecb67ea1160a6c6af1d0674bc96aa39e5026456f30c50e15c7",
+    "data/v3/language/test.jsonl.gz": "c70723fa832b56038486dc02a3df152513464aeb4299fac66a3c431fb1104699",
+    "data/v3/language/train.jsonl.gz": "ed73051eb61111ad7a0981e5d2e1632c1b2620f5f60f1b09857314d72734aae2",
+    "data/v3/language/validation.jsonl.gz": "bcc527c6f41e89a5880d9e21d5c7b40daea189196f697c72974e4fbd25c0b018",
+    "data/v3/request-index.json": "5f88fc5813edb6e87e3161e531bebb6261b9a19d31137afad86e2e48822b212b",
+    "data/v3/splits.json": "4e41dd4868137e139bcc306d468b963e0e2a43541b2bab3e6409ee987c894d48",
+    "data/v3/stats.json": "b3e92a4d81dfe795de1461a9900c0515c1e72467d35f8b510d2e4e6e6fdea064",
+    "eval/one-shot-behavior.js": "5a966af84db5d70f51f3a30be15fa933d3a4336a3751fc60ee64b88cc394b5fc",
+    "review/answer-fixes.jsonl": "6b3e3776fea05a865f10dd9769cd4e29a15b11bbccea31cb8f04d04dceca4118",
+    "tools/v4-synthetic.js": "88b337aa4e7780b5d797f7ae8e408e9cd6cc2d9e7f84d9da8afcb04bff571ea8",
+    "tools/with-section.js": "731fab8511e38079d48e0d296f89aff8dd70406c13b6812f57f831a015aaa65d",
+    "train/prepare.py": "62b7971c76ab4fdbd16188eb73578c9cdac54bdf4991be44e7e3f547e6cb6d87",
+    "train/qwen3.5-chat-template.jinja": "91283b3c30a1acc99d0548c867ffb9a6ae73bbaf407d58222735c7a549c86d4d"
+  },
+  "output_sha256": {
+    "eval/language.jsonl.gz": "4d3a0aabcb4a3be5b9617f31956d40a13bf2b769beb060472773466de77b7413",
+    "eval/phone.jsonl.gz": "b6b2cb2ca9929cecb67ea1160a6c6af1d0674bc96aa39e5026456f30c50e15c7",
+    "language/test.jsonl.gz": "c70723fa832b56038486dc02a3df152513464aeb4299fac66a3c431fb1104699",
+    "language/train.jsonl.gz": "ad05ebccd372f486e0855debb2f0ac517efce04d99d131fdab57ea2b9a27a3a8",
+    "language/validation.jsonl.gz": "bcc527c6f41e89a5880d9e21d5c7b40daea189196f697c72974e4fbd25c0b018",
+    "request-index.json": "5f88fc5813edb6e87e3161e531bebb6261b9a19d31137afad86e2e48822b212b",
+    "splits.json": "16f22ba99084cc0c776133b9f1686aa41f3a365bdf5d7d6fd1dbc4102e42fb2f",
+    "stats.json": "71db58fa152296523d88f235e3a6b8cc3c60914df0d0810bc3d9bf9d3b96d363"
+  },
+  "policy": {
+    "context": "No credible clean preimage for confirmed contaminated rows; exclude, do not rewrite prompts.",
+    "first_call_cap": 54,
+    "rare_support_floor": 10,
+    "refusal": "Keep the last existing tag per need; no new verdict.",
+    "split_additions": {
+      "cyanotype-strip": "train",
+      "letterpress-lockup": "train",
+      "shadow-puppet-cues": "train",
+      "stained-glass-cutlist": "train"
+    }
+  },
+  "schema": 2,
+  "synthetic": {
+    "authoring": "new hand-written bases, requests and answers; no teacher approval",
+    "limitation": "Offline behavior coverage only; model first-shot impact not measured.",
+    "rows": [
+      {
+        "answer_tokens": 271,
+        "base_sha256": "33fda1b9b59b358ba3e5535e57e6af71484cdb4c32bc223aa0042aa1618927ad",
+        "composed_sha256": "1b27dd34d429900ae1c2a5f55249cc344e4914bc208df36e75156fb89aceb80e",
+        "disabled": [],
+        "exact_join_sha256": "bc4114afb1d66ef1abc05e1883b30f8f076a5a10afeceb98e60d1b03af1e6cf4",
+        "family": "letterpress-lockup",
+        "fixtures": [
+          {
+            "effects": [],
+            "notSee": [
+              "Locked: SOUTH STAR"
+            ],
+            "see": [
+              "Locked: NORTH STAR",
+              "SOUTH STAR",
+              "Brass chase"
+            ],
+            "steps": [
+              {
+                "select": "Chase name",
+                "value": "Brass chase"
+              },
+              {
+                "select": "Type proof",
+                "value": "  NORTH STAR  "
+              },
+              {
+                "select": "Lock proof"
+              },
+              {
+                "select": "Type proof",
+                "value": "SOUTH STAR"
+              }
+            ]
+          },
+          {
+            "effects": [],
+            "notSee": [
+              "Locked: First proof"
+            ],
+            "see": [
+              "No line locked",
+              "First proof"
+            ],
+            "steps": [
+              {
+                "select": "Type proof",
+                "value": "First proof"
+              },
+              {
+                "select": "Lock proof"
+              },
+              {
+                "select": "Clear lock"
+              }
+            ]
+          }
+        ],
+        "output_line": 6849,
+        "prompt_tokens": 1159,
+        "row_sha256": "56f27d76e1cfeff89df1e00ab888fa861489a5278bb644449661da7879ffe535",
+        "skill": "string input and snapshot/reset",
+        "split_bucket": 432
+      },
+      {
+        "answer_tokens": 289,
+        "base_sha256": "235c8346cf2d7877ac542ed13ce686865e06a3fc8b436c6f4ff774eb84e04a3e",
+        "composed_sha256": "86d09ad0cb64cc518203eb543e7097697fe10495684e6e7a78ccad405694c976",
+        "disabled": [],
+        "exact_join_sha256": "17d4da9c2d182868aee2c5bcdadf16717959bb6c0e8e9193240918aad7d01f87",
+        "family": "cyanotype-strip",
+        "fixtures": [
+          {
+            "effects": [],
+            "notSee": [
+              "Strip 5:",
+              "Strip 4: 62 s"
+            ],
+            "see": [
+              "Strip 1: 41 s",
+              "Strip 2: 55 s",
+              "Strip 3: 69 s",
+              "Strip 4: 83 s"
+            ],
+            "steps": [
+              {
+                "select": "Gap in seconds",
+                "value": 7
+              },
+              {
+                "select": "First exposure",
+                "value": 41
+              },
+              {
+                "select": "Double the gap",
+                "value": true
+              }
+            ]
+          },
+          {
+            "effects": [],
+            "notSee": [
+              "Strip 4: 72 s"
+            ],
+            "see": [
+              "Strip 1: 12 s",
+              "Strip 4: 42 s"
+            ],
+            "steps": [
+              {
+                "select": "Double the gap",
+                "value": true
+              },
+              {
+                "select": "Double the gap",
+                "value": false
+              },
+              {
+                "select": "First exposure",
+                "value": 12
+              }
+            ]
+          }
+        ],
+        "output_line": 6850,
+        "prompt_tokens": 1182,
+        "row_sha256": "044835ed21bb228d865102cc50844938ed1bb949d74a667d786b7845a070d83b",
+        "skill": "numeric input, boolean handler and derived view",
+        "split_bucket": 103
+      },
+      {
+        "answer_tokens": 481,
+        "base_sha256": "42d7b81708e30a4fb112aefc6715fb164fa450f2610dfc5c4558591913eee712",
+        "composed_sha256": "b214f5cfdcb8a471f0fca3de32b1f6e4fb7e9b494abe47eb83a686051bb3406b",
+        "disabled": [
+          {
+            "control": "Queue pane",
+            "steps": [
+              {
+                "select": "Pane label",
+                "value": "Amber"
+              },
+              {
+                "select": "Queue pane"
+              }
+            ]
+          }
+        ],
+        "exact_join_sha256": "e277b20680aa9afaeb845823df2f34239cb9956386b84ffdda79a8cb2c6d8cb0",
+        "family": "stained-glass-cutlist",
+        "fixtures": [
+          {
+            "effects": [],
+            "notSee": [
+              "Teal",
+              "Pieces still to cut: 10"
+            ],
+            "see": [
+              "Amber",
+              "Clear",
+              "Pieces still to cut: 5",
+              "Morning fanlight"
+            ],
+            "steps": [
+              {
+                "select": "Pattern name",
+                "value": "Morning fanlight"
+              },
+              {
+                "select": "Pane label",
+                "value": "Amber"
+              },
+              {
+                "select": "Piece count",
+                "value": 3
+              },
+              {
+                "select": "Queue pane"
+              },
+              {
+                "select": "Pane label",
+                "value": "Teal"
+              },
+              {
+                "select": "Piece count",
+                "value": 5
+              },
+              {
+                "select": "Queue pane"
+              },
+              {
+                "select": "Pane label",
+                "value": "Clear"
+              },
+              {
+                "select": "Piece count",
+                "value": 2
+              },
+              {
+                "select": "Queue pane"
+              },
+              {
+                "select": {
+                  "kind": "listitem",
+                  "text": "Teal"
+                }
+              }
+            ]
+          },
+          {
+            "effects": [],
+            "notSee": [
+              "Amber"
+            ],
+            "see": [
+              "Pieces still to cut: 0"
+            ],
+            "steps": [
+              {
+                "select": "Pane label",
+                "value": "Amber"
+              },
+              {
+                "select": "Piece count",
+                "value": 4
+              },
+              {
+                "select": "Queue pane"
+              },
+              {
+                "select": {
+                  "kind": "listitem",
+                  "text": "Amber"
+                }
+              }
+            ]
+          }
+        ],
+        "output_line": 6851,
+        "prompt_tokens": 1288,
+        "row_sha256": "d02dbfa49b3740481096f37b4de4395cd6aa74dbbbae7963e4ae0be3cdb4c46e",
+        "skill": "record array and indexed removal",
+        "split_bucket": 468
+      },
+      {
+        "answer_tokens": 299,
+        "base_sha256": "f2baeb0a41276969817f3ac29a076e4bb072a6ab392daedc07f4b54653596381",
+        "composed_sha256": "3bda3c1e5b07e9c4ee4d996a6dc9bc047b28f10f1160a74c93c9254a035c4714",
+        "disabled": [
+          {
+            "control": "Previous cue",
+            "steps": []
+          },
+          {
+            "control": "Next cue",
+            "steps": [
+              {
+                "select": "Next cue"
+              },
+              {
+                "select": "Next cue"
+              }
+            ]
+          }
+        ],
+        "exact_join_sha256": "d32c22fa3990b3851bd7f4a7e3c0b1c718f845fb134ebc1fb0deda710d606939",
+        "family": "shadow-puppet-cues",
+        "fixtures": [
+          {
+            "effects": [],
+            "notSee": [
+              "Fox crosses",
+              "Lantern up"
+            ],
+            "see": [
+              "Curtain down"
+            ],
+            "steps": [
+              {
+                "select": "Next cue"
+              },
+              {
+                "select": "Next cue"
+              }
+            ]
+          },
+          {
+            "effects": [],
+            "notSee": [
+              "Curtain down"
+            ],
+            "see": [
+              "Fox crosses",
+              "Blue silk"
+            ],
+            "steps": [
+              {
+                "select": "Stage note",
+                "value": "Blue silk"
+              },
+              {
+                "select": "Next cue"
+              },
+              {
+                "select": "Next cue"
+              },
+              {
+                "select": "Previous cue"
+              }
+            ]
+          },
+          {
+            "effects": [],
+            "notSee": [
+              "Fox crosses"
+            ],
+            "see": [
+              "Lantern up"
+            ],
+            "steps": [
+              {
+                "select": "Next cue"
+              },
+              {
+                "select": "First cue"
+              }
+            ]
+          }
+        ],
+        "output_line": 6852,
+        "prompt_tokens": 1142,
+        "row_sha256": "a2830f09c7361f57a58d6a3b1c3a87290192dbb320f79f9ba58a500ed5f83a7f",
+        "skill": "bounded state machine and conditional controls",
+        "split_bucket": 207
+      }
+    ],
+    "skipped": "No SDK or partial-decline synthesis without a verified phone lookup context.",
+    "tokenizer_sha256": {
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4"
+    },
+    "verification": "VERA first-attempt writer and phone renderer, app composition and exact prompt join; all positive fixtures must fail on the empty contribution"
+  },
+  "train_actions": [
+    {
+      "action": "edit",
+      "baseline_line": 1,
+      "baseline_sha256": "1d2eb3b78b0debcbf07a99c258809ac8016eac85a02b6e9f860623ed388930d2",
+      "evidence": {
+        "kept": "last per need",
+        "tags_removed": 1
+      },
+      "family": "phone-alarm",
+      "label": "phone-alarm-01",
+      "output_sha256": "48e9192bf3c7e16ded0a26fae2d24c971cd4a2865c41f3cf942e2632b40c3cc0",
+      "reason": "duplicate_cannot",
+      "repaired": true,
+      "run": "b03",
+      "task_turn": "section decline"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 311,
+      "baseline_sha256": "c66af25db4e02d7e544fe81237aeae122db237150b643211b5534875016fbadd",
+      "evidence": "Contains a refusal despite turn=first; no accepted refusal verdict is carried for this row.",
+      "family": "player-stats",
+      "label": "player-stats-010",
+      "reason": "unreviewed_refusal_in_repaired_first",
+      "repaired": true,
+      "run": "b07",
+      "task_turn": "section first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 397,
+      "baseline_sha256": "0b48de706deb14481e4443d55a20f1e39e9fe0d3ecb23dd8f156175495023185",
+      "evidence": {
+        "kept": "last per need",
+        "tags_removed": 1
+      },
+      "family": "guess-game",
+      "label": "guess-game-013",
+      "output_sha256": "a8fccb834c4af032b965e6490c960b4b92ddc5a97e16dadf88e845dcdc32bb6f",
+      "reason": "duplicate_cannot",
+      "repaired": true,
+      "run": "b08",
+      "task_turn": "section decline"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 462,
+      "baseline_sha256": "f15b36fe52d96c59517ba2af05a6ba9529cc4f3f022fdc87e88313623a5dc6c7",
+      "evidence": "Contains a refusal despite turn=first; no accepted refusal verdict is carried for this row.",
+      "family": "rotation",
+      "label": "rotation-013",
+      "reason": "unreviewed_refusal_in_repaired_first",
+      "repaired": true,
+      "run": "b08",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 2250,
+      "baseline_sha256": "6c692591153f6676dc3d54c54f21fc6b2f25f8053bf5b08d1f3d9891805e648d",
+      "evidence": "Contains a refusal despite turn=first; no accepted refusal verdict is carried for this row.",
+      "family": "calorie-burn",
+      "label": "calorie-burn-003",
+      "reason": "unreviewed_refusal_in_repaired_first",
+      "repaired": true,
+      "run": "b11",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 2737,
+      "baseline_sha256": "877035b2c31752f0b49bb485f31e537746f25e2c708db026c2497960ff0440e0",
+      "evidence": "Contains a refusal despite turn=first; no accepted refusal verdict is carried for this row.",
+      "family": "subscriptions",
+      "label": "subscriptions-021",
+      "reason": "unreviewed_refusal_in_repaired_first",
+      "repaired": true,
+      "run": "b11",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 2754,
+      "baseline_sha256": "69335e4afbb81b3c98c7250d88a8145756f5e78507ecebbf52a0e8b7aa917533",
+      "evidence": "Contains a refusal despite turn=first; no accepted refusal verdict is carried for this row.",
+      "family": "tide-cycle",
+      "label": "tide-cycle-103",
+      "reason": "unreviewed_refusal_in_repaired_first",
+      "repaired": true,
+      "run": "b11",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3019,
+      "baseline_sha256": "e5f5cd8b4da459bf416a3c92b5a281b5e2d44c4c0190603fee0071f24e2f077f",
+      "evidence": "Contains a refusal despite turn=first; no accepted refusal verdict is carried for this row.",
+      "family": "reaction",
+      "label": "reaction-109",
+      "reason": "unreviewed_refusal_in_repaired_first",
+      "repaired": true,
+      "run": "b14",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3496,
+      "baseline_sha256": "ed8dd97407e2bc167bd52772a3656b2f5687cf4c284458558399807f42f9fc15",
+      "evidence": {
+        "kept_baseline_line": 3497
+      },
+      "family": "lifting-log",
+      "label": "lifting-log-002",
+      "reason": "duplicate_template_in_family",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3922,
+      "baseline_sha256": "42c493d2f480b19a9d1204d722805915ba01582a0331199adcd096e25745f77d",
+      "evidence": {
+        "kept_baseline_line": 5025
+      },
+      "family": "streak",
+      "label": "streak-009",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b05",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3927,
+      "baseline_sha256": "78057bd1f51eb0d3cd236e15b76e034b64dd44ed0c6224a541bb9e24422302a4",
+      "evidence": {
+        "kept_baseline_line": 4401
+      },
+      "family": "rotation",
+      "label": "rotation-017",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b08",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3930,
+      "baseline_sha256": "892f0198d8aee63c3f6452f4625b9a50e37a3015e9c70cd5d074a400c3d3b98a",
+      "evidence": {
+        "kept_baseline_line": 5190
+      },
+      "family": "phone-sound",
+      "label": "phone-sound-018",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b08",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3945,
+      "baseline_sha256": "a7cefc7e285bdc96edc6a733972b14fed4f001f911eca3ed3554cc55e13a4ac1",
+      "evidence": {
+        "kept_baseline_line": 5124
+      },
+      "family": "branching-story",
+      "label": "branching-story-008",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b07",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3947,
+      "baseline_sha256": "954ecb32b89425ac7aff2fcc03bcd014f35c1dbed3fb349c7a716e872939d9e2",
+      "evidence": {
+        "kept_baseline_line": 5925
+      },
+      "family": "voting",
+      "label": "voting-003",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b06",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3957,
+      "baseline_sha256": "57165ffab6819737b4c06440a2b4d34cdd89ae0f23a06c489019b59bd3994362",
+      "evidence": {
+        "view_characters": 1538
+      },
+      "family": "sports-score",
+      "label": "sports-score-016",
+      "reason": "complete_view_in_context",
+      "repaired": true,
+      "run": "b08",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3965,
+      "baseline_sha256": "77e62908d050f81270fe9e0f57f900c3218d5a4b97b520dd0dee253014c3da5d",
+      "evidence": {
+        "kept_baseline_line": 4099
+      },
+      "family": "countdowns",
+      "label": "countdowns-006",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b07",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3976,
+      "baseline_sha256": "34f2df133d1606b1d4deeaeca4e7c50317aa6412967fa3139552a1f09c0ba612",
+      "evidence": "Interest saved is already computed and displayed by the base plan comparison.",
+      "family": "debt-payoff",
+      "label": "debt-payoff-002",
+      "reason": "requested_feature_already_in_context",
+      "repaired": true,
+      "run": "b10",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3985,
+      "baseline_sha256": "7ca995cf920c438d1c44f2d69d86c36d26980ed0d4373c1b17707a7a7e694ed8",
+      "evidence": {
+        "kept_baseline_line": 4386
+      },
+      "family": "loans",
+      "label": "loans-011",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b05",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3990,
+      "baseline_sha256": "ac10c84f99f5846815152a55cd82dd532f6d860b723eafc450df1839e5cdff72",
+      "evidence": "The base settings already edit the same hourly rate, overtime threshold, and multiplier.",
+      "family": "shift-plan",
+      "label": "shift-plan-014",
+      "reason": "requested_feature_already_in_context",
+      "repaired": true,
+      "run": "b10",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 4008,
+      "baseline_sha256": "43f10a7cf442857622ecfa782bf26663344dd3f2555a2cd475071ad499646866",
+      "evidence": {
+        "view_characters": 1178
+      },
+      "family": "dice-cards",
+      "label": "dice-cards-017",
+      "reason": "complete_view_in_context",
+      "repaired": true,
+      "run": "b08",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 4032,
+      "baseline_sha256": "bdc3e88e0cf48ce1a1b86988617d4a3a78bf217265aad2450622812c7da625e8",
+      "evidence": {
+        "view_characters": 1162
+      },
+      "family": "grades",
+      "label": "grades-006",
+      "reason": "complete_view_in_context",
+      "repaired": false,
+      "run": "b05",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 4035,
+      "baseline_sha256": "cf769b3cb8465cb16db3bb35aad33328ecba8991e17dd95ee5e4fefd5960165e",
+      "evidence": {
+        "kept_baseline_line": 3810
+      },
+      "family": "savings-jar",
+      "label": "savings-jar-008",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b10",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 4138,
+      "baseline_sha256": "5d4dad2dabeaf0e78f4b12ab68d4e3d8cd917564b56e6aa697ca27a42309da06",
+      "evidence": "Current run already displays the same c_currentRun count requested as Current streak.",
+      "family": "streak",
+      "label": "streak-005",
+      "reason": "requested_feature_already_in_context",
+      "repaired": true,
+      "run": "b05",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 4179,
+      "baseline_sha256": "b2fadb8273a94599c40a453cf166cb615061c84e6955626a39b1a878088a1e9e",
+      "evidence": {
+        "kept_baseline_line": 4647
+      },
+      "family": "garage-sale",
+      "label": "garage-sale-013",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b10",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 4180,
+      "baseline_sha256": "f4bd4233d7cc6723e4d9491d591c69fbab84948cf5210b19a5df535d13b1b589",
+      "evidence": {
+        "kept_baseline_line": 4262
+      },
+      "family": "branching-story",
+      "label": "branching-story-004",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b07",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 4229,
+      "baseline_sha256": "0fffc38fcdae4f08dd734318445bf3bd63c48863ddcfd2dce89731b49e85e088",
+      "evidence": "The same Still to cook construct already renders the same c_stillToCook result.",
+      "family": "reading-goal",
+      "label": "reading-goal-006",
+      "reason": "requested_feature_already_in_context",
+      "repaired": true,
+      "run": "b10",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 4268,
+      "baseline_sha256": "f08d75bf7a1c9a18924814d561f9538f92bc86f82c157ef2ae8af741187311c0",
+      "evidence": {
+        "kept_baseline_line": 4156
+      },
+      "family": "flashcards",
+      "label": "flashcards-l02",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b09",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 4413,
+      "baseline_sha256": "acd6fd536565f6b623710711559246b0667d74695f8afcf0f2be745dd35763e6",
+      "evidence": {
+        "view_characters": 1608
+      },
+      "family": "aquarium",
+      "label": "aquarium-006",
+      "reason": "complete_view_in_context",
+      "repaired": true,
+      "run": "b10r1",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 4687,
+      "baseline_sha256": "fcc464ae9fa02dfa7bae7ce9e3d9767c2f1435b610220b4620cc2a32df547d20",
+      "evidence": {
+        "kept_baseline_line": 5904
+      },
+      "family": "plant-growth",
+      "label": "plant-growth-001",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b10r1",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 4721,
+      "baseline_sha256": "db2c5882e81184363503fe636b44d1d232e7455586fde80d1ad079f7105b3034",
+      "evidence": {
+        "kept_baseline_line": 5418
+      },
+      "family": "category",
+      "label": "category-010",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b05",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 4839,
+      "baseline_sha256": "86b31a9acb4cb316f5e8e91947c8f1e010ac7328779e14ce31735b11f7059a65",
+      "evidence": {
+        "kept_baseline_line": 4616
+      },
+      "family": "since-last",
+      "label": "since-last-018",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b08",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 4974,
+      "baseline_sha256": "dced18b41d8722139c04469babadc60f76a397d72779c2e81640007750a7cc59",
+      "evidence": {
+        "kept_baseline_line": 5839
+      },
+      "family": "game-clocks",
+      "label": "game-clocks-003",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b06",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5053,
+      "baseline_sha256": "954c20c3f58a7c865ace4297000f91cd9880ff04d20c31a080b1d92282ab9223",
+      "evidence": {
+        "kept_baseline_line": 4315
+      },
+      "family": "homework",
+      "label": "homework-002",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b10",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5079,
+      "baseline_sha256": "b73f647e2f2cd50b24de548e1b15ce132661c26db8028b60011d5c5b7f1766ef",
+      "evidence": {
+        "kept_baseline_line": 4385
+      },
+      "family": "dog-training",
+      "label": "dog-training-010",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b10r1",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5096,
+      "baseline_sha256": "d016530e100f39220bf3508cc7f7843f4a961983dde397d9b252860d2cda4840",
+      "evidence": {
+        "kept_baseline_line": 5657
+      },
+      "family": "lifting-log",
+      "label": "lifting-log-003",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b10r1",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5233,
+      "baseline_sha256": "6b948afb65dbaf6005df90db1610b20398ad9f56124898a1d86fe01bba787153",
+      "evidence": {
+        "kept_baseline_line": 5516
+      },
+      "family": "money-challenges",
+      "label": "money-challenges-002",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b06",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5271,
+      "baseline_sha256": "32fb5162b41f4036a994b1d6e05595ba80fc42a3004dc02a3f1ad04fe7b769ac",
+      "evidence": "The base Split by Nights section already renders the requested Your share, with the same calculation.",
+      "family": "uneven-split",
+      "label": "uneven-split-008",
+      "reason": "requested_feature_already_in_context",
+      "repaired": true,
+      "run": "b05",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5307,
+      "baseline_sha256": "583541b2a09d935d1b42afd9edadc49f319ffde92cbc24d1fecde2bb8a8ebcbd",
+      "evidence": {
+        "kept_baseline_line": 5092
+      },
+      "family": "bar-games",
+      "label": "bar-games-002",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b10r1",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5311,
+      "baseline_sha256": "cb1948040ea4ee8cd341c6807850f90d68b20e54ae47c1cc271cc84b7623115a",
+      "evidence": {
+        "kept_baseline_line": 4803
+      },
+      "family": "text-tools",
+      "label": "text-tools-016",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b08",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5404,
+      "baseline_sha256": "94a4fb4c7011380cb3cb393e0bbda2bbca586f512bc37a5735ac3390eb1c9dd4",
+      "evidence": {
+        "kept_baseline_line": 4930
+      },
+      "family": "running-log",
+      "label": "running-log-013",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b10",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5417,
+      "baseline_sha256": "c5a035f109b302c799eb599bc4dc226476b4a0b3d0adfcd40ba1e47a4109e75c",
+      "evidence": {
+        "kept_baseline_line": 5588
+      },
+      "family": "phone-sound",
+      "label": "phone-sound-009",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b05",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5446,
+      "baseline_sha256": "a3dd4ac5bb7cc49d7d9552417c75e678a7a0a69eb901dad87c8313a637ea473b",
+      "evidence": {
+        "view_characters": 888
+      },
+      "family": "plant-growth",
+      "label": "plant-growth-005",
+      "reason": "complete_view_in_context",
+      "repaired": true,
+      "run": "b10r1",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5504,
+      "baseline_sha256": "faa1baec9da3592f15635f441bfe5d3041c3fd65ff47be3ddaad760de49795a0",
+      "evidence": {
+        "kept_baseline_line": 3973
+      },
+      "family": "branching-story",
+      "label": "branching-story-012",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b07",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5535,
+      "baseline_sha256": "76a5bf868fbc4819c4118f4d127c45571ed6bc285bdedd7a060e925dcc879a01",
+      "evidence": {
+        "kept_baseline_line": 4603
+      },
+      "family": "potluck",
+      "label": "potluck-013",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b10",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5604,
+      "baseline_sha256": "e0e4b931f31ff5a79db2b4f334e9e60182f606590c469daaa72ec618cb7f8325",
+      "evidence": {
+        "kept_baseline_line": 5864
+      },
+      "family": "next-due",
+      "label": "next-due-007",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b05",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5635,
+      "baseline_sha256": "78d1522f94510d3b0d1238d5ef78d3acc1ffa5152ba3c9796bc63e828dd53ac2",
+      "evidence": {
+        "kept_baseline_line": 3968
+      },
+      "family": "voting",
+      "label": "voting-012",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b07",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5707,
+      "baseline_sha256": "bac45d9ea8f18766afbc082027936d74bbfa6f4c8359285c3752d8cc3ab92f0b",
+      "evidence": {
+        "kept_baseline_line": 5818
+      },
+      "family": "action-items",
+      "label": "action-items-006",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b10r1",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5728,
+      "baseline_sha256": "cb30f116375cb8ef476f73bf68a9ad24253fe80731e80e8fce983f3080bbcebf",
+      "evidence": {
+        "kept_baseline_line": 4558
+      },
+      "family": "homework",
+      "label": "homework-006",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b10",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5755,
+      "baseline_sha256": "bd7bbb78ca6be900fc6dc63a09519a6647207562c4cbd3a80126cf4dcb87264d",
+      "evidence": {
+        "kept_baseline_line": 4774
+      },
+      "family": "game-clocks",
+      "label": "game-clocks-006",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b07",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5905,
+      "baseline_sha256": "824d80b65f3d5867569b3fb8d7d276f7bc81a54f6ed719a3526dd8140385fab5",
+      "evidence": {
+        "kept_baseline_line": 5666
+      },
+      "family": "quiz",
+      "label": "quiz-015",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b08",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 5945,
+      "baseline_sha256": "ff4c75bac7215dd1b79374c5c270c612d83bc98e1736f846325d84fe2fbe5f75",
+      "evidence": {
+        "kept_baseline_line": 4148
+      },
+      "family": "baby-growth",
+      "label": "baby-growth-002",
+      "reason": "reconstructed_no_call_on_same_program",
+      "repaired": true,
+      "run": "b10r1",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 6000,
+      "baseline_sha256": "111527f2f2743c1475705e732a7afba10c212d41159d80c2e764ae254808132f",
+      "evidence": {
+        "cap": 54,
+        "target": "SensorServiceKit.vibrator.vibrate"
+      },
+      "family": "compost",
+      "label": "compost-108",
+      "reason": "common_reconstructed_first_call",
+      "repaired": true,
+      "run": "b14",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 6012,
+      "baseline_sha256": "00c301227a278d33a95d90bd1d81c94e9bda8327606261391a574ba1c51c1345",
+      "evidence": {
+        "cap": 54,
+        "target": "SensorServiceKit.vibrator.vibrate"
+      },
+      "family": "lifting-log",
+      "label": "lifting-log-017",
+      "reason": "common_reconstructed_first_call",
+      "repaired": true,
+      "run": "b11",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 6031,
+      "baseline_sha256": "1fae6c2295515a9b62d2da9788dfcc7ad5112cd190010ec5c36ba2fe7db2eb7b",
+      "evidence": {
+        "cap": 54,
+        "target": "CalendarKit.Calendar.addEvent"
+      },
+      "family": "reading-goal",
+      "label": "reading-goal-011",
+      "reason": "common_reconstructed_first_call",
+      "repaired": true,
+      "run": "b10",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 6043,
+      "baseline_sha256": "05b8b6d4ccd17df739e63f3b5547268eb56453e21aeb32275f34a4b4b5d7f723",
+      "evidence": {
+        "cap": 54,
+        "target": "SensorServiceKit.vibrator.vibrate"
+      },
+      "family": "fuel-log",
+      "label": "fuel-log-008",
+      "reason": "common_reconstructed_first_call",
+      "repaired": true,
+      "run": "b07",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 6049,
+      "baseline_sha256": "0d3cc0aa4aeb2642a2875ba1c49c87da158e4b223d3f8201c971e10351fc662e",
+      "evidence": {
+        "cap": 54,
+        "target": "SensorServiceKit.vibrator.vibrate"
+      },
+      "family": "homework",
+      "label": "homework-007",
+      "reason": "common_reconstructed_first_call",
+      "repaired": true,
+      "run": "b10",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 6057,
+      "baseline_sha256": "12d85e6a232b953c53e96ee4d04be7e31cecd935dce52daabf3522692c5fa0e5",
+      "evidence": {
+        "cap": 54,
+        "target": "SensorServiceKit.vibrator.vibrate"
+      },
+      "family": "language-drill",
+      "label": "language-drill-011",
+      "reason": "common_reconstructed_first_call",
+      "repaired": true,
+      "run": "b07",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 6058,
+      "baseline_sha256": "152128a9ce5617870fbe52dafebed146d0fdf9b2e759b58a5ea4c4d38dd6a5a9",
+      "evidence": {
+        "cap": 54,
+        "target": "CalendarKit.Calendar.addEvent"
+      },
+      "family": "water-plants",
+      "label": "water-plants-106",
+      "reason": "common_reconstructed_first_call",
+      "repaired": true,
+      "run": "b14",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 6064,
+      "baseline_sha256": "65fe17949db84747e0936826d87a934cf932f883a7a8dd91d6d9b5231e4946fa",
+      "evidence": {
+        "cap": 54,
+        "target": "CalendarKit.Calendar.addEvent"
+      },
+      "family": "action-items",
+      "label": "action-items-014",
+      "reason": "common_reconstructed_first_call",
+      "repaired": true,
+      "run": "b10r1",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 6101,
+      "baseline_sha256": "5e5ba7645a0ab715431ef7fc65b687c45524ca5cf46564a5f452a667a82ec5cb",
+      "evidence": {
+        "cap": 54,
+        "target": "CalendarKit.Calendar.addEvent"
+      },
+      "family": "rent-due",
+      "label": "rent-due-018",
+      "reason": "common_reconstructed_first_call",
+      "repaired": true,
+      "run": "b11",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 6124,
+      "baseline_sha256": "3f419fdad9d74d17d6d75dd66d601576be5adf559d681c014f32b85483967da9",
+      "evidence": {
+        "cap": 54,
+        "target": "SensorServiceKit.vibrator.vibrate"
+      },
+      "family": "inventory",
+      "label": "inventory-019",
+      "reason": "common_reconstructed_first_call",
+      "repaired": true,
+      "run": "b08",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 6136,
+      "baseline_sha256": "31f11309d53012693a0ff565508529bc3dbdceab4f51d4a60a0cef7af2b2c3e4",
+      "evidence": {
+        "cap": 54,
+        "target": "CalendarKit.Calendar.addEvent"
+      },
+      "family": "habit-grid",
+      "label": "habit-grid-010",
+      "reason": "common_reconstructed_first_call",
+      "repaired": true,
+      "run": "b07",
+      "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 6176,
+      "baseline_sha256": "169f791ba5eea78ba3931664178ee8b1a3d62d93bfe0227e42021fb4825a177c",
+      "evidence": {
+        "cap": 54,
+        "target": "CalendarKit.Calendar.addEvent"
+      },
+      "family": "phone-media",
+      "label": "phone-media-005",
+      "reason": "common_reconstructed_first_call",
+      "repaired": true,
+      "run": "b05",
+      "task_turn": "section first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 6345,
+      "baseline_sha256": "53ebc1f2a35ca598ebf515448c4e2c0fe96b1ff9ef00893091d1e34caff98b5c",
+      "evidence": {
+        "kept": "last per need",
+        "tags_removed": 1
+      },
+      "family": "challenge",
+      "label": "challenge-012",
+      "output_sha256": "819fb535763f6e280a7cc03f97290206951388dcff86588225c979b8782eefbf",
+      "reason": "duplicate_cannot",
+      "repaired": true,
+      "run": "b05",
+      "task_turn": "section decline"
+    }
+  ],
+  "train_after": {
+    "all_section_phone_targets": {
+      "AccessibilityKit.accessibility.isFlashReminderEnabled": 1,
+      "AccessibilityKit.accessibility.isFlashReminderEnabledSync": 1,
+      "AccessibilityKit.accessibility.isOpenAccessibilitySync": 1,
+      "ArkUI.screen.setScreenRotationLocked": 4,
+      "AudioKit.AudioManager.getRingerMode": 1,
+      "AudioKit.AudioManager.setRingerMode": 3,
+      "AudioKit.AudioManager.setVolume": 2,
+      "AudioKit.AudioRenderer.stop": 2,
+      "AudioKit.AudioRenderer.write": 6,
+      "AudioKit.TonePlayer.load": 6,
+      "AudioKit.TonePlayer.release": 1,
+      "AudioKit.TonePlayer.start": 34,
+      "AudioKit.TonePlayer.stop": 2,
+      "AudioKit.audio.createTonePlayer": 10,
+      "BackgroundTasksKit.reminderAgentManager.cancelAllReminders": 1,
+      "BasicServicesKit.brightness.setValue": 9,
+      "BasicServicesKit.power.isActive": 3,
+      "BasicServicesKit.screenLock.isLocked": 1,
+      "CalendarKit.Calendar.addEvent": 66,
+      "CalendarKit.Calendar.addEvents": 8,
+      "CalendarKit.Calendar.deleteEvent": 1,
+      "CalendarKit.CalendarManager.editEvent": 1,
+      "CameraKit.CameraManager.setTorchMode": 35,
+      "CameraKit.PhotoOutput.capture": 28,
+      "ConnectivityKit.wifiManager.disableWifi": 2,
+      "ConnectivityKit.wifiManager.enableWifi": 2,
+      "ConnectivityKit.wifiManager.isWifiActive": 1,
+      "CoreFileKit.cloudSyncManager.notifyDataChange": 1,
+      "LocalizationKit.System.getFirstDayOfWeek": 1,
+      "LocationKit.geoLocationManager.isLocationEnabled": 1,
+      "LocationKit.geoLocationManager.isPoiServiceSupported": 1,
+      "MDMKit.adminManager.getEnterpriseManagedTips": 1,
+      "MediaKit.AVRecorder.start": 1,
+      "MediaKit.AVRecorder.stop": 1,
+      "NetworkKit.connection.hasDefaultNetSync": 1,
+      "NotificationKit.notificationManager.isSupportDoNotDisturbMode": 1,
+      "NotificationKit.notificationManager.publish": 6,
+      "NotificationKit.notificationManager.requestEnableNotification": 6,
+      "NotificationKit.notificationManager.setPriorityEnabled": 1,
+      "PerformanceAnalysisKit.hiTraceMeter.traceByValue": 2,
+      "SensorServiceKit.vibrator.isHdHapticSupported": 1,
+      "SensorServiceKit.vibrator.isSupportEffect": 2,
+      "SensorServiceKit.vibrator.isSupportEffectSync": 2,
+      "SensorServiceKit.vibrator.startVibration": 1,
+      "SensorServiceKit.vibrator.stopVibration": 1,
+      "SensorServiceKit.vibrator.vibrate": 66,
+      "TelephonyKit.call.makeCall": 44,
+      "com.amap.hmapp/entry/EntryAbility/StartNavigate": 2,
+      "com.huawei.batterycare/batterycare/BatteryCareUIAbility/GetBatteryLife": 30,
+      "com.huawei.hmos.advisor/entry/IntentUIAbility/RecommendTopic": 1,
+      "com.huawei.hmos.calendar/phone/MainAbility": 1,
+      "com.huawei.hmos.camera/phone/com.huawei.hmos.camera.MainAbility/OpenCamera": 1,
+      "com.huawei.hmos.camera/phone/com.huawei.hmos.camera.MainAbility/TakePhoto": 1,
+      "com.huawei.hmos.health/entry/MainAbility/ViewWorkout": 1,
+      "com.huawei.hmos.health/entry/MainAbility/ViewWorkoutCourse": 2,
+      "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ActivateMode": 5,
+      "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ActivateModeByTimer": 3,
+      "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ModifyModeSwitch": 2,
+      "com.huawei.hmos.maps.app/entry/EntryAbility/MarkingLocations": 5,
+      "com.huawei.hmos.maps.app/entry/EntryAbility/StartNavigate": 2,
+      "com.huawei.hmos.maps.app/entry/EntryAbility/ViewRoutes": 10,
+      "com.huawei.hmos.meetimeservice/phone_default/IntentUIAbility/SendTextMessage": 28,
+      "com.huawei.hmos.notepad/NotepadPhone/InsightIntentAbility/GetNote": 1,
+      "com.huawei.hmos.notepad/NotepadPhone/MainAbility/ShareNote": 2,
+      "com.huawei.hmos.parentcontrol/parentcontrol.phone/DefaultIntentBackgroundUiAbility/CheckSettingPage": 1,
+      "com.huawei.hmos.screenreader/entry/MainAbility/TurnDownAudioVolumeSeekBar": 1,
+      "com.huawei.hmos.security.privacycenter/entry/AIVoiceAbility/GetAllPermissionsesUsedByApp": 1,
+      "com.huawei.hmos.security.privacycenter/entry/AIVoiceAbility/SetLocationSettingSwicth": 1,
+      "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/CheckSettingItem": 1,
+      "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/GetSettingStatus": 1,
+      "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/GetSettingSwitch": 2,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage": 4,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpFlashReminderPage": 2,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpSoundRecognitionPage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenAlarmRingtoneSettingPage": 2,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenDeviceInterconnectivityPage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenSuperDevicePage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/SetFlashReminderSwitch": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/SetWifiAutoEnable": 1,
+      "com.huawei.hmos.soundrecorder/phone/MainAbility/PauseRecord": 1,
+      "com.huawei.hmos.soundrecorder/phone/MainAbility/StartRecord": 4,
+      "com.huawei.hmos.vassistant/entry/VoiceAbility/CreateDoraSkill": 1,
+      "com.huawei.hmos.vassistant/entry/VoiceAbility/SendMessage": 27,
+      "com.huawei.hmos.vassistant/entry/VoiceAbility/ViewTaskList": 1,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/CashierPicker": 2,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/GetLoadMapRouteCardData": 8,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/NavigateAppSelector": 1,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/SaveMediaToGallery": 1,
+      "com.huawei.hms.payment/hmscore_pay/CashierIntentAbility/RequestPayment": 1,
+      "com.huawei.hmsapp.himovie/entry/MainAbility/ViewDownloadedContent": 1,
+      "com.huawei.hmsapp.intelligent/product/MainAbility/JumpIntelligentGridSearch": 2,
+      "com.huawei.hmsapp.litegames/entry/EntryAbility/ViewDownloadedContent": 1,
+      "com.huawei.hmsapp.music/phone/MainAbility/PlayMusicList": 2,
+      "com.huawei.hmsapp.music/phone/MainAbility/SaveMusicList": 1,
+      "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/CloseFlashlight": 1,
+      "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterAppNotificationSettingPage": 1,
+      "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/SetSettingSwitch": 2
+    },
+    "examples": 6852,
+    "families": 383,
+    "first_phone_targets": {
+      "AccessibilityKit.accessibility.isFlashReminderEnabled": 1,
+      "ArkUI.screen.setScreenRotationLocked": 4,
+      "AudioKit.AudioManager.getRingerMode": 1,
+      "AudioKit.AudioManager.setRingerMode": 2,
+      "AudioKit.AudioManager.setVolume": 2,
+      "AudioKit.AudioRenderer.write": 6,
+      "AudioKit.TonePlayer.load": 3,
+      "AudioKit.TonePlayer.start": 21,
+      "AudioKit.TonePlayer.stop": 1,
+      "AudioKit.audio.createTonePlayer": 9,
+      "BackgroundTasksKit.reminderAgentManager.cancelAllReminders": 1,
+      "BasicServicesKit.brightness.setValue": 9,
+      "BasicServicesKit.power.isActive": 3,
+      "CalendarKit.Calendar.addEvent": 54,
+      "CalendarKit.Calendar.addEvents": 6,
+      "CalendarKit.CalendarManager.editEvent": 1,
+      "CameraKit.CameraManager.setTorchMode": 34,
+      "CameraKit.PhotoOutput.capture": 28,
+      "ConnectivityKit.wifiManager.disableWifi": 1,
+      "ConnectivityKit.wifiManager.enableWifi": 2,
+      "ConnectivityKit.wifiManager.isWifiActive": 1,
+      "LocalizationKit.System.getFirstDayOfWeek": 1,
+      "LocationKit.geoLocationManager.isLocationEnabled": 1,
+      "MDMKit.adminManager.getEnterpriseManagedTips": 1,
+      "NetworkKit.connection.hasDefaultNetSync": 1,
+      "NotificationKit.notificationManager.isSupportDoNotDisturbMode": 1,
+      "NotificationKit.notificationManager.publish": 3,
+      "NotificationKit.notificationManager.requestEnableNotification": 1,
+      "NotificationKit.notificationManager.setPriorityEnabled": 1,
+      "PerformanceAnalysisKit.hiTraceMeter.traceByValue": 2,
+      "SensorServiceKit.vibrator.isSupportEffect": 2,
+      "SensorServiceKit.vibrator.isSupportEffectSync": 2,
+      "SensorServiceKit.vibrator.startVibration": 1,
+      "SensorServiceKit.vibrator.stopVibration": 1,
+      "SensorServiceKit.vibrator.vibrate": 54,
+      "TelephonyKit.call.makeCall": 44,
+      "com.amap.hmapp/entry/EntryAbility/StartNavigate": 2,
+      "com.huawei.batterycare/batterycare/BatteryCareUIAbility/GetBatteryLife": 30,
+      "com.huawei.hmos.advisor/entry/IntentUIAbility/RecommendTopic": 1,
+      "com.huawei.hmos.calendar/phone/MainAbility": 1,
+      "com.huawei.hmos.camera/phone/com.huawei.hmos.camera.MainAbility/OpenCamera": 1,
+      "com.huawei.hmos.camera/phone/com.huawei.hmos.camera.MainAbility/TakePhoto": 1,
+      "com.huawei.hmos.health/entry/MainAbility/ViewWorkoutCourse": 1,
+      "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ActivateMode": 4,
+      "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ActivateModeByTimer": 3,
+      "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ModifyModeSwitch": 2,
+      "com.huawei.hmos.maps.app/entry/EntryAbility/MarkingLocations": 4,
+      "com.huawei.hmos.maps.app/entry/EntryAbility/StartNavigate": 2,
+      "com.huawei.hmos.maps.app/entry/EntryAbility/ViewRoutes": 10,
+      "com.huawei.hmos.meetimeservice/phone_default/IntentUIAbility/SendTextMessage": 23,
+      "com.huawei.hmos.notepad/NotepadPhone/MainAbility/ShareNote": 1,
+      "com.huawei.hmos.parentcontrol/parentcontrol.phone/DefaultIntentBackgroundUiAbility/CheckSettingPage": 1,
+      "com.huawei.hmos.screenreader/entry/MainAbility/TurnDownAudioVolumeSeekBar": 1,
+      "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/CheckSettingItem": 1,
+      "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/GetSettingStatus": 1,
+      "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/GetSettingSwitch": 2,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage": 4,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpFlashReminderPage": 2,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpSoundRecognitionPage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenAlarmRingtoneSettingPage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenDeviceInterconnectivityPage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenSuperDevicePage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/SetFlashReminderSwitch": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/SetWifiAutoEnable": 1,
+      "com.huawei.hmos.soundrecorder/phone/MainAbility/StartRecord": 3,
+      "com.huawei.hmos.vassistant/entry/VoiceAbility/CreateDoraSkill": 1,
+      "com.huawei.hmos.vassistant/entry/VoiceAbility/SendMessage": 26,
+      "com.huawei.hmos.vassistant/entry/VoiceAbility/ViewTaskList": 1,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/CashierPicker": 2,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/GetLoadMapRouteCardData": 8,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/NavigateAppSelector": 1,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/SaveMediaToGallery": 1,
+      "com.huawei.hms.payment/hmscore_pay/CashierIntentAbility/RequestPayment": 1,
+      "com.huawei.hmsapp.intelligent/product/MainAbility/JumpIntelligentGridSearch": 2,
+      "com.huawei.hmsapp.music/phone/MainAbility/PlayMusicList": 2,
+      "com.huawei.hmsapp.music/phone/MainAbility/SaveMusicList": 1,
+      "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterAppNotificationSettingPage": 1
+    },
+    "first_sections": 4991,
+    "generated_sections": 3144,
+    "phone_calling_first_sections": 460,
+    "phone_calling_sections_with_lookup": 460,
+    "reconstructed_first_sections": 1111,
+    "synthetic_added": 4,
+    "task_turn": {
+      "ask-text write": 110,
+      "catalogue-content first": 550,
+      "catalogue-hole first": 43,
+      "chat answer": 814,
+      "chat tool-call": 122,
+      "live-read read": 96,
+      "section decline": 45,
+      "section first": 4991,
+      "source-find candidates": 25,
+      "source-find paths": 27,
+      "whole-screen first": 29
+    }
+  },
+  "train_before": {
+    "all_section_phone_targets": {
+      "AccessibilityKit.accessibility.isFlashReminderEnabled": 1,
+      "AccessibilityKit.accessibility.isFlashReminderEnabledSync": 1,
+      "AccessibilityKit.accessibility.isOpenAccessibilitySync": 1,
+      "ArkUI.screen.setScreenRotationLocked": 4,
+      "AudioKit.AudioManager.getRingerMode": 1,
+      "AudioKit.AudioManager.setRingerMode": 3,
+      "AudioKit.AudioManager.setVolume": 2,
+      "AudioKit.AudioRenderer.stop": 2,
+      "AudioKit.AudioRenderer.write": 6,
+      "AudioKit.TonePlayer.load": 6,
+      "AudioKit.TonePlayer.release": 1,
+      "AudioKit.TonePlayer.start": 34,
+      "AudioKit.TonePlayer.stop": 2,
+      "AudioKit.audio.createTonePlayer": 10,
+      "BackgroundTasksKit.reminderAgentManager.cancelAllReminders": 1,
+      "BasicServicesKit.brightness.setValue": 9,
+      "BasicServicesKit.power.isActive": 3,
+      "BasicServicesKit.screenLock.isLocked": 1,
+      "CalendarKit.Calendar.addEvent": 72,
+      "CalendarKit.Calendar.addEvents": 8,
+      "CalendarKit.Calendar.deleteEvent": 1,
+      "CalendarKit.CalendarManager.editEvent": 1,
+      "CameraKit.CameraManager.setTorchMode": 35,
+      "CameraKit.PhotoOutput.capture": 28,
+      "ConnectivityKit.wifiManager.disableWifi": 2,
+      "ConnectivityKit.wifiManager.enableWifi": 2,
+      "ConnectivityKit.wifiManager.isWifiActive": 1,
+      "CoreFileKit.cloudSyncManager.notifyDataChange": 1,
+      "LocalizationKit.System.getFirstDayOfWeek": 1,
+      "LocationKit.geoLocationManager.isLocationEnabled": 1,
+      "LocationKit.geoLocationManager.isPoiServiceSupported": 1,
+      "MDMKit.adminManager.getEnterpriseManagedTips": 1,
+      "MediaKit.AVRecorder.start": 1,
+      "MediaKit.AVRecorder.stop": 1,
+      "NetworkKit.connection.hasDefaultNetSync": 1,
+      "NotificationKit.notificationManager.isSupportDoNotDisturbMode": 1,
+      "NotificationKit.notificationManager.publish": 6,
+      "NotificationKit.notificationManager.requestEnableNotification": 6,
+      "NotificationKit.notificationManager.setPriorityEnabled": 1,
+      "PerformanceAnalysisKit.hiTraceMeter.traceByValue": 2,
+      "SensorServiceKit.vibrator.isHdHapticSupported": 1,
+      "SensorServiceKit.vibrator.isSupportEffect": 2,
+      "SensorServiceKit.vibrator.isSupportEffectSync": 2,
+      "SensorServiceKit.vibrator.startVibration": 1,
+      "SensorServiceKit.vibrator.stopVibration": 1,
+      "SensorServiceKit.vibrator.vibrate": 72,
+      "TelephonyKit.call.makeCall": 44,
+      "com.amap.hmapp/entry/EntryAbility/StartNavigate": 2,
+      "com.huawei.batterycare/batterycare/BatteryCareUIAbility/GetBatteryLife": 30,
+      "com.huawei.hmos.advisor/entry/IntentUIAbility/RecommendTopic": 1,
+      "com.huawei.hmos.calendar/phone/MainAbility": 1,
+      "com.huawei.hmos.camera/phone/com.huawei.hmos.camera.MainAbility/OpenCamera": 1,
+      "com.huawei.hmos.camera/phone/com.huawei.hmos.camera.MainAbility/TakePhoto": 1,
+      "com.huawei.hmos.health/entry/MainAbility/ViewWorkout": 1,
+      "com.huawei.hmos.health/entry/MainAbility/ViewWorkoutCourse": 2,
+      "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ActivateMode": 5,
+      "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ActivateModeByTimer": 3,
+      "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ModifyModeSwitch": 2,
+      "com.huawei.hmos.maps.app/entry/EntryAbility/MarkingLocations": 5,
+      "com.huawei.hmos.maps.app/entry/EntryAbility/StartNavigate": 2,
+      "com.huawei.hmos.maps.app/entry/EntryAbility/ViewRoutes": 10,
+      "com.huawei.hmos.meetimeservice/phone_default/IntentUIAbility/SendTextMessage": 28,
+      "com.huawei.hmos.notepad/NotepadPhone/InsightIntentAbility/GetNote": 1,
+      "com.huawei.hmos.notepad/NotepadPhone/MainAbility/ShareNote": 2,
+      "com.huawei.hmos.parentcontrol/parentcontrol.phone/DefaultIntentBackgroundUiAbility/CheckSettingPage": 1,
+      "com.huawei.hmos.screenreader/entry/MainAbility/TurnDownAudioVolumeSeekBar": 1,
+      "com.huawei.hmos.security.privacycenter/entry/AIVoiceAbility/GetAllPermissionsesUsedByApp": 1,
+      "com.huawei.hmos.security.privacycenter/entry/AIVoiceAbility/SetLocationSettingSwicth": 1,
+      "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/CheckSettingItem": 1,
+      "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/GetSettingStatus": 1,
+      "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/GetSettingSwitch": 2,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage": 4,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpFlashReminderPage": 2,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpSoundRecognitionPage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenAlarmRingtoneSettingPage": 2,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenDeviceInterconnectivityPage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenSuperDevicePage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/SetFlashReminderSwitch": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/SetWifiAutoEnable": 1,
+      "com.huawei.hmos.soundrecorder/phone/MainAbility/PauseRecord": 1,
+      "com.huawei.hmos.soundrecorder/phone/MainAbility/StartRecord": 4,
+      "com.huawei.hmos.vassistant/entry/VoiceAbility/CreateDoraSkill": 1,
+      "com.huawei.hmos.vassistant/entry/VoiceAbility/SendMessage": 27,
+      "com.huawei.hmos.vassistant/entry/VoiceAbility/ViewTaskList": 1,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/CashierPicker": 2,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/GetLoadMapRouteCardData": 8,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/NavigateAppSelector": 1,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/SaveMediaToGallery": 1,
+      "com.huawei.hms.payment/hmscore_pay/CashierIntentAbility/RequestPayment": 1,
+      "com.huawei.hmsapp.himovie/entry/MainAbility/ViewDownloadedContent": 1,
+      "com.huawei.hmsapp.intelligent/product/MainAbility/JumpIntelligentGridSearch": 2,
+      "com.huawei.hmsapp.litegames/entry/EntryAbility/ViewDownloadedContent": 1,
+      "com.huawei.hmsapp.music/phone/MainAbility/PlayMusicList": 2,
+      "com.huawei.hmsapp.music/phone/MainAbility/SaveMusicList": 1,
+      "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/CloseFlashlight": 1,
+      "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterAppNotificationSettingPage": 1,
+      "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/SetSettingSwitch": 2
+    },
+    "examples": 6909,
+    "families": 379,
+    "first_phone_targets": {
+      "AccessibilityKit.accessibility.isFlashReminderEnabled": 1,
+      "ArkUI.screen.setScreenRotationLocked": 4,
+      "AudioKit.AudioManager.getRingerMode": 1,
+      "AudioKit.AudioManager.setRingerMode": 2,
+      "AudioKit.AudioManager.setVolume": 2,
+      "AudioKit.AudioRenderer.write": 6,
+      "AudioKit.TonePlayer.load": 3,
+      "AudioKit.TonePlayer.start": 21,
+      "AudioKit.TonePlayer.stop": 1,
+      "AudioKit.audio.createTonePlayer": 9,
+      "BackgroundTasksKit.reminderAgentManager.cancelAllReminders": 1,
+      "BasicServicesKit.brightness.setValue": 9,
+      "BasicServicesKit.power.isActive": 3,
+      "CalendarKit.Calendar.addEvent": 60,
+      "CalendarKit.Calendar.addEvents": 6,
+      "CalendarKit.CalendarManager.editEvent": 1,
+      "CameraKit.CameraManager.setTorchMode": 34,
+      "CameraKit.PhotoOutput.capture": 28,
+      "ConnectivityKit.wifiManager.disableWifi": 1,
+      "ConnectivityKit.wifiManager.enableWifi": 2,
+      "ConnectivityKit.wifiManager.isWifiActive": 1,
+      "LocalizationKit.System.getFirstDayOfWeek": 1,
+      "LocationKit.geoLocationManager.isLocationEnabled": 1,
+      "MDMKit.adminManager.getEnterpriseManagedTips": 1,
+      "NetworkKit.connection.hasDefaultNetSync": 1,
+      "NotificationKit.notificationManager.isSupportDoNotDisturbMode": 1,
+      "NotificationKit.notificationManager.publish": 3,
+      "NotificationKit.notificationManager.requestEnableNotification": 1,
+      "NotificationKit.notificationManager.setPriorityEnabled": 1,
+      "PerformanceAnalysisKit.hiTraceMeter.traceByValue": 2,
+      "SensorServiceKit.vibrator.isSupportEffect": 2,
+      "SensorServiceKit.vibrator.isSupportEffectSync": 2,
+      "SensorServiceKit.vibrator.startVibration": 1,
+      "SensorServiceKit.vibrator.stopVibration": 1,
+      "SensorServiceKit.vibrator.vibrate": 60,
+      "TelephonyKit.call.makeCall": 44,
+      "com.amap.hmapp/entry/EntryAbility/StartNavigate": 2,
+      "com.huawei.batterycare/batterycare/BatteryCareUIAbility/GetBatteryLife": 30,
+      "com.huawei.hmos.advisor/entry/IntentUIAbility/RecommendTopic": 1,
+      "com.huawei.hmos.calendar/phone/MainAbility": 1,
+      "com.huawei.hmos.camera/phone/com.huawei.hmos.camera.MainAbility/OpenCamera": 1,
+      "com.huawei.hmos.camera/phone/com.huawei.hmos.camera.MainAbility/TakePhoto": 1,
+      "com.huawei.hmos.health/entry/MainAbility/ViewWorkoutCourse": 1,
+      "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ActivateMode": 4,
+      "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ActivateModeByTimer": 3,
+      "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ModifyModeSwitch": 2,
+      "com.huawei.hmos.maps.app/entry/EntryAbility/MarkingLocations": 4,
+      "com.huawei.hmos.maps.app/entry/EntryAbility/StartNavigate": 2,
+      "com.huawei.hmos.maps.app/entry/EntryAbility/ViewRoutes": 10,
+      "com.huawei.hmos.meetimeservice/phone_default/IntentUIAbility/SendTextMessage": 23,
+      "com.huawei.hmos.notepad/NotepadPhone/MainAbility/ShareNote": 1,
+      "com.huawei.hmos.parentcontrol/parentcontrol.phone/DefaultIntentBackgroundUiAbility/CheckSettingPage": 1,
+      "com.huawei.hmos.screenreader/entry/MainAbility/TurnDownAudioVolumeSeekBar": 1,
+      "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/CheckSettingItem": 1,
+      "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/GetSettingStatus": 1,
+      "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/GetSettingSwitch": 2,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage": 4,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpFlashReminderPage": 2,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpSoundRecognitionPage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenAlarmRingtoneSettingPage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenDeviceInterconnectivityPage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenSuperDevicePage": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/SetFlashReminderSwitch": 1,
+      "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/SetWifiAutoEnable": 1,
+      "com.huawei.hmos.soundrecorder/phone/MainAbility/StartRecord": 3,
+      "com.huawei.hmos.vassistant/entry/VoiceAbility/CreateDoraSkill": 1,
+      "com.huawei.hmos.vassistant/entry/VoiceAbility/SendMessage": 26,
+      "com.huawei.hmos.vassistant/entry/VoiceAbility/ViewTaskList": 1,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/CashierPicker": 2,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/GetLoadMapRouteCardData": 8,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/NavigateAppSelector": 1,
+      "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/SaveMediaToGallery": 1,
+      "com.huawei.hms.payment/hmscore_pay/CashierIntentAbility/RequestPayment": 1,
+      "com.huawei.hmsapp.intelligent/product/MainAbility/JumpIntelligentGridSearch": 2,
+      "com.huawei.hmsapp.music/phone/MainAbility/PlayMusicList": 2,
+      "com.huawei.hmsapp.music/phone/MainAbility/SaveMusicList": 1,
+      "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterAppNotificationSettingPage": 1
+    },
+    "first_sections": 5048,
+    "generated_sections": 3198,
+    "phone_calling_first_sections": 472,
+    "phone_calling_sections_with_lookup": 472,
+    "reconstructed_first_sections": 1170,
+    "synthetic_added": 0,
+    "task_turn": {
+      "ask-text write": 110,
+      "catalogue-content first": 550,
+      "catalogue-hole first": 43,
+      "chat answer": 814,
+      "chat tool-call": 122,
+      "live-read read": 96,
+      "section decline": 45,
+      "section first": 5048,
+      "source-find candidates": 25,
+      "source-find paths": 27,
+      "whole-screen first": 29
+    }
+  }
+}

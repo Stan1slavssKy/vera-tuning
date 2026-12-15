@@ -42,8 +42,8 @@ def enable_chunked_loss(model, chunk_size):
     """Opt-in bounded vocabulary projection; keep Trainer's native token normalization and DDP forward path."""
     if chunk_size <= 0:
         raise ValueError('loss chunk size must be positive')
-    if model.config.model_type != 'qwen3_5_text':
-        raise ValueError('chunked loss supports Qwen3.5 text causal LM only')
+    if model.config.model_type not in ('qwen2', 'qwen3_5_text'):
+        raise ValueError('chunked loss supports Qwen2 and Qwen3.5 text causal LMs only')
     original = model.forward
 
     def forward(self, input_ids=None, attention_mask=None, position_ids=None, past_key_values=None,
@@ -268,6 +268,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--epochs', type=float, default=3)
     ap.add_argument('--lr', type=float, default=0, help='0: 1e-5 for a full fine-tune, 1e-4 for an adapter')
+    ap.add_argument('--weight-decay', type=float, default=0.0, help='AdamW weight decay (biases and normalization weights are excluded)')
     ap.add_argument('--lora', type=int, default=0, help='the rank of an adapter; 0 trains every parameter')
     ap.add_argument('--weights', default='', help='how much of a role an epoch takes, the rest 1, by the place of the role in --roles of prepare.py: refine=0.5')
     ap.add_argument('--batch', type=int, default=1, help='examples per device step')
@@ -277,7 +278,7 @@ def main():
     ap.add_argument('--max-steps', type=int, default=-1)
     ap.add_argument('--limit', type=int, default=0, help='examples per split, for a smoke run')
     ap.add_argument('--longest', action='store_true', help='with --limit, the longest examples: the memory a full run needs')
-    ap.add_argument('--template', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'qwen3.5-chat-template.jinja'))
+    ap.add_argument('--template')
     ap.add_argument('--all-logits', action='store_true', help='logits at every position, as the model computes by default')
     ap.add_argument('--loss-chunk-size', type=int, default=int(os.environ.get('LOSS_CHUNK_SIZE', '0')),
                     help='opt-in answer projection chunks (128 recommended); 0 keeps the native loss')
@@ -285,8 +286,12 @@ def main():
                     default=os.environ.get('SAVE_ADAPTER_TRAINING_STATE') == '1',
                     help='save/resume full Trainer checkpoints for LoRA too (includes the frozen base)')
     a = ap.parse_args()
+    if not math.isfinite(a.weight_decay) or a.weight_decay < 0:
+        ap.error('--weight-decay must be a finite nonnegative number')
     if a.loss_chunk_size < 0:
         ap.error('--loss-chunk-size must be nonnegative')
+    if a.lora < 0:
+        ap.error('--lora must be nonnegative')
 
     gpu = torch.cuda.is_available()
     world = int(os.environ.get('WORLD_SIZE', '1'))
@@ -297,15 +302,18 @@ def main():
     lr = a.lr or (1e-4 if a.lora else 1e-5)
     alpha = 2 * a.lora
     tok = AutoTokenizer.from_pretrained(a.model)
-    template = open(a.template, encoding='utf-8').read()
     # An adapter's base does not move: bf16 is enough for it.
     model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.bfloat16 if a.lora and gpu else torch.float32, attn_implementation='sdpa')
+    qwen2 = model.config.model_type == 'qwen2'
+    if a.template is None:
+        name = 'qwen2.5-chat-template.jinja' if qwen2 else 'qwen3.5-chat-template.jinja'
+        a.template = str(Path(__file__).resolve().with_name(name))
+    template = Path(a.template).read_text(encoding='utf-8')
+    tok.chat_template = template
     model.config.use_cache = False
     adapted = lora.add(model, a.lora, alpha) if a.lora else []
     if a.loss_chunk_size:
         enable_chunked_loss(model, a.loss_chunk_size)
-    if a.lora and len(adapted) != lora.ADAPTED:
-        raise SystemExit(f'{len(adapted)} layers take the adapter, not {lora.ADAPTED}: is --model Qwen3.5-0.8B?')
     if not a.lora and any(not p.requires_grad for p in model.parameters()):
         raise SystemExit('a parameter of the model is not trained')
 
@@ -326,13 +334,13 @@ def main():
         print(f'{len(train)} examples an epoch {dict(train.take)} of {sum(len(r) for r in train.all.values())}, {len(val)} validation; '
               f'about {steps} updates of {a.update} ({world} x {a.batch} x {accum}); device {"cuda" if gpu else "cpu"}; '
               f'{sum(p.numel() for p in model.parameters() if p.requires_grad) / 1e6:.1f}M of '
-              f'{sum(p.numel() for p in model.parameters()) / 1e6:.0f}M parameters trained, lr {lr}', flush=True)
+              f'{sum(p.numel() for p in model.parameters()) / 1e6:.0f}M parameters trained, lr {lr}, weight decay {a.weight_decay}', flush=True)
 
     full = a.max_steps < 0
     save_checkpoints = not a.lora or a.save_adapter_training_state
     args = TrainingArguments(
         output_dir=os.path.join(a.out, 'checkpoints'), num_train_epochs=a.epochs, max_steps=a.max_steps, learning_rate=lr,
-        lr_scheduler_type='cosine', warmup_steps=0.03, weight_decay=0.0, max_grad_norm=1.0,
+        lr_scheduler_type='cosine', warmup_steps=0.03, weight_decay=a.weight_decay, max_grad_norm=1.0,
         per_device_train_batch_size=a.batch, per_device_eval_batch_size=a.batch, gradient_accumulation_steps=accum,
         bf16=gpu, gradient_checkpointing=gpu, gradient_checkpointing_kwargs={'use_reentrant': False},
         logging_steps=10 if full else 1, eval_strategy='steps', eval_steps=a.eval_steps if full else max(1, a.max_steps),
@@ -368,7 +376,9 @@ def main():
     before = trainer.evaluate()['eval_loss']
     if first:
         print(f'loss before training: {before:.4f}', flush=True)
-    if not resume and before > WRONG_LOSS:
+    if not math.isfinite(before):
+        raise SystemExit(f'the loss before training is not finite: {before}')
+    if not qwen2 and not resume and before > WRONG_LOSS:
         raise SystemExit(f'the loss before training is {before:.2f}: the model or a kernel of it is not computing what it should. '
                          'Remove flash-linear-attention / causal_conv1d from the environment and run again.')
     trainer.train(resume_from_checkpoint=resume if adapter_checkpoints else (True if resume else None))
