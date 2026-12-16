@@ -571,8 +571,8 @@ Each answer gets a `status`: `pass` (structure and behaviour), `structure-only` 
 answers badly is a result, a harness that cannot measure is not.
 
 `behavior` is `eval/one-shot-behavior.js`: it compiles the composed screen, runs `init`, then walks the fixture's steps -- tap this button, type
-that into this field, resolve the phone call that was queued with this result -- and at the end requires certain text to be on the screen and
-certain text not to be. The clock is fixed (12 May 2026, 09:30 UTC, every `std/time` function answered from it), nothing reaches the network, and
+that into this field, deliver a tick to this countdown, resolve the phone call that was queued with this result -- and at the end requires certain
+text to be on the screen and certain text not to be. The clock is fixed (12 May 2026, 09:30 UTC, every `std/time` function answered from it), nothing reaches the network, and
 a phone call is not made but recorded: its target, its mode and its parameters are compared with the fixture, in order. Five cases are covered
 (`eval/one-shot-fixtures.json`: `phone:44`, `382`, `431`, `514`, `556`), each pinned to its request by hash, and each is required to pass on the
 dataset's own answer before the model is asked -- a fixture that the reference fails is a broken fixture. A fixture whose hash no longer matches
@@ -582,10 +582,19 @@ What it cannot do offline: a section that the app composes into a screen (anythi
 frozen cases) needs that screen, which lives in a `capture/` run. Without `--capture` pointing at it, those come out `not-covered`. The other 426
 phone cases join the program their own request shows and need nothing.
 
-`node --test eval/` runs the six tests of the runner itself: that one case makes exactly one POST without the held-out answer in it, that the
-suite does not retry a malformed, timed-out or truncated reply, that both preflights stop the run before any request, and that `phone:44` passes
-the fixture on the reference answer and fails it when the buzz lasts 121 ms instead of 120. They need `VERA_HARNESS`, `VERA_TOKENIZER` and a
-python with `tokenizers` and `jinja2`; without them they skip, and say what to set.
+A countdown's end is reached by delivering a tick, not by moving the clock: the timer fragment's `whenFinished` hole runs from `onTick`, which
+accumulates the milliseconds each tick carries into state (`VeraTemplates.ets`), so the fixed clock was never what stood in the way. A step of
+`{"select": {"kind": "ticker"}, "value": 5000}` hands the handler five seconds at once and crosses a five-second limit. A ticker carries no
+`enabled` flag, so its running flag is what decides: a stopped countdown is refused as a control rather than ticked, since its handler returns the
+state untouched and the fixture would quietly assert nothing. The value must be whole milliseconds above zero and at least the ticker's own
+interval, which is what catches a fixture written in seconds.
+
+`node --test eval/` runs the seven tests of the runner itself: that one case makes exactly one POST without the held-out answer in it, that the
+suite does not retry a malformed, timed-out or truncated reply, that both preflights stop the run before any request, that `phone:44` passes
+the fixture on the reference answer and fails it when the buzz lasts 121 ms instead of 120, and that a fixture drives a countdown to its end --
+passing on a body that calls the phone there, failing on the hole's own default `return 0;`, which leaves the same text on the screen. The first
+six need `VERA_HARNESS`, `VERA_TOKENIZER` and a python with `tokenizers` and `jinja2`; the countdown test needs only the harness and
+`VERA_TYPESCRIPT_PATH`. Without them they skip, and say what to set.
 
 ### Not measured yet
 

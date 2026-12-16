@@ -45,8 +45,12 @@ function fixtureError(f) {
 
 const tapKinds = new Set(['button', 'cell', 'listitem', 'numberlistitem', 'iconbutton', 'timelineitem', 'path', 'backhandler', 'banner', 'emptystate', 'snackbar'])
 const actionTextKinds = new Set(['banner', 'emptystate', 'snackbar'])
+// A ticker's value is the milliseconds since the last tick, as the runtime hands them to its handler: it is how a
+// countdown is driven to its end offline. The clock (std/time, below) is fixed and has nothing to do with it --
+// a timer accumulates what its ticks carry, so what has to be delivered is a tick, not a later hour.
 const inputTypes = new Map([['field', 'string'], ['toggle', 'boolean'], ['checkbox', 'boolean'], ['numberfield', 'number'],
-  ['slider', 'number'], ['timefield', 'number'], ['datefield', 'number'], ['select', 'number'], ['tabs', 'number']])
+  ['slider', 'number'], ['timefield', 'number'], ['datefield', 'number'], ['select', 'number'], ['tabs', 'number'],
+  ['ticker', 'number']])
 
 function visible(roots) {
   const nodes = []
@@ -60,8 +64,10 @@ function visible(roots) {
 }
 
 function control(nodes, selector) {
+  // A ticker carries no `enabled`, which defaults to true, so its running flag is what says whether it fires: a stopped
+  // countdown ticks on no phone, and its handler returns the state untouched, so firing one would quietly assert nothing.
   const controls = nodes.filter(n => n.enabled && n.action && (tapKinds.has(n.kind) || inputTypes.has(n.kind)) &&
-    (!actionTextKinds.has(n.kind) || n.value))
+    (!actionTextKinds.has(n.kind) || n.value) && (n.kind !== 'ticker' || n.checked))
   const matches = text(selector) ? controls.filter(n => (actionTextKinds.has(n.kind) ? [n.value] : [n.text, n.label]).some(s => normalize(s) === normalize(selector))) :
     controls.filter(n => ['kind', 'text', 'label'].every(k => !own(selector, k) || normalize(n[k]) === normalize(selector[k])))
   if (own(selector, 'index')) {
@@ -89,6 +95,11 @@ function payload(node, step) {
     if (!Number.isInteger(v) || v < node.minimum || v > node.maximum) throw Error(node.kind + ' needs a whole number within its bounds')
   } else if ((node.kind === 'datefield' && !Number.isInteger(v)) || (node.kind === 'timefield' && (!index(v) || v >= 1440))) {
     throw Error(node.kind + ' needs a calendar day or valid minute of day')
+  } else if (node.kind === 'ticker' && (!Number.isInteger(v) || v <= 0 || v < node.minimum)) {
+    // node.minimum is the interval the program asked for; no tick ever carries less than one of them. Refusing a
+    // smaller number is what catches a fixture that wrote seconds where the handler reads milliseconds. The interval
+    // itself defaults to 0, so a tick of no time at all is refused on its own account.
+    throw Error(`ticker needs whole milliseconds above zero, at least its ${node.minimum} ms interval`)
   }
   return v
 }

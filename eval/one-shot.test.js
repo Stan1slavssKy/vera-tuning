@@ -242,3 +242,98 @@ for (const mutate of [false, true]) {
       assert.deepEqual(run.summary.total.behavior, {measured: 1, passed: Number(!mutate)})
     })
 }
+
+// A countdown's end is the one thing a fixture could not reach: whenFinished runs from the ticker's handler, which
+// accumulates the milliseconds each tick carries, so the fixed clock was never what stood in the way -- a tick was.
+test('a behaviour fixture drives a countdown to its end and sees what the timer does there',
+  {skip: !typescript ? 'Set VERA_TYPESCRIPT_PATH to the TypeScript library directory' :
+    !fs.existsSync(path.join(harness, 'source-loader.js')) ? 'Set VERA_HARNESS to the Vera app tools/vera-harness directory' : false},
+  () => {
+    process.env.VERA_TYPESCRIPT_PATH = commandPath(typescript)
+    const {loadVera} = require(path.join(harness, 'source-loader'))
+    const score = require('./one-shot-behavior').createBehavior(loadVera)
+    // The timer of VeraTemplates.ets's countdown fragment, cut to what whenFinished needs: a tick accumulates into
+    // state, and crossing the limit calls the hole once and stops the clock.
+    const program = body => `import * as ui from "std/ui"
+import * as sdk from "std/sdk"
+
+@jsonable
+class AppState {
+  elapsedMs: number;
+  running: boolean;
+  note: string;
+}
+
+function init(): AppState {
+  return {elapsedMs: 0, running: false, note: ""};
+}
+
+function limitMs(state: AppState): number {
+  return 5000;
+}
+
+function whenFinished(pick: number): number {
+${body}
+}
+
+function onFinishedAnswer(state: AppState, value: string): AppState {
+  return {elapsedMs: state.elapsedMs, running: state.running, note: value};
+}
+
+function toggleRunning(state: AppState, value: boolean): AppState {
+  return {elapsedMs: state.elapsedMs, running: value, note: state.note};
+}
+
+function onTick(state: AppState, elapsedMs: number): AppState {
+  if (!state.running) { return state; }
+  let limit: number = limitMs(state);
+  let next: number = state.elapsedMs + elapsedMs;
+  if (next >= limit) {
+    let ignored: number = whenFinished(0);
+    return {elapsedMs: limit, running: false, note: state.note};
+  }
+  return {elapsedMs: next, running: true, note: state.note};
+}
+
+function view(state: AppState): ui.View {
+  let sections: ui.View[] = [];
+  let remainingSec: number = limitMs(state) / 1000 - state.elapsedMs / 1000;
+  if (remainingSec < 0) { remainingSec = 0; }
+  let clock: ui.View[] = [];
+  clock.push(ui.Ticker("default", "timer", 1000, state.running, "onTick"));
+  clock.push(ui.NumberText("display", remainingSec, "", "s left", 1));
+  clock.push(ui.Toggle("default", "Start the timer", state.running, "toggleRunning"));
+  clock.push(ui.When(remainingSec <= 0, ui.InsetBanner("success", "Time is up", "The countdown has finished.", "", "", "check")));
+  sections.push(ui.Section("content", "Countdown", "", clock));
+  return ui.Screen("default", sections);
+}
+`
+    const buzz = '  sdk.call("SensorServiceKit.vibrator.vibrate", ["duration", "400"], "onFinishedAnswer");\n  return 0;'
+    const effects = [{target: 'SensorServiceKit.vibrator.vibrate', values: {duration: '400'}}]
+    const run = (body, steps) => score(program(body), {steps, see: ['Time is up'], effects})
+    const start = {select: 'Start the timer', value: true}
+    const tick = {select: {kind: 'ticker'}, value: 5000}
+
+    const done = run(buzz, [start, tick])
+    assert.equal(done.why, '')
+    assert.equal(done.pass, true)
+
+    // The hole's own default body, which is what the host leaves when the model gives nothing usable. The screen still
+    // says the countdown finished, so only the effect tells the two apart: a fixture that asserted the text alone
+    // would call doing nothing a pass.
+    const idle = run('  return 0;', [start, tick])
+    assert.equal(idle.pass, false)
+    assert.equal(idle.stage, 'effects')
+    assert.match(idle.why, /missing effect 0: SensorServiceKit\.vibrator\.vibrate/)
+
+    // A stopped countdown ticks on no phone, and its handler returns the state untouched.
+    const stopped = run(buzz, [tick])
+    assert.equal(stopped.pass, false)
+    assert.equal(stopped.stage, 'step')
+    assert.match(stopped.why, /no enabled rendered control/)
+
+    // The handler reads milliseconds; five of them is less than one interval, so it is a fixture written in seconds.
+    const seconds = run(buzz, [start, {select: {kind: 'ticker'}, value: 5}])
+    assert.equal(seconds.pass, false)
+    assert.match(seconds.why, /ticker needs whole milliseconds above zero, at least its 1000 ms interval/)
+  })
