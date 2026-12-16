@@ -49,8 +49,14 @@ is `repair`, also when the right answer is a refusal; something that exists and 
 `tools/check-data.py` says whether a set is well formed; `tools/v4-coverage.py data/v4` says whether it teaches anything --
 what share of the answer text each task really gets (answers differ in length by ten times, so rows mislead), how many
 *distinct* answers it holds, which rows a generator wrote rather than a real run (per split, the frozen `eval/` included),
-and every hole kind the app declares (`VeraTemplates.ets`) against the kinds the data fills. `--check` exits 1 on a declared
-hole with no rows or a task whose answers repeat, so neither can be lost quietly in a rebuild.
+and every hole kind the app declares (`VeraTemplates.ets`) against the kinds the data fills. It asks the same question of
+the other things the app declares by name: the `std/ui` components and `std/gfx` functions, where a count of zero is a part
+of the language the model has only been told about, and the forms of answer the phone can ask the on-device model for
+(`localForm` in `LocalPrompt.ets`), where `the whole app` and `a widget` hold no rows in any split. `--check` exits 1 on a
+declared hole with no rows, a task whose answers repeat, or a component a held-out split writes and no train row does, so
+none of those can be lost quietly in a rebuild. The thin components are reported and not gated: the set is already 62%
+generated sections, and inventing screens to pad a count would grow that share with no evidence that a real request reaches
+for them.
 
 `tools/v4-holes.js` writes the rows for `whenFinished`, the second of the app's two holes: what a countdown does on the
 phone when it reaches zero, which `data/v3` dropped for want of good examples. It proposes countdown apps, finds the phone's
@@ -61,6 +67,20 @@ examples, one asked whether notifications were on instead of setting one. The ke
 `review/whenfinished-holes.jsonl` beside what was proved about each, and `tools/v4-language.py` verifies every one of them
 again at each build (`--verify`, which needs neither a teacher nor the capture), so the file is data and not a cache.
 
+`tools/v4-rows.js` writes the rows for `rowMatches`, the app's other hole: which rows of a list stay visible for the text
+typed into the filter box beside it. This one was not untaught but narrow -- 43 rows carrying eight bodies, which say
+three things between them. Its prompt allows only the operators, `length()`, `contains` and `toLowerCase`, so the answer
+space really is small, and those eight were most of it; what the 17 new rows add is the rest. The axis is what the person
+wants the box to do: which of the row's two texts is searched, whether case is ignored (the hole's own default is
+case-sensitive, since `strings.contains` is `indexOf`, and loses "Coffee" for "cof"), how much must be typed before
+anything is hidden, and the aliases a particular request names. A row is kept only where the person's text, typed into the
+real filter box, leaves exactly the names that should survive it -- and where the same screen with the hole's own default
+body fails at least one of those, so a row cannot pass by doing what the host does already. That control runs first,
+before a body is paid for. A body with a branch that fires at one typed length and nowhere else is refused: two such
+bodies passed their cases by having a branch that changed nothing, and the fixture proves the cases, not the rule. At most
+six rows of the whole set may carry one body, counting the ones `data/v3` brought, so the set gains behaviours and not
+copies: eight distinct bodies before, eighteen now.
+
 `tools/v4-content.js` writes the display text of a screen's blocks -- its title, the labels on its controls, the records
 in its tables -- through the app's own content call, for the blocks the set had no rows for. Of the 85 text fields the app
 asks a model for, 23 were filled by no row at all and 95% of the rows asked for a single block, although one call fills a
@@ -70,6 +90,14 @@ composed screen carries the title that was written. A list filled right up to th
 not taken for complete: that is the Beaufort case, where the request names thirteen categories and the field allows eight,
 and it is the template's limit rather than a wrong answer. Nothing checks that the text answers the request -- see
 [docs/training.md](docs/training.md) for what was tried.
+
+The same tool holds the rows it did not write to the same checks. The 550 rows `data/v3` brought were kept on "json read"
+and "lists in shape" alone, and they carry no record of which blocks they were written for, so `--audit` proves that
+first: it tries every set of blocks whose keys could account for the answer and keeps the one whose request the app
+rebuilds exactly as the row stores it (542 of 550; a screen whose second block put nothing in the answer leaves nothing to
+try, and those 8 are reported and left as they stand). The build runs it over the baseline's own rows and acts on the
+verdict -- two rows whose field the app would cut to fit are dropped, and 84 lists standing at the template's maximum are
+marked, the Beaufort row among them.
 
 `data/v2` is exported with `--app` (vera-probe-dynamic's `tools/vera-harness`), so its requests are the phone's own, byte for
 byte: the signatures picked for each (`LocalSignatures.ets`, from `data/v2/request-index.json`; a train example's own family

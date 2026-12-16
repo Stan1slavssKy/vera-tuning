@@ -16,6 +16,10 @@ question that a row count alone answers wrongly:
                 kind with no rows is a task surface the model has never been shown.
   Phone targets The long tail: how many sdk/intent targets have one example, and how many the eval asks for that
                 train never showed. Judged by calls, not by distinct targets -- the two differ by four times here.
+  Answer forms  The shapes of answer the on-device model can be sent (LocalPrompt.ets) against the shapes the set
+                holds. Reported, not gated: a missing form may be one left out on purpose.
+  Catalogue     The std/ui components and std/gfx functions the app declares against the ones any answer writes, and
+                whether a held-out split writes one that train never did.
   Content       The key sets of catalogue-content, whose shape is decided by the section the composer picked, so one
                 task name covers many differently-shaped requests; the thin shapes are what to grow.
 """
@@ -41,6 +45,20 @@ HOST_WRITES = {'target', 'args', 'every'}
 # Vera.Ask is the app asking the person, not the phone (tools/v4-language.py's PHONE).
 PHONE = re.compile(r'(?:sdk|intent)\.call\(\s*"(?!Vera\.Ask\.)([^"]+)"')
 TEMPLATES = 'entry/src/main/ets/vera/VeraTemplates.ets'
+CATALOG = 'entry/src/main/ets/vera/VeraUiCatalog.ets'
+GFX = 'entry/src/main/ets/vera/VeraGfx.ets'
+# The composer, which puts the frame of a program around what a model wrote: whatever it emits itself cannot appear in
+# an answer, so a count of zero there says nothing. Read from the app rather than listed here, because the frame has
+# changed before -- Screen was added to it for the master/detail panes.
+COMPOSER = 'entry/src/main/ets/vera/VeraSectionCompose.ets'
+COMPONENT = re.compile(r"new ComponentSpec\('([A-Za-z]+)'")
+GFX_FN = re.compile(r"new GfxFunction\('([A-Za-z]+)'")
+EMITS = re.compile(r'ui\.([A-Z][A-Za-z]+)\(')
+# Below this many train rows a component is reported as thin. Not a gate: the set is already 62% generated sections
+# (see PROVENANCE), and inventing screens for a component to pad its count would grow that share without evidence that
+# a real request ever reaches for it. What is gated is the one thing that is certainly wrong either way -- a held-out
+# split asking for something no train row has.
+THIN = 40
 # Tasks whose answers are a closed set by design, so few distinct answers is not a defect: a tool call is one of a
 # fixed list of names the app accepts, and nothing is learned by seeing a ninth way to write the same one.
 CLOSED_SET = {'chat/tool-call'}
@@ -289,6 +307,86 @@ def report_content(rows, harness, failures):
           'the thin shapes are the ones to grow; the large ones are already taught')
 
 
+def report_forms(rows, harness):
+    """The forms of answer the on-device model can be sent, against the forms the data holds.
+
+    LocalPrompt.ets's localForm switches on the opening of the form it was given: one section, the whole app across its
+    screens, or a widget for a program that exists. Each is a different shape of answer. This is a reading and not a
+    gate: a form with no rows may be one the set deliberately leaves out, which is a decision to take knowingly.
+    """
+    app = harness.resolve().parents[1] / 'entry/src/main/ets/vera'
+    forms = {'one section': ('agent/SectionFormat.ets', 'SECTION_FORMAT'),
+             'the whole app': ('agent/AgentAppContract.ets', 'APP_FORMAT'),
+             'a widget': ('LocalPrompt.ets', 'WIDGET_START')}
+    body = []
+    for name, (where, const) in forms.items():
+        source = app / where
+        if not source.exists():
+            continue
+        opening = re.search(r"const " + const + r": string = '((?:[^'\\]|\\.)*)'", source.read_text(encoding='utf-8'))
+        if not opening:
+            continue
+        mark = opening[1].encode().decode('unicode_escape')
+        counted = collections.Counter()
+        for split, split_rows in rows.items():
+            for row in split_rows:
+                if any(mark in (m.get('content') or '') for m in row['messages'] if m['role'] == 'system'):
+                    counted[split] += 1
+        body.append([name, const, counted['train'], counted['validation'], counted['test'],
+                     counted['eval/language'] + counted['eval/phone'], '' if counted['train'] else 'NO ROWS'])
+    table('ANSWER FORMS the on-device model can be sent', ['form', 'constant', 'train', 'val', 'test', 'eval', ''],
+          body, 'from LocalPrompt.ets: a form with no rows is a prompt shape the phone can send and the set never showed')
+
+
+def report_catalogue(rows, harness, failures):
+    """The std/ui components and std/gfx functions the app declares against the ones any answer writes.
+
+    The same question the HOLES table asks, for the other thing the app declares by name. A component the app describes
+    in every prompt and no answer ever writes is a part of the language the model has only been told about; one that a
+    held-out split writes and train does not is a measurement asking for what was never taught, and that is the gate.
+    """
+    app = harness.resolve().parents[1]
+    catalog, gfx, composer = app / CATALOG, app / GFX, app / COMPOSER
+    if not catalog.exists():
+        print(f'\nCATALOGUE\n  (skipped: no {catalog})')
+        return
+    components = sorted(set(COMPONENT.findall(catalog.read_text(encoding='utf-8'))))
+    functions = sorted(set(GFX_FN.findall(gfx.read_text(encoding='utf-8')))) if gfx.exists() else []
+    framed = sorted(set(EMITS.findall(composer.read_text(encoding='utf-8'))) & set(components)) if composer.exists() else []
+    names = [('ui.' + c, c) for c in components] + [('gfx.' + f + '(', f) for f in functions]
+    calls = collections.defaultdict(collections.Counter)
+    used = collections.defaultdict(collections.Counter)
+    for split, split_rows in rows.items():
+        for row in split_rows:
+            text = answer(row)
+            for token, name in names:
+                if (n := text.count(token)):
+                    calls[name][split] += n
+                    used[name][split] += 1
+    print(f'\nCATALOGUE declared by the app ({len(components)} components in {Path(CATALOG).name}, '
+          f'{len(functions)} gfx functions in {Path(GFX).name})')
+    if framed:
+        print('  written by the composer, never by an answer: ' + ', '.join(framed))
+    absent = [n for _, n in names if not sum(used[n].values()) and n not in framed]
+    if absent:
+        print('  declared, and in no answer of any split: ' + ', '.join(absent))
+    body = []
+    for _, name in names:
+        if name in framed:
+            continue
+        trained = used[name]['train']
+        if trained > THIN:
+            continue
+        held = {s: used[name][s] for s in rows if s != 'train' and used[name][s]}
+        body.append([('gfx.' if name in functions else 'ui.') + name, trained, calls[name]['train'],
+                     ' '.join(f"{s.replace(chr(47), chr(45))} {n}" for s, n in held.items()) or '-',
+                     'NOT IN TRAIN' if held and not trained else ''])
+        if held and not trained:
+            failures.append(f'{name}: written by {", ".join(held)} and by no train row')
+    table(f'  thin or absent ({THIN} train rows or fewer)', ['name', 'train', 'calls', 'held-out splits', ''], body,
+          'a count of zero here is a part of the language the model has only been told about, never shown')
+
+
 def main():
     parser = argparse.ArgumentParser(description='What a dataset covers, and what it only appears to cover.')
     parser.add_argument('data', type=Path, help='a dataset directory, e.g. data/v4')
@@ -310,6 +408,8 @@ def main():
     report_provenance(rows)
     report_holes(rows, args.harness, failures)
     report_targets(rows)
+    report_forms(rows, args.harness)
+    report_catalogue(rows, args.harness, failures)
     report_content(rows, args.harness, failures)
 
     if failures:

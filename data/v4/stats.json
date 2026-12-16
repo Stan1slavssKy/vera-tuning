@@ -8,12 +8,12 @@
     },
     "catalogue-content first": {
       "test": 71,
-      "train": 1498,
+      "train": 1496,
       "validation": 23
     },
     "catalogue-hole first": {
       "test": 4,
-      "train": 191,
+      "train": 208,
       "validation": 8
     },
     "chat answer": {
@@ -54,9 +54,14 @@
     }
   },
   "changed": {
+    "content_list_at_template_maximum": 84,
     "duplicate_cannot": 3
   },
   "content": {
+    "baseline_audited": 550,
+    "baseline_capped": 84,
+    "baseline_dropped": 2,
+    "baseline_unreconstructed": 8,
     "blocks": 33,
     "capped_lists": 157,
     "examples": 948,
@@ -67,6 +72,7 @@
   "dropped": {
     "common_reconstructed_first_call": 12,
     "complete_view_in_context": 5,
+    "content_below_its_checks": 2,
     "duplicate_template_in_family": 1,
     "reconstructed_no_call_on_same_program": 32,
     "requested_feature_already_in_context": 5,
@@ -91,7 +97,7 @@
   },
   "examples": {
     "test": 672,
-    "train": 7948,
+    "train": 7963,
     "validation": 489
   },
   "holes": {
@@ -188,6 +194,14 @@
     "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterAppNotificationSettingPage": 1
   },
   "rag_version": "489d9f5e5d5f",
+  "rowmatches": {
+    "bodies": 12,
+    "cases": 51,
+    "examples": 17,
+    "families": 17,
+    "rules": 6,
+    "teacher_approval": false
+  },
   "runs": [
     "b01",
     "b02",
@@ -219,7 +233,7 @@
   "synthetic": {
     "disabled_control_checks": 3,
     "examples": 4,
-    "families": 1100,
+    "families": 1117,
     "positive_fixtures": 9,
     "teacher_approval": false
   }

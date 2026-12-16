@@ -563,14 +563,48 @@ names in five fall on the held-out side, where a new train row cannot go without
 `tea-steeping`, or `cake-cooling-timer` when the plain name does not land in train. These apps are new and in no split, and what the rule is for,
 that no family straddles the splits and none is moved after the fact, is untouched by it.
 
+#### The first hole, which was narrow rather than untaught
+
+`rowMatches` had the opposite problem. 43 rows, and **eight bodies between them**, saying three things: show everything
+while the box is empty, then look for the typed text in the row's name, or in its description, or compare the name to it
+exactly. The first reading of that was that the rows re-invent the host's default. They do not: `strings.contains` is
+`indexOf`, so the hole's default body is case-sensitive and loses "Coffee" for "cof", and six of the eight fold the case
+before comparing. The rows add that much. What they do not add is anything else.
+
+The reason the eight go so far is worth stating, because it bounds the fix. The hole's prompt allows only the operators,
+`string.length()`, `strings.contains` and `strings.toLowerCase`, and the function is given one row's name and its
+description and nothing more. There is no splitting a typed phrase into words and no matching from the start of a name.
+So the answer space is small, and the eight bodies were most of it.
+
+`tools/v4-rows.js` asks for the rest, along an axis of what the person wants the box to do -- which of the two texts is
+searched, whether case is ignored, how much must be typed before anything is hidden, and the aliases a particular request
+names, which is the one rule here that is about this request and no other ("typing *big* should bring up the ones
+described as large"). The teacher proposes the screen with its items and the things a person would really type, and the
+verification is the screen itself: the text goes into the real filter box, and the names that should survive it are read
+off the real screen.
+
+Two checks matter more than the rest. The **control** puts the hole's own default body into the same screen and requires
+it to fail at least one of the same cases; without it a row can pass by doing what the host does anyway, which is what
+eight bodies over 43 rows looks like. It runs *first*, before a body is paid for, so a screen the default already answers
+costs nothing. The other was added after reading the run: two bodies passed their cases while saying
+`if (query.length() === 2 ...)` and then returning, word for word, what the line below returns anyway -- a branch that
+changes nothing, passing because no case typed a third letter. The fixture proves the cases, not the rule, so a branch
+that fires at exactly N characters is now refused on sight. `< N` and `=== 0` are left alone; they mean something.
+
+Of 202 screens asked for, 88 bodies filtered correctly and 44 were answered by the default before any body was bought.
+**17 rows survive**, because at most six rows of the whole set may carry one body and the rows `data/v3` brought count
+towards that: 16 of the 88 were the same generic case-folded body the set already has nine of. That is the point of the
+cap -- the set gains behaviours, not copies. Eight distinct bodies before, eighteen now, and the new ones include
+description-only matching, a two- and a three-letter gate, and request-named aliases and codes.
+
 #### The text of a screen's blocks
 
 `catalogue-content` is the call that fills the free text of whatever blocks the composer chose: the screen's title, the
 labels on its controls, the records in its tables. Every one of v3's 550 rows carried the same two checks, `json read` and
 `lists in shape` -- whether the answer parsed and whether its lists had the right number of columns. The first row of the
-set shows what that leaves out: asked for the Beaufort scale, 0 to 12, it gives eight rows and stops at "Near gale", and is
-kept as a right answer. The field allows three to eight rows, so the answer obeyed the template and the screen is still
-incomplete.
+set shows what that leaves out: asked for the Beaufort scale, 0 to 12, it gives eight rows and stops at "Near gale", and
+was kept as a right answer with nothing said. The field allows three to eight rows, so the answer obeyed the template and
+the screen is still incomplete.
 
 Two things were wrong with the set besides. Of the 85 text fields the app asks a model for, **23 were filled by no row at
 all** -- every label of `actions`, `metrics`, `list_summary`, `settle_up`, `quick_log`, `filter_box`, `note` and the rest --
@@ -597,7 +631,42 @@ check that cannot be run again and agree with itself is not a check, and gating 
 repeats the request word for word, which is a worse screen. It judges an action well, which is why the countdown hole does
 gate on it; a screen's words are a different question.
 
-550 rows became 1,498, their key sets 26 became 102, and screens of more than one block 27 became 537.
+The 550 rows the baseline brought are now held to the same checks, which is where the Beaufort row ends up. They carry no
+record of which blocks they were written for, and the key alone does not say -- `items` belongs to `checklist`,
+`master_list` and `due_items` alike -- so `tools/v4-content.js --audit` proves it: every set of blocks whose keys could
+account for the answer is tried, and the one kept is the set whose request the app rebuilds exactly as the row stores it.
+542 of 550 resolve that way, and never ambiguously. The remaining 8 are screens whose second block put nothing in the
+answer, which leaves nothing to try; they are reported and left as they stand rather than guessed at. The build runs the
+audit over the baseline's own rows and acts on the verdict: **two rows are dropped**, their field cut to fit
+(`seed-start-107`, `shelf-life-001`), and **84 rows gain the `capped` mark**, Beaufort among them. The counts are in
+`stats.json` under `content`, and every verdict is a fact about the row, so the build reaches the same one each time.
+
+550 rows became 1,496, their key sets 26 became 102, and screens of more than one block 27 became 537.
+
+#### What the report now asks of the app, and what it deliberately does not
+
+The uncovered-hole gate works because the app declares its holes by name, so the data can be held to a list it did not
+write. Two more such lists were added to `tools/v4-coverage.py` for the same reason.
+
+The **catalogue**: the 66 `std/ui` components and 24 `std/gfx` functions the app declares. Five of them -- `AppTheme`,
+`Column`, `Header`, `Screen`, `Tabs` -- are emitted by the composer itself, which puts the frame around whatever a model
+wrote, so a count of zero there says nothing; the report reads that list out of `VeraSectionCompose.ets` rather than
+carrying it, because the frame has changed before (`Screen` joined it for the master/detail panes). What is left at zero
+after that is real: `BackHandler`, `Layers`, `World`, and ten of the gfx functions. `std/gfx` as a whole is written by 14
+train rows out of 7,963.
+
+The gate is narrow on purpose: it fails on a component a held-out split writes and no train row does -- a measurement
+asking for what was never taught -- and nothing else. The thin ones are reported only. Padding them would mean inventing
+screens for `Skeleton` and `Snackbar`, and the set is already 62% generated sections; growing that share to raise a count
+would buy a number, not an ability, with no evidence that a real request reaches for them.
+
+The **answer forms**: `localForm` in `LocalPrompt.ets` switches on three openings -- one section, the whole app across its
+screens, a widget for a program that exists -- and the data holds 5,065 rows of the first and **none of the other two**.
+That is reported and not gated, because it is a decision and not an accident: the whole-app form is the multi-screen
+contract (`APP_CONTRACT`, with its `c_view_<id>` per screen, one `BackHandler` on every secondary screen and drafts
+discarded on Back), and teaching it is a generator of its own, not rows to be topped up. The 29 `whole-screen` rows in
+hand are the older single-screen form: none of them carries a `c_view_` function, a `ui.Screen` or a `ui.BackHandler`.
+Having it in the report means the next person reads it off a table instead of finding it by grep.
 
 ### Lengths
 

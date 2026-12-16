@@ -1,9 +1,10 @@
 {
   "baseline_commit": "c10f853185664063b2546019de18e491db9ba3cc",
   "builder": "tools/v4-language.py",
-  "builder_sha256": "0c0332e49c10851e4d169a3763b47f3f8e79423756e666a2e68a95b11de0a11e",
+  "builder_sha256": "97eeb879b40ba78ce5e9414f11734f7bde132c3701a651d5eb85ec1426800d58",
   "content": {
     "authoring": "the teacher asked once through the app's own content call (tools/v4-content.js), for the blocks the set had no rows for and for screens of more than one block",
+    "baseline": "the 550 rows data/v3 kept on \"json read\" and \"lists in shape\" are read again at every build under the same checks (--audit): a row the app would cut to fit is dropped, a list at the template's maximum is marked, and a row whose blocks cannot be proved from its own answer is reported and left as it stands",
     "limitation": "Nothing checks that the text answers the request. Jev judges an action well and a screen's words badly, and near its middle it does not answer the same screen twice the same way, so it was taken out rather than kept as a check that is not one.",
     "recorded": "a list filled to the template's maximum is marked (capped), not taken for complete",
     "rows": [
@@ -14366,11 +14367,13 @@
     "data/v3/stats.json": "b3e92a4d81dfe795de1461a9900c0515c1e72467d35f8b510d2e4e6e6fdea064",
     "eval/one-shot-behavior.js": "4e0a1f56bcfde8baa5b38d2f7341021df0d3b2cef287e68cd8883ed10e74ccc4",
     "review/answer-fixes.jsonl": "6b3e3776fea05a865f10dd9769cd4e29a15b11bbccea31cb8f04d04dceca4118",
+    "review/rowmatches-holes.jsonl": "493e2d31a963b0076f8b57df5ac0d584829e05a9c531d8e5675499f1133dd47a",
     "review/screen-content.jsonl": "8e341593ac85c35958c23374867fbd0b091bd6b923f25ee24190e4fd1aa62255",
     "review/whenfinished-holes.jsonl": "3abc82518ae641cc0b93fc80f38983e78e33efbbd548f01a729c1a4337d592f0",
     "tools/teacher.js": "f8d2b8103ddbdd71520ba5c6a61d46024b91b487f5352726bdfd434ad80e35ec",
-    "tools/v4-content.js": "f7985a1083e0c67712f48b58a07ac9ccb105342fedbbff56fc0c92c9548e6bdc",
+    "tools/v4-content.js": "5d0c3cb905da8737b9521bacc1971bd32884a16f4a9a055f1fe956edd2a84395",
     "tools/v4-holes.js": "3486a9d46be28e16c8ae1a0f8610cae71bcc3c76612454e11892dbcd1c002e70",
+    "tools/v4-rows.js": "5785a012f16f99a1e5d72252c68c904f5418326cbe5b8b553867cdb4074c0eac",
     "tools/v4-synthetic.js": "88b337aa4e7780b5d797f7ae8e408e9cd6cc2d9e7f84d9da8afcb04bff571ea8",
     "tools/with-section.js": "731fab8511e38079d48e0d296f89aff8dd70406c13b6812f57f831a015aaa65d",
     "train/prepare.py": "62b7971c76ab4fdbd16188eb73578c9cdac54bdf4991be44e7e3f547e6cb6d87",
@@ -14380,11 +14383,11 @@
     "eval/language.jsonl.gz": "4d3a0aabcb4a3be5b9617f31956d40a13bf2b769beb060472773466de77b7413",
     "eval/phone.jsonl.gz": "b6b2cb2ca9929cecb67ea1160a6c6af1d0674bc96aa39e5026456f30c50e15c7",
     "language/test.jsonl.gz": "c70723fa832b56038486dc02a3df152513464aeb4299fac66a3c431fb1104699",
-    "language/train.jsonl.gz": "275e8ae079ac47cc1b77671d9d2e0254530670e5037e50282229dcbff05ea17b",
+    "language/train.jsonl.gz": "d736fd58e4e69be080c0c3c4eadda81c09a2a60a3735b39c3d003c8e2a88ed61",
     "language/validation.jsonl.gz": "bcc527c6f41e89a5880d9e21d5c7b40daea189196f697c72974e4fbd25c0b018",
     "request-index.json": "5f88fc5813edb6e87e3161e531bebb6261b9a19d31137afad86e2e48822b212b",
-    "splits.json": "d98de0a4a048fc33f4e9c89a100092989ead4eb55e772cb65bdcf7451d61188f",
-    "stats.json": "940ea1d23db0ea67652c457a53cbaf70236aca0c6920405b66092391bc5b37f1"
+    "splits.json": "eb47c2a1b275b25f278bbf2430158801667b9c73aa545148cc879a351d352869",
+    "stats.json": "0206be4fbef3f23dc1942378a9073f02eeb91d3c2da7078a79775640452c15c0"
   },
   "policy": {
     "context": "No credible clean preimage for confirmed contaminated rows; exclude, do not rewrite prompts.",
@@ -14508,6 +14511,7 @@
       "blood-test-recalls": "train",
       "blood-thinner-schedule": "train",
       "blues-festival": "train",
+      "board-games-list": "train",
       "boat-repair": "train",
       "boat-tour-review": "train",
       "body-temperature-screen": "train",
@@ -14569,6 +14573,7 @@
       "cake-cooling-timer": "train",
       "calculus-study-timer": "train",
       "camera-exposure-timer": "train",
+      "camera-lenses-list": "train",
       "camera-stall-listings": "train",
       "camp-fee-tracker": "train",
       "camp-savings-screen": "train",
@@ -14650,6 +14655,7 @@
       "cleanup-crew-ledger": "train",
       "client-office-travel": "train",
       "climbing-peaks-progress": "train",
+      "cloud-instance-sizes-list": "train",
       "club-dues-summary": "train",
       "co-op-tokens-screen": "train",
       "coal-mining-screen": "train",
@@ -14661,6 +14667,7 @@
       "coffee-roaster-deliveries": "train",
       "coffee-sample-counts-view": "train",
       "coffee-shop": "train",
+      "coffee-shops": "train",
       "coin-laundromats": "train",
       "cold-brew": "train",
       "cold-plunge-habit": "train",
@@ -14671,10 +14678,12 @@
       "community-car-service": "train",
       "community-garden-stats-screen": "train",
       "commuter-helmets": "train",
+      "concert-groups": "train",
       "contrast-plunge-sauna": "train",
       "contrast-therapy-timer": "train",
       "cookie-sales-count": "train",
       "cooking-class": "train",
+      "cooking-spices": "train",
       "cooler-visit-count-screen": "train",
       "coop-buying-ledger": "train",
       "copenhagen-city-day-view": "train",
@@ -14853,10 +14862,13 @@
       "freelance-hours": "train",
       "freeze-dance": "train",
       "freezer-power-use": "train",
+      "french-cheeses": "train",
       "french-press": "train",
       "french-vocabulary-drills": "train",
       "fridge-defrost": "train",
+      "fuse-type-drawer": "train",
       "gala-fundraising-tracker": "train",
+      "garage-hand-tools": "train",
       "garage-move-packing-view": "train",
       "garage-sale-screen": "train",
       "garage-sale-screen-screen": "train",
@@ -14891,6 +14903,7 @@
       "half-marathon-prep": "train",
       "hall-booking-deposits-screen": "train",
       "hall-bookings-view": "train",
+      "hand-tools": "train",
       "harbour-ferry-traffic": "train",
       "harbour-festival-attendance": "train",
       "harbour-litter-bristol-screen": "train",
@@ -14907,6 +14920,7 @@
       "hiit-interval-timer": "train",
       "hiit-workout": "train",
       "hiit-workout-timer-screen": "train",
+      "hiking-trails-picker": "train",
       "hill-repeat-intervals": "train",
       "hill-sprint-intervals": "train",
       "hip-replacement-pathway-screen": "train",
@@ -15079,6 +15093,7 @@
       "office-relocation-checklist": "train",
       "office-rent-rates": "train",
       "office-shared-settle": "train",
+      "office-supplies": "train",
       "open-house-filter": "train",
       "orchard-harvest-counts-screen": "train",
       "orchid-watering": "train",
@@ -15173,6 +15188,7 @@
       "pour-over-coffee-timer": "train",
       "pour-over-timer": "train",
       "power-cut": "train",
+      "power-drills": "train",
       "print-exposure": "train",
       "print-finishing": "train",
       "professional-memberships": "train",
@@ -15248,6 +15264,7 @@
       "runner-recovery-check": "train",
       "running-club-distance-screen": "train",
       "running-club-miles": "train",
+      "running-routes": "train",
       "running-shoe-note": "train",
       "running-training-screen": "train",
       "running-weekly-stats": "train",
@@ -15400,6 +15417,7 @@
       "track-sprint-intervals-screen": "train",
       "track-sprint-timer": "train",
       "trail-cleanup-tally": "train",
+      "trail-groups-list": "train",
       "trail-review": "train",
       "trail-section-progress": "train",
       "trail-shelter-count": "train",
@@ -15433,6 +15451,7 @@
       "vendor-hours-tracker": "train",
       "villa-rental-settle-screen": "train",
       "vineyard-harvest": "train",
+      "vintage-film-cameras": "train",
       "violin-teacher-search": "train",
       "visa-processing-times-screen": "train",
       "vision-screening-prep": "train",
@@ -15460,6 +15479,7 @@
       "water-intake-tracker": "train",
       "water-intake-view": "train",
       "watering-beds": "train",
+      "weather-alert-feed": "train",
       "website-page-views": "train",
       "wedding-cost-settle": "train",
       "wedding-day-planning": "train",
@@ -15493,6 +15513,217 @@
       "zen-signal": "train",
       "zero-waste-retail": "train"
     }
+  },
+  "rowmatches": {
+    "authoring": "the teacher asked once through the app's own writer (tools/v4-rows.js), along an axis of what the person wants the filter to do, with the screen's own items and the things they would type given with it",
+    "limitation": "The hole's vocabulary is the operators, length(), contains and toLowerCase, so its answers are few: the eight bodies the set had were most of what can be said, and what is added here is the rest of it, not more of the same. No model first-shot impact measured.",
+    "rows": [
+      {
+        "answer_tokens": 46,
+        "base_sha256": "9d595faf85ef6c79a1e6bd23e705dddd0f387eeb574f088fd64a7af91ff2c6a4",
+        "beats": "\"bea\": screen: does not show \"Bean There Cafe\"",
+        "body_sha256": "56579325b90b75186790871269e99e4f662df9930abd03eac2df8c770ea1d849",
+        "cases": 3,
+        "family": "coffee-shops",
+        "prompt_tokens": 267,
+        "row_sha256": "225da0042cb8b41f616525a81f4002a4ce4ad4ea97fe635674b26905dcaab3b4",
+        "rule": "nothing is hidden until at least three letters have been typed",
+        "split_bucket": 724
+      },
+      {
+        "answer_tokens": 46,
+        "base_sha256": "6794c7a19d6827918388d0b54e2fe9fbd7dd63e2be0121ace34ee87ef20c06a3",
+        "beats": "\"eag\": screen: does not show \"Eagle Ridge Loop\"",
+        "body_sha256": "56579325b90b75186790871269e99e4f662df9930abd03eac2df8c770ea1d849",
+        "cases": 3,
+        "family": "hiking-trails-picker",
+        "prompt_tokens": 269,
+        "row_sha256": "892f36a3d148f90e068fa5a80dcff1088846723044f668c371adad5176ba4a4c",
+        "rule": "nothing is hidden until at least three letters have been typed",
+        "split_bucket": 305
+      },
+      {
+        "answer_tokens": 46,
+        "base_sha256": "0f924f737ee9bc2e764cb83fd6b22decb49d99c2a6f549813831547f530f863b",
+        "beats": "\"cat\": screen: does not show \"Catan\"",
+        "body_sha256": "56579325b90b75186790871269e99e4f662df9930abd03eac2df8c770ea1d849",
+        "cases": 3,
+        "family": "board-games-list",
+        "prompt_tokens": 267,
+        "row_sha256": "1ae3a6543b68e556b7e2002ff427bd3f06ed43cb61d6b370abdb08508f304ef9",
+        "rule": "nothing is hidden until at least three letters have been typed",
+        "split_bucket": 364
+      },
+      {
+        "answer_tokens": 95,
+        "base_sha256": "7e03b05319946fbe797291c944d904530b1694c0578f3f83251574b387a59d9a",
+        "beats": "\"sticky\": screen: does not show \"Sticky Notes\"",
+        "body_sha256": "2ab6901a8bb70d5703b8e31e825bf7e5d0023250b3e00a2949cfb564342ae0cb",
+        "cases": 3,
+        "family": "office-supplies",
+        "prompt_tokens": 265,
+        "row_sha256": "104067fcc3bff972144b9d258c7a011fa824a5475024a2531b9196cf12ffa87a",
+        "rule": "one particular word the person names brings up the things their descriptions call something else",
+        "split_bucket": 112
+      },
+      {
+        "answer_tokens": 132,
+        "base_sha256": "87d136233649f2887277153e6d328fb3ab7fc919e2b9551725f411be8a9850e1",
+        "beats": "\"unpasteurized\": screen: does not show \"Brie de Meaux\"",
+        "body_sha256": "4912d71d926f0bc8e240c186e114fcf8a2dac18e4a50ff5f32630d90d942cf2c",
+        "cases": 3,
+        "family": "french-cheeses",
+        "prompt_tokens": 270,
+        "row_sha256": "3b72d1217a8f1c7d32363b94c447f8b6f4ae1235505afd74dba898b3c485276d",
+        "rule": "one particular word the person names brings up the things their descriptions call something else",
+        "split_bucket": 158
+      },
+      {
+        "answer_tokens": 46,
+        "base_sha256": "afacb6f4f9daea18d27eb2366ea3cf4a678e851aeac67c30fd73b702e233e69c",
+        "beats": "\"cum\": screen: does not show \"Cumin\"",
+        "body_sha256": "56579325b90b75186790871269e99e4f662df9930abd03eac2df8c770ea1d849",
+        "cases": 3,
+        "family": "cooking-spices",
+        "prompt_tokens": 273,
+        "row_sha256": "c42d9bb0313112040982dd6ac07a86b7e4482c00f04b520a29447ca270a4aee7",
+        "rule": "nothing is hidden until at least three letters have been typed",
+        "split_bucket": 208
+      },
+      {
+        "answer_tokens": 80,
+        "base_sha256": "5ea7731593e79b73ca91871dc67285e12f8ec488a225aa1d47e72cd547b4f608",
+        "beats": "\"marrow\": screen: does not show \"Marrow Ridge Walk\"",
+        "body_sha256": "c34a0673e734fcd6a3fc4299a026cb819c3cf37364dd8b3f06f6d90e92a685d1",
+        "cases": 3,
+        "family": "trail-groups-list",
+        "prompt_tokens": 285,
+        "row_sha256": "64ab08460859f0e4048b1f4c48e6b875d0096b2e232525b51543c47489ddc648",
+        "rule": "typing the name of a group the person names brings up every thing in that group",
+        "split_bucket": 271
+      },
+      {
+        "answer_tokens": 59,
+        "base_sha256": "56725d5f53728790c95f2f40feefe60ab6681e208377a1909c2ab2293eceaaa6",
+        "beats": "\"sundial\": screen: does not show \"Lumen Suite\"",
+        "body_sha256": "54b65dd70488271509005821d77c565971b54c2842606487c7e48764b683766e",
+        "cases": 3,
+        "family": "concert-groups",
+        "prompt_tokens": 285,
+        "row_sha256": "38124daaafd3a4fe111bbe9a80e47e2883ae9fbb9173f39ae3abb9b6b9ac1dfb",
+        "rule": "typing the name of a group the person names brings up every thing in that group",
+        "split_bucket": 569
+      },
+      {
+        "answer_tokens": 49,
+        "base_sha256": "6f3782e1345c9451af62cd48fc50965eb5eac584087679ef1a6629e01304140b",
+        "beats": "\"INSECTS\": screen: does not show \"Macro 100mm\"",
+        "body_sha256": "0e41c1d26938b7bbacc83e2780d6fa3b995f0fd778878929ad0a09a861c8796c",
+        "cases": 3,
+        "family": "camera-lenses-list",
+        "prompt_tokens": 272,
+        "row_sha256": "1a6f734f21aa24b3ba843dbd3c709f84f0e3f09dc1f042db09e59fc87894c9ca",
+        "rule": "the box finds a thing by a word in its description when that word is not in its name",
+        "split_bucket": 422
+      },
+      {
+        "answer_tokens": 49,
+        "base_sha256": "449aa2642508d5c824c2ea72dd38c65b5dffb7199e660e520ebe4ca91cd0172d",
+        "beats": "\"BENT\": screen: does not show \"Nail Puller\"",
+        "body_sha256": "0e41c1d26938b7bbacc83e2780d6fa3b995f0fd778878929ad0a09a861c8796c",
+        "cases": 3,
+        "family": "hand-tools",
+        "prompt_tokens": 272,
+        "row_sha256": "8cc44d71db381c8ddf7ef669ca09445b9d05aed9e77747738219a1875b2871d0",
+        "rule": "the box finds a thing by a word in its description when that word is not in its name",
+        "split_bucket": 90
+      },
+      {
+        "answer_tokens": 111,
+        "base_sha256": "21e559310f53c3a16ebd7d044b7f72f6550bd00ee6645f9d4e60cc2e85d41dd2",
+        "beats": "\"rangefinder\": screen: does not show \"Leica M3\"",
+        "body_sha256": "7d342e78ba7378fce1ff70508660c0f2a79c1b1a7758f7043fe8644701ad05fc",
+        "cases": 3,
+        "family": "vintage-film-cameras",
+        "prompt_tokens": 292,
+        "row_sha256": "f13de0dae3ee5a011f5e925a5bdf52399d915cac2745388235d583f759cdde7f",
+        "rule": "one particular word the person names brings up the things their descriptions call something else",
+        "split_bucket": 552
+      },
+      {
+        "answer_tokens": 115,
+        "base_sha256": "dc01a1ad223009ad57bd3b420c68d66db9063970ca941404a931787a46e097c0",
+        "beats": "\"cordless\": screen: does not show \"Makita DHP484\"",
+        "body_sha256": "5c40a5e7e000c069de7f46a2763eedffc21156368c36093285d66996b57d453b",
+        "cases": 3,
+        "family": "power-drills",
+        "prompt_tokens": 290,
+        "row_sha256": "dc08b016e01a8269bb4e664c5a2235e3a2204ce14ba99feb9ad19ddceb16ce7b",
+        "rule": "one particular word the person names brings up the things their descriptions call something else",
+        "split_bucket": 562
+      },
+      {
+        "answer_tokens": 55,
+        "base_sha256": "a587b40fbc62cba3e9092e124a2660e7c762976f3daa8bd91bb5f513da9a8e5d",
+        "beats": "\"ceramic\": screen: does not show \"Ceramic 3A\"",
+        "body_sha256": "54b65dd70488271509005821d77c565971b54c2842606487c7e48764b683766e",
+        "cases": 3,
+        "family": "fuse-type-drawer",
+        "prompt_tokens": 293,
+        "row_sha256": "25c0014f4ba48cca8c1f0438443b2e1f879832ed1f926b0ad855543c19392042",
+        "rule": "a short code the person names stands for one of the things in the list",
+        "split_bucket": 84
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "f14e1d56611288a8845c6b3bc8665ae485523f7c3354a827e219871404818776",
+        "beats": "\"wildfire\": screen: does not show \"Air Quality Alert\"",
+        "body_sha256": "b225fb4de0af6dbe6ec7b69469b117ece02bb550e554bdaae12c87fea9117d9d",
+        "cases": 3,
+        "family": "weather-alert-feed",
+        "prompt_tokens": 276,
+        "row_sha256": "fe777373a8c07c5ff45a84514cc8183a6d75d920ce4751d8d73a8e00974c5051",
+        "rule": "the box searches only the descriptions, not the names",
+        "split_bucket": 264
+      },
+      {
+        "answer_tokens": 73,
+        "base_sha256": "ab1ecb578e104e2b2715b4d6554ee2417074a1eeb6ff19283996608ba03ad0cf",
+        "beats": "\"short\": screen: does not show \"Riverside Loop\"",
+        "body_sha256": "d98c028e315667080f6862de05198210b18e084e31e567c251b078e17cd0c916",
+        "cases": 3,
+        "family": "running-routes",
+        "prompt_tokens": 280,
+        "row_sha256": "7329096a254e1a395305c937460085233a95e8ad1f22f5658447f570d478224a",
+        "rule": "one particular word the person names brings up the things their descriptions call something else",
+        "split_bucket": 295
+      },
+      {
+        "answer_tokens": 73,
+        "base_sha256": "e529cda7315853c573aedc664fa22c07fcee70c724f7021ba588852ff9f1593b",
+        "beats": "\"big\": screen: does not show \"dense.xl\"",
+        "body_sha256": "f6b07c5aa684a396d048a7da7dff1a2d154427653b6aa9099715418b5ed5f39f",
+        "cases": 3,
+        "family": "cloud-instance-sizes-list",
+        "prompt_tokens": 282,
+        "row_sha256": "c2dd0f424456b49d2b4a80f9e061bc7d41f84903e57a69a62b73106bcdb68b69",
+        "rule": "one particular word the person names brings up the things their descriptions call something else",
+        "split_bucket": 462
+      },
+      {
+        "answer_tokens": 67,
+        "base_sha256": "f123d306eb2d72f77a2fbb6da1f753746ae5b079400e61bdd8a9f2a80e0748de",
+        "beats": "\"saw\": screen: does not show \"Saw Horses\"",
+        "body_sha256": "915e67b9213866ab0d8805b8869fef39f8ba7cd4a4eb2eeafc8880c1325540c1",
+        "cases": 3,
+        "family": "garage-hand-tools",
+        "prompt_tokens": 313,
+        "row_sha256": "dfe6e097595a50c0902c17776809c5c7dee4bc227361f4e858336f153526a5fe",
+        "rule": "typing the name of a group the person names brings up every thing in that group",
+        "split_bucket": 697
+      }
+    ],
+    "verification": "composed again at every build: the text is typed into the real filter box and the names that should survive it read off the screen; the same screen with the hole's own default body must fail at least one of those, and a body that fires at one typed length and nowhere else is refused"
   },
   "schema": 2,
   "synthetic": {
@@ -15558,7 +15789,7 @@
             ]
           }
         ],
-        "output_line": 6849,
+        "output_line": 6847,
         "prompt_tokens": 1153,
         "row_sha256": "56f27d76e1cfeff89df1e00ab888fa861489a5278bb644449661da7879ffe535",
         "skill": "string input and snapshot/reset",
@@ -15624,7 +15855,7 @@
             ]
           }
         ],
-        "output_line": 6850,
+        "output_line": 6848,
         "prompt_tokens": 1176,
         "row_sha256": "044835ed21bb228d865102cc50844938ed1bb949d74a667d786b7845a070d83b",
         "skill": "numeric input, boolean handler and derived view",
@@ -15738,7 +15969,7 @@
             ]
           }
         ],
-        "output_line": 6851,
+        "output_line": 6849,
         "prompt_tokens": 1282,
         "row_sha256": "d02dbfa49b3740481096f37b4de4395cd6aa74dbbbae7963e4ae0be3cdb4c46e",
         "skill": "record array and indexed removal",
@@ -15829,7 +16060,7 @@
             ]
           }
         ],
-        "output_line": 6852,
+        "output_line": 6850,
         "prompt_tokens": 1136,
         "row_sha256": "a2830f09c7361f57a58d6a3b1c3a87290192dbb320f79f9ba58a500ed5f83a7f",
         "skill": "bounded state machine and conditional controls",
@@ -15874,6 +16105,66 @@
     },
     {
       "action": "edit",
+      "baseline_line": 357,
+      "baseline_sha256": "5953165dcd3d4ff098bcdb672e3940df5540cb3f2f8a086565b2d2e47f5b8d6f",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "category",
+      "label": "category-018",
+      "output_sha256": "b0d86aa9629c8048b23eecbf32bd908f547f64661d7604f0365e3230350b72cc",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b08",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 360,
+      "baseline_sha256": "439b51d1485e530900970544979df05223eed68b20a597fc861f615baf8b7ea2",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "challenge",
+      "label": "challenge-015",
+      "output_sha256": "171038122a84d1f70118360372fe6c09723f27af8892c086adbccff286e9562b",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b08",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 391,
+      "baseline_sha256": "7a9cfd74419457bcc570c0b1ea39528f2e14834a2eda2087688beef372b2f98f",
+      "evidence": {
+        "capped": {
+          "section1_ideas": 12
+        },
+        "kinds": [
+          "idea_deck"
+        ]
+      },
+      "family": "generators",
+      "label": "generators-016",
+      "output_sha256": "f43c4d9250f9b75463aebbad9ac1f9a369ed322484e37de253d97e1d9a097de9",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b08",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
       "baseline_line": 397,
       "baseline_sha256": "0b48de706deb14481e4443d55a20f1e39e9fe0d3ecb23dd8f156175495023185",
       "evidence": {
@@ -15889,6 +16180,146 @@
       "task_turn": "section decline"
     },
     {
+      "action": "edit",
+      "baseline_line": 403,
+      "baseline_sha256": "933f476314863a6814ae29db7c889a05f9f0149b3a85025be4da0c14241dd7b3",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "inventory",
+      "label": "inventory-018",
+      "output_sha256": "9b631727f5662ecae5eca16555a49e1ee55c3b6cf121703e8747507a7922040f",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b08",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 409,
+      "baseline_sha256": "6df98ccdca8bee66ac38fa6fb75c4fff167322a4530ff03f7605b4de19b03989",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "loans",
+      "label": "loans-015",
+      "output_sha256": "fb29d0dddf547559a310a7ca6691ec862b1be7011537f374d6bd68c641353387",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b08",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 429,
+      "baseline_sha256": "04bd4d6c5b9b01f27107ff304811df9f2c4f3b6836ad57abcf42eca73f6e1c8d",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "packing",
+      "label": "packing-014",
+      "output_sha256": "2288089d74663affa525dba87f99b3a334b594c29902a197124a4dbf8561ba3f",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b08",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 430,
+      "baseline_sha256": "8b8fdf3ba783de42691eb71a7c91b01b6f6f1ab9ae58d9a7f63543fdbaeb2f39",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "packing",
+      "label": "packing-015",
+      "output_sha256": "4063d829682fe2df94e4bf67739847232f5a3942c8e06a1f9ab9ad1a0fdf0005",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b08",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 432,
+      "baseline_sha256": "a537818efc1039d296b05a9d84dfccffba553a4a19951a018d004c7a23757151",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "packing",
+      "label": "packing-017",
+      "output_sha256": "7d207022133c5b18d9d9595f1930512d8abcf61c83a66bb539823dcc3c294253",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b08",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 433,
+      "baseline_sha256": "0bd0174b981d94a10c2d23cdcc7def951d5a9e08b78ed1078afe3c2dd0742e2f",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "packing",
+      "label": "packing-019",
+      "output_sha256": "d2ece2e5751439c77c037dfbf9827601ed5970da0c52bbed78b006275ac47f29",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b08",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 442,
+      "baseline_sha256": "f0a2c0f9851f85d2593a6b33a52673b6ff2daa9a1c9b35ed027b5f48ac333da8",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "phone-media",
+      "label": "phone-media-018",
+      "output_sha256": "70ac4962fd93384ab58f5b5cb9fbe6f7e3a105474415aa3f8c5e5164c2c679c6",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b08",
+      "task_turn": "catalogue-content first"
+    },
+    {
       "action": "drop",
       "baseline_line": 462,
       "baseline_sha256": "f15b36fe52d96c59517ba2af05a6ba9529cc4f3f022fdc87e88313623a5dc6c7",
@@ -15901,6 +16332,687 @@
       "task_turn": "section first"
     },
     {
+      "action": "edit",
+      "baseline_line": 465,
+      "baseline_sha256": "5ced70b79a34a2029b560c0d409c187402c8f4ee812d355e6a672ab686d7ac0f",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "rotation",
+      "label": "rotation-016",
+      "output_sha256": "be29cd4c564388ed9e7bfb6b659dfbbb6d95c8e9aafd5ed8bf862ea062dffbac",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b08",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 522,
+      "baseline_sha256": "5ce1ddb05aa6a7da3387220163605202ba4b1537fd23e8eed0569ebd366f381e",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "challenge",
+      "label": "challenge-l01",
+      "output_sha256": "e710cb1256dff58471a69cdb282a9a23262c444366b9bd8a5c9640b0e5aa1a94",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b09",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 525,
+      "baseline_sha256": "7d73fe01ec6b8e45cd3c81ffe126a16e05befd249d24389a5615c761539cb170",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "ciphers",
+      "label": "ciphers-l02",
+      "output_sha256": "832d914f3719574e9a3ac4f42957225ff99f47ff1ce7ada421e74c4b812aaa79",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b09",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 533,
+      "baseline_sha256": "56d6b510b09a06cbb3a43325bb0bdd65bcbdba196277427badeb97145a3e8673",
+      "evidence": {
+        "capped": {
+          "section1_names": 8
+        },
+        "kinds": [
+          "search_list"
+        ]
+      },
+      "family": "custom-filter",
+      "label": "custom-filter-l02",
+      "output_sha256": "e85a856e2efa90e758dc448e998fa81377efb15e4c1e0d50dc88f86a0833fb44",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b09",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 565,
+      "baseline_sha256": "4be3bd51bf670d72f177ef91815075d8eeab4356fb758a1c7f7c311ff45515fa",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "music-theory",
+      "label": "music-theory-l02",
+      "output_sha256": "9673afa93640b2aa215976c80b29096138914e5e84d94f24094b60a04286e642",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b09",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 571,
+      "baseline_sha256": "98c65d8b6118ac315b8b0be7038a0ee1bb6ded62cd00072db57ac5b235f0c845",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "number-tools",
+      "label": "number-tools-l02",
+      "output_sha256": "49e2cfaa4c0881d1aae4a3e71b10d7aa8cce7bc62ae2dc69e0d5129dab2ed631",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b09",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 574,
+      "baseline_sha256": "cdb9a7d82554676ee17b1b25a71890ae825650f839505de946e2730327e53d57",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "packing",
+      "label": "packing-l01",
+      "output_sha256": "5d2a1b68bf08ae37a930f9435d75f6da4c91dbc8964cfbe83e5f95e40bda2a7d",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b09",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 575,
+      "baseline_sha256": "3af79f71ba49e0a55e2fe9b213fabe7e541322cb5cac535d5da23c1d63ea4985",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "packing",
+      "label": "packing-l02",
+      "output_sha256": "06fcc0eaa13308a8828b60b5f89f3244e0b3c79ed602c64280b5c42498015ead",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b09",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 599,
+      "baseline_sha256": "689deab301328236cac9f1e20431ed09c8f8f07f09a74abf453c5794ca6154ac",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "tournament",
+      "label": "tournament-l02",
+      "output_sha256": "84ca2386cc32c1b89ca827d3f1dede44a91725c08a8001b3fe10749f51be9c54",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b09",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 1801,
+      "baseline_sha256": "8d232016b07be09970a66bf729b9b2fc8255cc8c4d5a2c210652573d508f4228",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "attendance",
+      "label": "attendance-p02",
+      "output_sha256": "ddbcfd8c9413ce981f07273cdd17e96ab7c3b8db6cdbe7a3eeaf436e10b72e7c",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10p",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 1812,
+      "baseline_sha256": "dfbca2bf9cb96c5c807bc27261f7622359c5dc7d1bed1e5ba48030b9a182c729",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "health-log",
+      "label": "health-log-p01",
+      "output_sha256": "dfc22b2dbbb758e9cdb4a99ff75980df631ce1f964386d341f27247eb4dc258a",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10p",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 1881,
+      "baseline_sha256": "e9d0387b002d4bf977991faf56559143b4f4683388538edaf8e941131420f6d5",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "grocery-list",
+      "label": "grocery-list-002",
+      "output_sha256": "b35ce4d91525796ebce24c4cc04b9f8343b1a21a0beaaa3a272b836a798d542b",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 1884,
+      "baseline_sha256": "208a3aeb9ae57e0ea3eda1f10f292301e3edfb2f61da9333d8ef66742579b814",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "grocery-list",
+      "label": "grocery-list-007",
+      "output_sha256": "e2edfb624076649bab75a8647112d27b291a76f890ad4b436df269cc7ad4e2a4",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 1887,
+      "baseline_sha256": "beacd3cc264a58aa51484e0c30370a194f95edcb424d386e4f0451bff6da4829",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "grocery-list",
+      "label": "grocery-list-010",
+      "output_sha256": "f7a3402f6f845f718db8ee7cad22fb07c34dceb84c9ea9b3ce1381998c1c9a18",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 1895,
+      "baseline_sha256": "ab57551541912a8b5ca8841ed35ea81fcfc5a0b042e05f6adf4e7706c66fe0a5",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "health-log",
+      "label": "health-log-008",
+      "output_sha256": "353397e5d4096d1e9d8c142123604bebdbcf00af20bede2a6964c9447d494ea5",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 1899,
+      "baseline_sha256": "6be81208db9c090a5d3badbfffb7ad39016d1bc711057ad29110440d5464b4df",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "health-log",
+      "label": "health-log-013",
+      "output_sha256": "44f8e77f1284101368d7221aafa36a89b77b2665ac20ccf4bebcc8dede4fc166",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 1948,
+      "baseline_sha256": "d8667c090591a582569880c25de5cecd0594b1b394936743c790835e5e815849",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "potluck",
+      "label": "potluck-013",
+      "output_sha256": "81a7e99c88968db2f2b846056df430c3343ad0257a1ab434838446817e01d4f4",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2011,
+      "baseline_sha256": "30e862374fedab346f829d174af389216cb936044be6237db045b4c7a0389d63",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "aquarium",
+      "label": "aquarium-004",
+      "output_sha256": "542bf7a08fed3f2bc894081004472ffbd5cb8b2b1178804da736189e76cff024",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2016,
+      "baseline_sha256": "efe755a738b085bf7b8861f7637dfd00d2634b7ffa97136640e03206d0dee41c",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "aquarium",
+      "label": "aquarium-011",
+      "output_sha256": "6701a0ac9eec77ca353b914f3084fd744371042837177a8ffb3bef6f2bb43416",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2024,
+      "baseline_sha256": "83606e0fc57a8af4fa32d6a932620ec99bb5eeb3136c8044d700f28242acbc3c",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "baby-growth",
+      "label": "baby-growth-001",
+      "output_sha256": "8ecb8b6295d45afe032ea0cdab972d632b47b3feeaddb4a461de4bb6d5e00755",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2028,
+      "baseline_sha256": "10c7648c0d7e770338a31a42d42d2a7099f558dd4d5f085208ef23b11e5d12a4",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "baby-growth",
+      "label": "baby-growth-003",
+      "output_sha256": "dc5ceda0a1324ccd7a03371c6eb24c64dfc67a282e61833c092f2d6ad4fba66f",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2029,
+      "baseline_sha256": "1a6da0a090d149f8917f2165fd4da2b99a9da4c4383e9ec9df8c6768b48b176b",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "baby-growth",
+      "label": "baby-growth-004",
+      "output_sha256": "3698d83f372834ea1f466b0c60ce7c1b260af75ebe2726cc8c1b044305d5038e",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2035,
+      "baseline_sha256": "c8c63034c9354a4e16e0d5f50e1910ccd44d755207f48aba8081b9109b010e5d",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "baby-growth",
+      "label": "baby-growth-008",
+      "output_sha256": "7370d3745022a8de4661d72f07e356247ef0fd3ce6f7d6e0f2b05e2c00c01d83",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2037,
+      "baseline_sha256": "eb806ce36fe5d27aeb26a261005aeb8a3d67d4582dfa73848dbbd2f082b05c62",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "baby-growth",
+      "label": "baby-growth-009",
+      "output_sha256": "3a525779c8676c7bd8bba73d13463b4c893693ba1e4e0023d31da9e59d70602d",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2039,
+      "baseline_sha256": "e7760e385a7ac535e114d6253a768a8810035416be47cf94944dfcf7df379652",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "baby-growth",
+      "label": "baby-growth-010",
+      "output_sha256": "123b36b6fe05443cabb57e95abca9b2e93d966ff874075f748fa287f40c02ebc",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2044,
+      "baseline_sha256": "1b3720d8d34e1a7736ca86b8f637aed47d8b5c6abd3aa7889332b165fda02954",
+      "evidence": {
+        "capped": {
+          "section2_people": 4
+        },
+        "kinds": [
+          "record_log",
+          "points_ledger"
+        ]
+      },
+      "family": "bar-games",
+      "label": "bar-games-006",
+      "output_sha256": "322b7842347ff5d02948fd90023d7f31b5d7d2c93c865c3db70084f0781edd09",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2081,
+      "baseline_sha256": "dec6d18a5653cd02140f73e7074cff09a77e611793af0e0d3dd17e8e66bfe571",
+      "evidence": {
+        "capped": {
+          "section1_steps": 8
+        },
+        "kinds": [
+          "timeline"
+        ]
+      },
+      "family": "garden-planner",
+      "label": "garden-planner-004",
+      "output_sha256": "fd1bbe2068c99c384075ca6b1b4fa916420e765d146cab93bdd238fe01840cb4",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2102,
+      "baseline_sha256": "61406d6efe847151de16eeacf564a0fa1c9d9db664a519c41a7c763c02e3a156",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "kanban",
+      "label": "kanban-006",
+      "output_sha256": "8184ef03262745b17d46dd67bab6596359be6df2c5c0eb081a8cb89e7d767a64",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2126,
+      "baseline_sha256": "c980fe2b3f60ad71146778852dad76ba48c59e789a118cf10661434a97acd015",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "plant-growth",
+      "label": "plant-growth-005",
+      "output_sha256": "5d8f6b302116af6477ffd7142765dae0050d0c77d81f2bf959b89dd2748fcb22",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2127,
+      "baseline_sha256": "844460735a6918e39aa425d144e06dc3b56c27f09877411d808e0971ceebacf8",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "plant-growth",
+      "label": "plant-growth-006",
+      "output_sha256": "94fea6a04e5d2bfac4d8d3a70452dffd6c3f3431b4ef3824460c4da5c7f6ef66",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2132,
+      "baseline_sha256": "4661d8f90a3ced3b1f6b3e1657f5796de320a36a5aa6ad7433bd92c2043f2c53",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "plant-growth",
+      "label": "plant-growth-014",
+      "output_sha256": "3ec29f29c44edaebb15e22eb4b1d86fb38686ac3168c72ba0ec131c9bd55f09a",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b10r1",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2196,
+      "baseline_sha256": "759c0b095faf2f7d67506d2ffa644d456e258bb47ecf0dd9f4a8ca7a9288186d",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "blood-sugar",
+      "label": "blood-sugar-002",
+      "output_sha256": "ade77e7a27b66c7215d32db417e914526eed6fef7e868da28a17449126cbff45",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2203,
+      "baseline_sha256": "822f61de12c10237d90c7f8223c66ad453f4112f6d174635b975f107cd816864",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "blood-sugar",
+      "label": "blood-sugar-006",
+      "output_sha256": "885c090dcfa810579145e4ffaf29f9694155f8be6bd8421f34eb805a61375b25",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2210,
+      "baseline_sha256": "ad042b6c312bd662fc8374cb97e813cf49faec1454e6b68135467ae7b973af26",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "blood-sugar",
+      "label": "blood-sugar-103",
+      "output_sha256": "6b50d77e568af4c9ff20244d105c424647468444b00c4b3c776c331a37058fe3",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
       "action": "drop",
       "baseline_line": 2250,
       "baseline_sha256": "6c692591153f6676dc3d54c54f21fc6b2f25f8053bf5b08d1f3d9891805e648d",
@@ -15911,6 +17023,386 @@
       "repaired": true,
       "run": "b11",
       "task_turn": "section first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2278,
+      "baseline_sha256": "5f1b54055da703de75aa86a1dd7f3b8b7ebf392d0af440efe79afdfd65281e01",
+      "evidence": {
+        "capped": {
+          "section1_labels": 8
+        },
+        "kinds": [
+          "record_log"
+        ]
+      },
+      "family": "chess-study",
+      "label": "chess-study-003",
+      "output_sha256": "ac3f33dee2b3143c98183aed9e8b8e4ef284fbf9a84515f26dd7ec049c18ded0",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2280,
+      "baseline_sha256": "14a8110664d5ef2a9174b4929007e5ef02870bb774681ffd66570e1d13e055b6",
+      "evidence": {
+        "capped": {
+          "section1_labels": 8
+        },
+        "kinds": [
+          "record_log"
+        ]
+      },
+      "family": "chess-study",
+      "label": "chess-study-004",
+      "output_sha256": "6d382bf3ad17b0dd82c73c8ccbdee87ce2703e7a1e10b3757ab4dc845cb0197d",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2363,
+      "baseline_sha256": "8ac2aba1b3abc294e43086cafdac739a2c3da9465ce3db94908abfd2a69ec08b",
+      "evidence": {
+        "capped": {
+          "section1_people": 4
+        },
+        "kinds": [
+          "points_ledger"
+        ]
+      },
+      "family": "darts",
+      "label": "darts-006",
+      "output_sha256": "524f934387813baa4a0525989ee58fc0347498dfef91435a9ea570464d7fc8f9",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2369,
+      "baseline_sha256": "4727e59d7b98837099497b3faf65247317ae9f0ef1872106f428a0db0b699bd3",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "darts",
+      "label": "darts-104",
+      "output_sha256": "1313f254a6f022b58b46c7015f59de0ed76341350c3d0e2e8efca2652004f0dc",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2418,
+      "baseline_sha256": "f7918d34e9a13ef06e568407798e6da96cddfeebbec038851f9e584deaba8890",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "fitness-calcs",
+      "label": "fitness-calcs-018",
+      "output_sha256": "a55ad2adde8305c432d594df741bac70d2734aa4e0ee1825dfbde6d4dd48d791",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2420,
+      "baseline_sha256": "2f7337359865a813b0ffb420298ea14909f11fc31f805d489fa2659e62090749",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "fitness-calcs",
+      "label": "fitness-calcs-019",
+      "output_sha256": "292f04c5085f01df79e5f9c68493577b434db0a570f4e3eaf17ea0ed1e463573",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2462,
+      "baseline_sha256": "a61126be4c2565ba9570ebfbf9a73a76b92b05e424110a5de0efd08aec2e1b15",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "grocery-list",
+      "label": "grocery-list-016",
+      "output_sha256": "d02496572f853ac4261439cd971848ea09da90c8747de493f331660284ce3cd8",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2468,
+      "baseline_sha256": "95cbf04d8f9d2050b6d07219595381282df62f0b276320343fe8bbea3763308a",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "guitar",
+      "label": "guitar-004",
+      "output_sha256": "f0f3cd2bfd27dd149a68d43d2afd20c87aeeb390d063a78c4f648329411188e6",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2471,
+      "baseline_sha256": "2172271dc369a276adc5766560ec367a9242e58356f20d0466695c13f6043cac",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "guitar",
+      "label": "guitar-007",
+      "output_sha256": "4fc2d35f533312442c9ae1883d8a6b3281199020d82210e9f061f1880aabc30e",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2510,
+      "baseline_sha256": "0e9ecb685ea2433e7b9494d314fee5528373e60c7bb5b74a96dc4d952d9f2b5f",
+      "evidence": {
+        "capped": {
+          "section1_steps": 8
+        },
+        "kinds": [
+          "timeline"
+        ]
+      },
+      "family": "jet-lag",
+      "label": "jet-lag-008",
+      "output_sha256": "7405d71d1eeef5fd145c2c04869627c34778a29aadd0229d025402174f6f817b",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2516,
+      "baseline_sha256": "832954aa891e53e8ed3bbfe512808e8420393ce206b81356494a4e4345259f5a",
+      "evidence": {
+        "capped": {
+          "section1_steps": 8
+        },
+        "kinds": [
+          "timeline"
+        ]
+      },
+      "family": "jet-lag",
+      "label": "jet-lag-105",
+      "output_sha256": "ad3a1248325ec121f080a4cb328f586054317bb4e052975ef6a9a6eeb1df0122",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2533,
+      "baseline_sha256": "1044438448372b4a611480b114156e3e28f4ecb27503df498ede216915cc9d93",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "loans",
+      "label": "loans-019",
+      "output_sha256": "8fafc7f0cafcf2d8e988ba4c5f6d6d8b30894dfa3b29b1a8ab3a13a766bd8b86",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2535,
+      "baseline_sha256": "dcb499f3b1d3a4bad8f945e8b280190802b4941b3a6e0cb01a8e721393ef8554",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "loans",
+      "label": "loans-021",
+      "output_sha256": "0665c68799c0be2e7676c38531c11794ab419df5b460b6dff8d6912579129b12",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2539,
+      "baseline_sha256": "bf9c8ee256993a4bcd76fdbedb414c61611ecc843d8ca691e373179e692711c0",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "loans",
+      "label": "loans-024",
+      "output_sha256": "46c8a9256845a7c7968190b5b82c2e497a5b1069ec6990311d884c0ad14c5192",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2544,
+      "baseline_sha256": "f72bf989cad387464a2980ecb69a448b9208d696223101fe85b39964378eca1e",
+      "evidence": {
+        "capped": {
+          "section1_steps": 8
+        },
+        "kinds": [
+          "timeline"
+        ]
+      },
+      "family": "medication-taper",
+      "label": "medication-taper-001",
+      "output_sha256": "ab573161424e3a67b59d10595367ed2de75740158570aa2fe825f50be812be29",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2546,
+      "baseline_sha256": "e3a7ff9684e436b2b800801a0c45b48a2f357bd8f95fc6c0dd307644e98f2280",
+      "evidence": {
+        "capped": {
+          "section1_steps": 8
+        },
+        "kinds": [
+          "timeline"
+        ]
+      },
+      "family": "medication-taper",
+      "label": "medication-taper-002",
+      "output_sha256": "e93f687c5aa04d9d921ba64fdefbcb0ec70b2897ceded66d824ff9254bfc3e94",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2549,
+      "baseline_sha256": "93630a837a9d7d19da1d023281eeeed9b7c76d2df989afba7874c0241495f20d",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "medication-taper",
+      "label": "medication-taper-005",
+      "output_sha256": "1dbbe1bcf345d9de593d1b88e8af051a096fdc94aceb32c78a8e7c4391782522",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2633,
+      "baseline_sha256": "f5e6d7f3e16b92cf5edac934f320f5ca8c702ace124a84e7188fef99d3e84c6c",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "projections",
+      "label": "projections-023",
+      "output_sha256": "ef645211af2cd321236002c97be371c306269552fe09390ce876f166bf56ca03",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2681,
+      "baseline_sha256": "f0ec5151dba88c57734b4b56a153c4327906980f7ef12de501807b0746a85635",
+      "evidence": {
+        "capped": {
+          "section1_rows": 8
+        },
+        "kinds": [
+          "data_table"
+        ]
+      },
+      "family": "seed-start",
+      "label": "seed-start-006",
+      "output_sha256": "ed74a4e4db85092102f93d6d62992f66ded0a3ba4a9d57c4ce61d117099464ea",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b11",
+      "task_turn": "catalogue-content first"
     },
     {
       "action": "drop",
@@ -15937,6 +17429,47 @@
       "task_turn": "section first"
     },
     {
+      "action": "edit",
+      "baseline_line": 2892,
+      "baseline_sha256": "b946e9de5ed054d95c39cfd35659f115c9ac118dd575b71ce35ec974bc797f70",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "blood-sugar",
+      "label": "blood-sugar-111",
+      "output_sha256": "d12d99e270e1e3b92184e28e3a7d5313204d2e60be45052f8c7f5f61a0dc1da6",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b14",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 2922,
+      "baseline_sha256": "66fdb189c5f2c328fadd29701f3c7273cad1779e7b9646b7e36bc3f541a688f8",
+      "evidence": {
+        "capped": {
+          "section1_labels": 8
+        },
+        "kinds": [
+          "record_log",
+          "number_strip"
+        ]
+      },
+      "family": "choir",
+      "label": "choir-107",
+      "output_sha256": "cbd60168178b5cd326fc31aa0640823f96d146159234c8f140f98d084581255c",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b14",
+      "task_turn": "catalogue-content first"
+    },
+    {
       "action": "drop",
       "baseline_line": 3019,
       "baseline_sha256": "e5f5cd8b4da459bf416a3c92b5a281b5e2d44c4c0190603fee0071f24e2f077f",
@@ -15947,6 +17480,424 @@
       "repaired": true,
       "run": "b14",
       "task_turn": "section first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3027,
+      "baseline_sha256": "6c5d20bda9cc869d715c0f593d8cd410ff3756def86174f98903116f71f90fe6",
+      "evidence": {
+        "kinds": [
+          "data_table"
+        ],
+        "reasons": [
+          "cut to fit: section1_h2"
+        ]
+      },
+      "family": "seed-start",
+      "label": "seed-start-107",
+      "reason": "content_below_its_checks",
+      "repaired": false,
+      "run": "b14",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3132,
+      "baseline_sha256": "f9b03004d129ad6749813206de93bb20dc58860f86651f6693fcd4a73831dcd2",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "phone-media",
+      "label": "phone-media-027",
+      "output_sha256": "964bae52cda54f5ae213e376541b54315412721ab6bb44865690bdbdad4780c1",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b15",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3200,
+      "baseline_sha256": "02e5de0a6f318708c897e47af0f7cb9bf16130af146a8c6a0b5d9b38ce7230f9",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "camp-check",
+      "label": "camp-check-001",
+      "output_sha256": "d4fb1cc97e68529ee3cc1dd66929ace35b9b4b445a692f37e2e035bd5846b611",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3201,
+      "baseline_sha256": "7c53438052f4e988ca5f850832ea9e6672491b5308710d5d0d4f78fb65845d52",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "camp-check",
+      "label": "camp-check-002",
+      "output_sha256": "edee7a385806638c61ac9d90953e7372b4e88c61d1194142ed56cc415ae787b9",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3204,
+      "baseline_sha256": "dbb54dc4d4d54bfddc6348853929fe9703f02a00a406850fedb579917a6e2479",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "chore-dice",
+      "label": "chore-dice-002",
+      "output_sha256": "38a0a4076c675b312fb446d64878d5221d9d51fa6fb47565485ea1fde0ae7517",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3214,
+      "baseline_sha256": "1f5910a72851acf2ef28afd93207f92659f1e66511b0cdc70f84be4384d6e7d8",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "fish-tank-check",
+      "label": "fish-tank-check-001",
+      "output_sha256": "d4b61d0bd5d97ca6c6d489e421e2e2e6b5de343422a35f41781767f152e2d05d",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3223,
+      "baseline_sha256": "daac7d7c6280e8aa58e21209f06e4ddae0eda272bda428d4f0d23b16b80429c6",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "harness-check",
+      "label": "harness-check-001",
+      "output_sha256": "3f864dbbdde62e639f80eaeb96d22772eca7bb7f4a73214ebf17c70fddd9c32d",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3224,
+      "baseline_sha256": "a5d16c40cff91d2f8c9012eca922599a7b04f11d74fc4fa432373d3ca9a5d84e",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "harness-check",
+      "label": "harness-check-002",
+      "output_sha256": "5ae87c93097a01299ad279348e9c75c6e7beaaa06ab851d4ff770caa65c154ca",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3240,
+      "baseline_sha256": "123a320e48329f78d702bcd3c6f03e83d94de1149668f941c9962928f8660204",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "mise-list",
+      "label": "mise-list-002",
+      "output_sha256": "8ee2b72188e02799f7c8dffcc101abdc76e493247c1e92998ca311f778631cc1",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3247,
+      "baseline_sha256": "e06545808827865afebcd57cdce13a7c176a7f9ccc67619b2ad26a4d9c3b4dc0",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "pack-check",
+      "label": "pack-check-002",
+      "output_sha256": "de09ae08add5ae0081f207c19ad5f5235aed61cfba9b6a24218b7a99d35d0696",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3253,
+      "baseline_sha256": "fa92faaba1b1cc1d97b4ab87966ec0021790598e949db094d044341857e6eddb",
+      "evidence": {
+        "capped": {
+          "section1_bands": 4
+        },
+        "kinds": [
+          "reading_status"
+        ]
+      },
+      "family": "pet-weight",
+      "label": "pet-weight-002",
+      "output_sha256": "9c60a04b55e308b8ed56b01f40b1bb2c7175fa52483fdd22034d92c2b8558a2d",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3270,
+      "baseline_sha256": "2798ca7958f7ca6856a5e6a49190f82ee64dde2a8409b8c2c1f0356ee6e9a8e3",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "road-sign-bingo",
+      "label": "road-sign-bingo-002",
+      "output_sha256": "6b57ec77c14b1b99fc05d81282c116761cd1879218793548216bae18b5fdfeab",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "drop",
+      "baseline_line": 3279,
+      "baseline_sha256": "19ab1842129239515c1bc82c71b8563c18b32be188c4de60dbc8fa3d8be98900",
+      "evidence": {
+        "kinds": [
+          "spotlight"
+        ],
+        "reasons": [
+          "cut to fit: section1_spotlight_body"
+        ]
+      },
+      "family": "shelf-life",
+      "label": "shelf-life-001",
+      "reason": "content_below_its_checks",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3285,
+      "baseline_sha256": "52f7df3eb98b808f18e2643ae6a774b173862837509c54c8cb467d00f0cce591",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "squat-ladder",
+      "label": "squat-ladder-001",
+      "output_sha256": "d99c65ba23d20c7d3b0495f0cd217adf68e3beba40df8ce6c050490aa4de7ef9",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3288,
+      "baseline_sha256": "02d5f9a109f6cc7422fe1fea3c700d1b974b96f601a656cff05a921abc7811df",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "study-syllabus",
+      "label": "study-syllabus-001",
+      "output_sha256": "343bba60eadd3f6989fb5850a6a0956645379b2700c7d06f6cb9aa1784612a1a",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3289,
+      "baseline_sha256": "bf130dadf50f92d0d1d57945d549d5c382af2cf353b0d61e4a11ade17e0c835b",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "study-syllabus",
+      "label": "study-syllabus-002",
+      "output_sha256": "ff057f371473370c0f458cea58232e02f450b1b121a1a10ba46b9f92ffb0add3",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3293,
+      "baseline_sha256": "8d22da6651036045421a64216974cc264e79a682f7251c9c2afe5b58cad52a25",
+      "evidence": {
+        "capped": {
+          "section1_ideas": 12
+        },
+        "kinds": [
+          "idea_deck"
+        ]
+      },
+      "family": "tarot-draw",
+      "label": "tarot-draw-001",
+      "output_sha256": "71ab87fdd91117375796ed1a4ec9720f43979ed7b54ddfbe2b0733fa452e983c",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b17",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3305,
+      "baseline_sha256": "cd9c720f73642b835ec17ae46440e6bb09f57af58e51caf5a32936b68ec9c4e8",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "camp-check",
+      "label": "camp-check-003",
+      "output_sha256": "5f39d6789b9e7ece732959ac4146c99499713c6f747de7bbfa2e904a59d06965",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b18",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3330,
+      "baseline_sha256": "2bcaa634659425784c7aa28365c5a3783c3c3d3a1a2c882024742d7a7f6a388c",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "mise-list",
+      "label": "mise-list-003",
+      "output_sha256": "24f34f898b32f1ffe426cff3ab3c857199454d6ad506b694ef65520ce4686fd3",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b18",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3342,
+      "baseline_sha256": "ef70caf7b7874de3b057c6837565e87735359f3011fd009023ca901350ce5c56",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "potluck-dish",
+      "label": "potluck-dish-003",
+      "output_sha256": "60e91db7b0adc6be7ce904bfb30f18d120c51bac69cfb0274f47088ccffb68d3",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b18",
+      "task_turn": "catalogue-content first"
+    },
+    {
+      "action": "edit",
+      "baseline_line": 3365,
+      "baseline_sha256": "d9ffb017f5e7660387efcfcc0e86693bbf06b27aa6bfd537576ff21881baa081",
+      "evidence": {
+        "capped": {
+          "section1_items": 8
+        },
+        "kinds": [
+          "checklist"
+        ]
+      },
+      "family": "wedding-plan",
+      "label": "wedding-plan-003",
+      "output_sha256": "b82aa5aba2146e3c47a2553fd5c0f8a13753ed5732a6a52e61ceb7aa7ef4d577",
+      "reason": "content_list_at_template_maximum",
+      "repaired": false,
+      "run": "b18",
+      "task_turn": "catalogue-content first"
     },
     {
       "action": "drop",
@@ -16837,8 +18788,8 @@
       "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterAppNotificationSettingPage": 1,
       "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/SetSettingSwitch": 2
     },
-    "examples": 7948,
-    "families": 1479,
+    "examples": 7963,
+    "families": 1496,
     "first_phone_targets": {
       "AccessibilityKit.accessibility.isFlashReminderEnabled": 1,
       "ArkUI.screen.setScreenRotationLocked": 4,
@@ -16926,8 +18877,8 @@
     "synthetic_added": 4,
     "task_turn": {
       "ask-text write": 110,
-      "catalogue-content first": 1498,
-      "catalogue-hole first": 191,
+      "catalogue-content first": 1496,
+      "catalogue-hole first": 208,
       "chat answer": 814,
       "chat tool-call": 122,
       "live-read read": 96,

@@ -30,9 +30,15 @@ REVIEW_FIXES = 'review/answer-fixes.jsonl'
 # re-verifies every one of them, so the committed file is data, not a cache.
 HOLES = 'review/whenfinished-holes.jsonl'
 HOLES_TOOL = 'tools/v4-holes.js'
+# rowMatches rows, the other hole of the same task: the eight bodies the set had are close to all the hole's own
+# vocabulary can say, so these are the behaviours it was missing, each proved against the screen and against the
+# hole's default body.
+ROWMATCHES = 'review/rowmatches-holes.jsonl'
+ROWMATCHES_TOOL = 'tools/v4-rows.js'
 # The same arrangement for the text of a screen's blocks: written once, verified at every build.
 CONTENT = 'review/screen-content.jsonl'
 CONTENT_TOOL = 'tools/v4-content.js'
+CONTENT_TASK = 'catalogue-content'
 PROGRAM = '\n\nThe program so far, which the section joins (do not repeat it):\n'
 REQUEST = '\n\nRequest: '
 FOUND = '\n\nPhone functions found'
@@ -41,6 +47,9 @@ CANNOT = re.compile(r'<cannot\s+need="(.*?)"\s*>(.*?)</cannot>', re.S)
 PHONE = re.compile(r'(?:sdk|intent)\.call\(\s*"(?!Vera\.Ask\.)([^"]+)"')
 RARE = 10
 FIRST_CALL_CAP = 54
+# How many rows of the whole set may carry one filter body, counting the ones data/v3 brought. The same number as
+# tools/v4-rows.js's --per-body, and checked here so the file cannot be grown past it by hand.
+BODY_CAP = 6
 VERIFIED_CONTEXT = {
     '34f2df133d1606b1d4deeaeca4e7c50317aa6412967fa3139552a1f09c0ba612':
         'Interest saved is already computed and displayed by the base plan comparison.',
@@ -132,6 +141,13 @@ def normalize(text):
     return ' '.join(text.split())
 
 
+def flat_body(body):
+    """One filter body as tools/v4-rows.js counts it: two bodies that differ only in their whitespace, or in which of
+    the two equivalent tests for an empty box they use, are one body. `query.length() < 2` says something else and is
+    left to stand on its own."""
+    return re.sub(r'query\.length\(\) === 0|query === ""', 'EMPTY', normalize(body))
+
+
 def copied_view(row):
     view = VIEW.search(row.answer)
     if view and len(view[1].strip()) >= 80 and normalize(view[1]) in normalize(row.program):
@@ -206,6 +222,29 @@ class Overlay:
                     self.record(row, 'edit', 'duplicate_cannot', {'tags_removed': removed, 'kept': 'last per need'},
                                 replace_answer(row, answer))
         require(matched == set(VERIFIED_CONTEXT), 'Missing manually verified contaminated rows')
+
+    def recheck_content(self, verdicts):
+        """Hold the baseline's own catalogue-content rows to the checks the new ones are written under.
+
+        data/v3 kept those 550 rows on "json read" and "lists in shape": whether the answer parsed and whether its lists
+        had the right number of columns. Two things get through that. A field longer than the template allows is cut at
+        a word and the app's note still calls it "filled", so the row teaches writing past the limit and is dropped. A
+        list filled right up to the template's maximum may be a list the request wanted more of -- the Beaufort scale
+        asked for thirteen bands into a field that holds eight -- which is the template's limit and not a wrong answer,
+        so the row is kept and marked rather than left looking complete.
+        """
+        for line, verdict in sorted(verdicts.items()):
+            row = self.rows.get(line)
+            if row is None or verdict['verdict'] == 'unreconstructed':
+                continue
+            if verdict['verdict'] == 'drop':
+                self.record(row, 'drop', 'content_below_its_checks',
+                            {'kinds': verdict['kinds'], 'reasons': verdict['reasons']})
+            elif verdict['capped'] and 'capped' not in row.m:
+                data = dict(row.data, metadata={**row.m, 'capped': verdict['capped']})
+                self.record(row, 'edit', 'content_list_at_template_maximum',
+                            {'kinds': verdict['kinds'], 'capped': verdict['capped']},
+                            Row(row.line, (json.dumps(data, ensure_ascii=False) + '\n').encode(), data))
 
     def regularize(self):
         rows = list(self.rows.values())
@@ -282,11 +321,51 @@ def summary(rows):
     )
 
 
-def validate_overlay(before, after, fixes):
+def audit_content(args, env, rows):
+    """What the baseline's catalogue-content rows do when the app reads them again (tools/v4-content.js --audit).
+
+    Asks nothing and reads no key: each answer is replayed through the app's own reader, so a verdict is a fact about
+    the row and is the same at every build. A row the audit cannot place -- a screen whose second block put nothing in
+    the answer leaves no key to place it by -- is reported and left alone, never guessed at.
+    """
+    content = [r for r in rows if r.m['task'] == CONTENT_TASK]
+    require(bool(content), 'Baseline carries no catalogue-content rows to audit')
+    node = shutil.which('node')
+    require(node is not None, 'Node.js is required to audit catalogue-content rows')
+    with tempfile.TemporaryDirectory(prefix='.v4-audit-') as temp:
+        path = Path(temp) / 'content.jsonl'
+        path.write_bytes(b''.join(r.raw for r in content))
+        report = json.loads(subprocess.check_output(
+            [node, str(ROOT / CONTENT_TOOL), '--audit', str(path), '--app', str(args.harness.resolve())],
+            cwd=ROOT, env=env))
+    require(len(report) == len(content), 'Content audit did not cover every row')
+    verdicts = {}
+    for row, verdict in zip(content, report, strict=True):
+        require(row.m['label'] == verdict['label'] and row.m['family'] == verdict['family'],
+                f"Content audit out of step: {row.m['label']}")
+        require(verdict['verdict'] in ('keep', 'drop', 'unreconstructed'), f"Unknown verdict: {row.m['label']}")
+        verdicts[row.line] = verdict
+    return verdicts
+
+
+def validate_overlay(before, after, fixes, verdicts):
     require({r.m['family'] for r in before} == {r.m['family'] for r in after}, 'Lost a training family')
-    for subset in (lambda r: not r.first_section and r.m['turn'] != 'decline',
+    for subset in (lambda r: not r.first_section and r.m['turn'] != 'decline' and r.m['task'] != CONTENT_TASK,
                    lambda r: r.first_section and not r.repaired and not r.generated and r.m.get('source') != 'template'):
         require([r.raw for r in before if subset(r)] == [r.raw for r in after if subset(r)], 'Unexpected row change')
+    # A content row may lose its place in the set or gain `capped`, and nothing else: the answer trained on is the one
+    # the baseline published.
+    kept = {r.line: r for r in after if r.m['task'] == CONTENT_TASK}
+    for row in (r for r in before if r.m['task'] == CONTENT_TASK):
+        verdict = verdicts[row.line]
+        require((row.line in kept) == (verdict['verdict'] != 'drop'), f"Content verdict not acted on: {row.m['label']}")
+        if row.line not in kept:
+            continue
+        now = kept[row.line]
+        require(now.data['messages'] == row.data['messages'], f"Changed a content answer: {row.m['label']}")
+        require({k: v for k, v in now.m.items() if k != 'capped'} == {k: v for k, v in row.m.items() if k != 'capped'},
+                f"Changed content metadata: {row.m['label']}")
+        require(now.m.get('capped', {}) == verdict['capped'], f"Capped lists not recorded: {row.m['label']}")
     require([r.data['messages'][:-1] for r in before if r.m['turn'] == 'decline']
             == [r.data['messages'][:-1] for r in after if r.m['turn'] == 'decline'], 'Changed a decline prompt or count')
     calls_before, calls_after = phone_targets(before), phone_targets(after)
@@ -457,6 +536,84 @@ def add_holes(args, env, seen_rows, assignment, taken, baseline, first_line):
     return result, records, additions
 
 
+def add_rowmatches(args, env, seen_rows, assignment, taken, baseline, first_line):
+    """rowMatches rows: the behaviours the set's eight bodies did not have.
+
+    This hole was not untaught, like whenFinished; it was narrow. Its prompt allows only the operators, length(),
+    contains and toLowerCase, so the answer space is small, and 43 rows spent it on eight bodies saying three things.
+    What is added is a behaviour at a time -- which of the row's two texts is searched, whether case is ignored, how
+    much must be typed before anything is hidden, and the aliases a request names -- with a cap on how many rows may
+    carry one body, counting the ones the set already had.
+
+    The verification runs at every build and asks nothing: the screen is composed again, the person's text is typed
+    into the real filter box, and the names that should survive it are read off the screen. The same screen with the
+    hole's own default body must fail at least one of those, or the row teaches what the host does anyway.
+    """
+    text = (ROOT / ROWMATCHES).read_text(encoding='utf-8')
+    items = [json.loads(line) for line in text.splitlines() if line.strip()]
+    if not items:
+        return [], [], {}
+    node = shutil.which('node')
+    require(node is not None, 'Node.js is required to verify rowMatches holes')
+    report = json.loads(subprocess.check_output(
+        [node, str(ROOT / ROWMATCHES_TOOL), '--verify', str(ROOT / ROWMATCHES), '--app', str(args.harness.resolve())],
+        cwd=ROOT, env=env))
+    require(len(report) == len(items), 'rowMatches verification did not cover every row')
+
+    prompts = {normalize(r.user.rpartition(REQUEST)[2] or r.user.splitlines()[0]).casefold() for r in seen_rows if r.user}
+    labels = {r.m['label'] for r in seen_rows}
+    bodies = Counter()
+    for row in seen_rows:
+        if row.m['task'] != 'catalogue-hole':
+            continue
+        try:
+            filled = json.loads(row.answer).get('holes') or {}
+        except json.JSONDecodeError:
+            continue
+        for key, body in filled.items():
+            if key.startswith('rowMatches'):
+                bodies[flat_body(body)] += 1
+    additions = {}
+    result = []
+    records = []
+    for i, (item, proof) in enumerate(zip(items, report, strict=True), first_line):
+        require(set(item) == {'messages', 'metadata', 'verification'}, f'Unexpected keys in rowMatches row {i}')
+        data = {'messages': item['messages'], 'metadata': item['metadata']}
+        row = Row(i, (json.dumps(data, ensure_ascii=False) + '\n').encode(), data)
+        family = row.m['family']
+        bucket = train_bucket(family)
+        require(family == proof['family'], f'rowMatches verification out of step: {family}')
+        require(re.fullmatch(r'[a-z]+(?:-[a-z]+)+', family) and family not in assignment and family not in taken
+                and family not in additions and bucket < 800, f'Not a new train family: {family}')
+        require(row.m['label'] not in labels and row.m['split'] == 'train' and row.m['role'] == 'language'
+                and row.task_turn == 'catalogue-hole first' and row.m['source'] == 'rowMatches-teacher',
+                f'Unexpected rowMatches row: {family}')
+        require(all(proof[k] for k in ('filters', 'base_sha256_matches', 'control_fails', 'system_matches',
+                                       'user_matches', 'every_length')), f'Unverified rowMatches behavior: {family}')
+        filled = json.loads(row.answer).get('holes')
+        require(isinstance(filled, dict) and list(filled) == ['rowMatches2'] and filled['rowMatches2'].strip(),
+                f'Not one rowMatches body: {family}')
+        # This hole never acts on the phone: its prompt offers no sdk.call and its answer is a yes or no about one row.
+        require(not PHONE.search(filled['rowMatches2']) and not row.calls, f'A filter that calls the phone: {family}')
+        body = flat_body(filled['rowMatches2'])
+        bodies[body] += 1
+        require(bodies[body] <= BODY_CAP, f'More than {BODY_CAP} rows on one filter body: {family}')
+        prompt = normalize(row.user.rpartition(REQUEST)[2]).casefold()
+        require(prompt and prompt not in prompts, f'Duplicate rowMatches request: {family}')
+        prompts.add(prompt)
+        labels.add(row.m['label'])
+        additions[family] = 'train'
+        result.append(row)
+        records.append(dict(family=family, rule=item['verification']['rule'], cases=proof['cases'],
+                            beats=item['verification']['beats'], body_sha256=sha(body.encode()),
+                            base_sha256=proof['base_sha256'], row_sha256=row.digest, split_bucket=bucket))
+    lengths = token_lengths(args, env, [r.data for r in result])
+    for record, (prompt_tokens, answer_tokens) in zip(records, lengths, strict=True):
+        require(prompt_tokens + answer_tokens <= baseline['max_len'], 'rowMatches example exceeds Qwen length limit')
+        record.update(prompt_tokens=prompt_tokens, answer_tokens=answer_tokens)
+    return result, records, additions
+
+
 def add_content(args, env, seen_rows, assignment, taken, baseline, first_line):
     """catalogue-content rows: the display text of a screen's blocks, where the set had almost none of its blocks.
 
@@ -535,23 +692,29 @@ def build(stage, args):
     require(all(canonical(dict(r.data, metadata={k: v for k, v in r.m.items() if k != 'phone'})) in phone_pool
                 for r in held['eval/phone.jsonl.gz']), 'Phone eval row not in frozen validation or test')
 
-    overlay = Overlay(original, reviewed)
-    overlay.fix_defects()
-    overlay.regularize()
-    filtered = list(overlay.rows.values())
-    validate_overlay(original, filtered, reviewed)
     env = dict(PATH=os.defpath, TZ='UTC', LC_ALL='C.UTF-8', HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1',
                VERA_TYPESCRIPT_PATH=str(args.typescript.resolve()))
+    verdicts = audit_content(args, env, original)
+    overlay = Overlay(original, reviewed)
+    overlay.fix_defects()
+    overlay.recheck_content(verdicts)
+    overlay.regularize()
+    filtered = list(overlay.rows.values())
+    validate_overlay(original, filtered, reviewed, verdicts)
     pilot, verification, additions = add_pilot(args, env, inputs['request-index.json'], filtered, original, held,
                                                 assignment, baseline)
     seen_rows = [*original, *(r for rows in held.values() for r in rows), *pilot]
     holes, hole_records, hole_additions = add_holes(args, env, seen_rows, assignment, additions, baseline,
                                                     len(filtered) + len(pilot) + 1)
     additions = {**additions, **hole_additions}
-    content, content_records, content_additions = add_content(
+    matches, match_records, match_additions = add_rowmatches(
         args, env, [*seen_rows, *holes], assignment, additions, baseline, len(filtered) + len(pilot) + len(holes) + 1)
+    additions = {**additions, **match_additions}
+    content, content_records, content_additions = add_content(
+        args, env, [*seen_rows, *holes, *matches], assignment, additions, baseline,
+        len(filtered) + len(pilot) + len(holes) + len(matches) + 1)
     additions = {**additions, **content_additions}
-    final = filtered + pilot + holes + content
+    final = filtered + pilot + holes + matches + content
     for path in FROZEN:
         dst = stage / path
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -567,7 +730,7 @@ def build(stage, args):
     require([r.raw for r in read_rows((stage / TRAIN).read_bytes())] == [r.raw for r in final], 'Train gzip round trip differs')
     before, after = summary(original), summary(final)
     actions = sorted(overlay.actions, key=lambda x: x['baseline_line'])
-    require(len(original) + len(pilot) + len(holes) + len(content) - len(final)
+    require(len(original) + len(pilot) + len(holes) + len(matches) + len(content) - len(final)
             == sum(x['action'] == 'drop' for x in actions), 'Drop accounting mismatch')
     stats = stats_for(final, held, baseline)
     stats['dropped'] = Counter(x['reason'] for x in actions if x['action'] == 'drop')
@@ -580,17 +743,26 @@ def build(stage, args):
                           targets=len({t for r in hole_records for t in r['targets']}),
                           repaired=sum(1 for r in hole_records if r['repairs']),
                           jev_read=sum(1 for r in hole_records if r['jev']), teacher_approval=True)
+    stats['rowmatches'] = dict(examples=len(matches), families=len(match_additions),
+                               bodies=len({r['body_sha256'] for r in match_records}),
+                               cases=sum(r['cases'] for r in match_records),
+                               rules=len({r['rule'] for r in match_records}), teacher_approval=False)
     stats['content'] = dict(examples=len(content), families=len(content_additions),
                             blocks=len({k for r in content_records for k in r['kinds']}),
                             screens_of_one=sum(1 for r in content_records if len(r['kinds']) == 1),
-                            capped_lists=sum(len(r['capped']) for r in content_records), teacher_approval=True)
+                            capped_lists=sum(len(r['capped']) for r in content_records), teacher_approval=True,
+                            baseline_audited=len(verdicts),
+                            baseline_dropped=sum(v['verdict'] == 'drop' for v in verdicts.values()),
+                            baseline_capped=sum(bool(v['capped']) for v in verdicts.values()),
+                            baseline_unreconstructed=sum(v['verdict'] == 'unreconstructed' for v in verdicts.values()))
     json_file(stage / 'stats.json', stats)
     subprocess.run([sys.executable, '-B', str(ROOT / 'tools/check-data.py'), str(stage)], check=True, cwd=ROOT, env=env)
     json_file(stage / 'manifest.json', dict(
         schema=2, builder='tools/v4-language.py', builder_sha256=sha(Path(__file__).read_bytes()), baseline_commit=BASE,
         input_sha256={**{f'data/v3/{p}': sha(data) for p, data in inputs.items()}, REVIEW_FIXES: sha(fixes),
                       **{p: sha((ROOT / p).read_bytes())
-                         for p in (PILOT, BEHAVIOR, TEMPLATE, HOLES, HOLES_TOOL, CONTENT, CONTENT_TOOL,
+                         for p in (PILOT, BEHAVIOR, TEMPLATE, HOLES, HOLES_TOOL, ROWMATCHES, ROWMATCHES_TOOL,
+                                   CONTENT, CONTENT_TOOL,
                                    'tools/teacher.js', 'tools/with-section.js', 'train/prepare.py')}},
         output_sha256={p: sha((stage / p).read_bytes()) for p in paths}, frozen=list(FROZEN),
         policy=dict(rare_support_floor=RARE, first_call_cap=FIRST_CALL_CAP, split_additions=additions,
@@ -610,11 +782,26 @@ def build(stage, args):
                    judged='Jev read whether the screen does the need, with the app\'s question and threshold',
                    limitation='One hole kind of a fragment that is rare on real screens; no model first-shot impact measured.',
                    rows=hole_records),
+        rowmatches=dict(authoring='the teacher asked once through the app\'s own writer (tools/v4-rows.js), along an '
+                        'axis of what the person wants the filter to do, with the screen\'s own items and the things '
+                        'they would type given with it',
+                        verification='composed again at every build: the text is typed into the real filter box and the '
+                        'names that should survive it read off the screen; the same screen with the hole\'s own '
+                        'default body must fail at least one of those, and a body that fires at one typed length and '
+                        'nowhere else is refused',
+                        limitation='The hole\'s vocabulary is the operators, length(), contains and toLowerCase, so '
+                        'its answers are few: the eight bodies the set had were most of what can be said, and what is '
+                        'added here is the rest of it, not more of the same. No model first-shot impact measured.',
+                        rows=match_records),
         content=dict(authoring='the teacher asked once through the app\'s own content call (tools/v4-content.js), for '
                      'the blocks the set had no rows for and for screens of more than one block',
                      verification='read again by the app at every build, composed, and refused if a list fell back to '
                      'the template\'s rows, a field was cut to fit, or the screen does not carry the written title',
                      recorded='a list filled to the template\'s maximum is marked (capped), not taken for complete',
+                     baseline='the 550 rows data/v3 kept on "json read" and "lists in shape" are read again at every '
+                     'build under the same checks (--audit): a row the app would cut to fit is dropped, a list at the '
+                     'template\'s maximum is marked, and a row whose blocks cannot be proved from its own answer is '
+                     'reported and left as it stands',
                      limitation='Nothing checks that the text answers the request. Jev judges an action well and a '
                      'screen\'s words badly, and near its middle it does not answer the same screen twice the same '
                      'way, so it was taken out rather than kept as a check that is not one.',

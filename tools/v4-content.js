@@ -23,6 +23,12 @@
 // well have named more than fits. That is the Beaufort case, and it is the template's limit and not a wrong answer, so
 // it is recorded and not refused.
 //
+// `--audit FILE` holds the rows this tool did not write to the same checks. The 550 rows data/v3 brought were kept on
+// the first two alone, and they carry no record of which blocks they were written for, so the audit proves that first:
+// it tries every set of blocks whose keys could account for the answer and keeps the one whose request the app rebuilds
+// exactly as the row stores it. A row whose second block put nothing in the answer leaves nothing to try and is
+// reported unreconstructed, not guessed at. The build runs this over the baseline's own rows and acts on the verdict.
+//
 // Keys: set -a; . .env; set +a  (ARKESTR_API_KEY for the teacher; no judge is called).
 // Checked offline afterwards, and at every build, by `--verify FILE`.
 
@@ -39,8 +45,9 @@ const jobs = Number(option('-j', '4'))
 const PER_CALL = Number(option('--per-call', '4'))
 const harness = path.resolve(option('--app', path.join(root, '..', 'vera-v3-data', 'tools', 'vera-harness')))
 const verify = option('--verify', '')
-if (!out && !verify) { console.error('usage: v4-content.js -o FILE | --verify FILE'); process.exit(2) }
-if (!verify && !process.env.ARKESTR_API_KEY) { console.error('set ARKESTR_API_KEY (set -a; . .env; set +a)'); process.exit(2) }
+const audit = option('--audit', '')
+if (!out && !verify && !audit) { console.error('usage: v4-content.js -o FILE | --verify FILE | --audit FILE'); process.exit(2) }
+if (!verify && !audit && !process.env.ARKESTR_API_KEY) { console.error('set ARKESTR_API_KEY (set -a; . .env; set +a)'); process.exit(2) }
 
 const {loadVera} = require(path.join(harness, 'source-loader'))
 console.info = () => {}
@@ -259,7 +266,90 @@ async function verifyRows(file) {
   return out
 }
 
+/** The text keys each block asks for, used to narrow which blocks a row that carries no record of them was written for. */
+function blockKeys() {
+  const by = new Map()
+  for (const spec of fragments()) {
+    const keys = new Set([...(spec.contentFields || []).map(c => c.key), ...(spec.listFields || []).map(l => l.key)])
+    if (keys.size) by.set(spec.kind, keys)
+  }
+  return by
+}
+
+/**
+ * Which blocks a row was written for, proved rather than guessed. The 550 rows data/v3 brought carry no record of it,
+ * and the key alone does not say: `items` belongs to checklist, master_list and due_items alike. So every set of blocks
+ * whose keys could account for the answer is tried, and the one kept is the set whose request the app rebuilds exactly
+ * as the row stores it. A screen whose second block put nothing in the answer leaves no trace to try, and such a row is
+ * reported unreconstructed rather than guessed at.
+ */
+async function kindsOf(row, answer, raw) {
+  const perSection = new Map()
+  for (const key of Object.keys(raw)) {
+    const at = /^section(\d+)_(.+)$/.exec(key)
+    if (!at) continue
+    if (!perSection.has(Number(at[1]))) perSection.set(Number(at[1]), new Set())
+    perSection.get(Number(at[1])).add(at[2])
+  }
+  const keys = blockKeys()
+  const candidates = Array.from(perSection.keys()).sort((a, b) => a - b)
+    .map(i => Array.from(keys).filter(([, has]) => Array.from(perSection.get(i)).every(k => has.has(k))).map(([kind]) => kind))
+  if (candidates.some(c => !c.length)) return null
+  let tuples = [[]]
+  for (const choice of candidates) tuples = tuples.flatMap(t => choice.map(k => [...t, k]))
+  if (tuples.length > 256) return null
+  for (const kinds of tuples) {
+    let asked = null
+    await fillSectionsContent(kinds, 'probe', 'deepseek', '', async system => { asked = system; return answer })
+    if (asked === row.messages[0].content) return kinds
+  }
+  return null
+}
+
+/**
+ * Hold rows this tool did not write to the checks it writes under. data/v3's 550 catalogue-content rows were kept on
+ * "json read" and "lists in shape" alone, so a row whose field the app cut to fit is in the set as a right answer, and
+ * so is a list stopped at the template's maximum with no mark on it. Asks nothing and reads no key: the answer is
+ * replayed through the app's own reader, so the verdict is a fact about the row and the same at every build.
+ */
+async function auditRows(file) {
+  const out = []
+  for (const row of readJsonl(file)) {
+    const m = row.metadata
+    const answer = row.messages[row.messages.length - 1].content
+    const seen = {label: m.label, family: m.family, capped: {}, kinds: [], reasons: []}
+    let raw = null
+    try { raw = JSON.parse(answer) } catch { raw = null }
+    if (raw === null || typeof raw !== 'object') { out.push({...seen, verdict: 'drop', reasons: ['the answer does not parse']}); continue }
+    const kinds = await kindsOf(row, answer, raw)
+    if (kinds === null) { out.push({...seen, verdict: 'unreconstructed'}); continue }
+    seen.kinds = kinds
+    const filled = await fillSectionsContent(kinds, 'probe', 'deepseek', '', async () => answer)
+    if (/=default\(/.test(filled.note)) seen.reasons.push('a list fell back: ' + filled.note)
+    if (/\(short\)/.test(filled.note)) seen.reasons.push('a list came up short: ' + filled.note)
+    const cut = cutFields(kinds, filled, raw)
+    if (cut.length) seen.reasons.push('cut to fit: ' + cut.join(' '))
+    try {
+      const title = filled.globalValues.get('__TITLE__')
+      const shown = score(compose(kinds, filled), {steps: [], see: title ? [title] : []})
+      if (!shown.pass) seen.reasons.push('not on the screen: ' + shown.why)
+    } catch (e) { seen.reasons.push('the screen does not build: ' + e.message) }
+    seen.capped = cappedLists(kinds, raw)
+    out.push({...seen, verdict: seen.reasons.length ? 'drop' : 'keep'})
+  }
+  return out
+}
+
 async function main() {
+  if (audit) {
+    const report = await auditRows(audit)
+    process.stdout.write(JSON.stringify(report) + '\n')
+    const by = {}
+    for (const r of report) by[r.verdict] = (by[r.verdict] || 0) + 1
+    console.error('audited ' + report.length + ': ' + JSON.stringify(by) +
+      ', capped ' + report.filter(r => Object.keys(r.capped).length).length)
+    return
+  }
   if (verify) {
     const report = await verifyRows(verify)
     process.stdout.write(JSON.stringify(report) + '\n')
