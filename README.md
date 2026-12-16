@@ -46,6 +46,12 @@ An example is in exactly one of the three by what the model is shown (`roleOf` i
 is `repair`, also when the right answer is a refusal; something that exists and a change asked of it is `refine`; the rest is
 `language`. A repair's `error_source` says whose error it is. `tools/check-data.py data/v2` holds the folders to this.
 
+`tools/check-data.py` says whether a set is well formed; `tools/v4-coverage.py data/v4` says whether it teaches anything --
+what share of the answer text each task really gets (answers differ in length by ten times, so rows mislead), how many
+*distinct* answers it holds, which rows a generator wrote rather than a real run (per split, the frozen `eval/` included),
+and every hole kind the app declares (`VeraTemplates.ets`) against the kinds the data fills. `--check` exits 1 on a declared
+hole with no rows or a task whose answers repeat, so neither can be lost quietly in a rebuild.
+
 `data/v2` is exported with `--app` (vera-probe-dynamic's `tools/vera-harness`), so its requests are the phone's own, byte for
 byte: the signatures picked for each (`LocalSignatures.ets`, from `data/v2/request-index.json`; a train example's own family
 never votes for it) and, for program edits, the program with `__PASSTHROUGH__` and edits written for it

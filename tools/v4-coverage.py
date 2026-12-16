@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""What a dataset covers and where it is thin, from the data itself; --check fails on a gap that must not pass silently.
+
+    python3 tools/v4-coverage.py data/v4
+    python3 tools/v4-coverage.py data/v4 --check          # exit 1 on an uncovered hole kind or a degenerate task
+    python3 tools/v4-coverage.py data/v3 --harness DIR    # another app clone to read the declared holes from
+
+check-data.py says whether a set is well formed; this says whether it teaches anything. Five readings, each one a
+question that a row count alone answers wrongly:
+
+  Tasks         How much of the loss a task really gets (answers differ in length by ten times, so rows mislead), and
+                how many DISTINCT answers it has -- 43 rows that hold 8 strings are a thing to memorize, not a task.
+  Provenance    Which rows came from real app runs and which a generator wrote, per split. A frozen eval made mostly
+                of generated rows reports on the generator, and its headline number hides that.
+  Holes         The hole kinds the app declares (VeraTemplates.ets) against the kinds any answer fills. A declared
+                kind with no rows is a task surface the model has never been shown.
+  Phone targets The long tail: how many sdk/intent targets have one example, and how many the eval asks for that
+                train never showed. Judged by calls, not by distinct targets -- the two differ by four times here.
+  Content       The key sets of catalogue-content, whose shape is decided by the section the composer picked, so one
+                task name covers many differently-shaped requests; the thin shapes are what to grow.
+"""
+import argparse
+import collections
+import importlib.util
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+# The holes the app asks a model to fill, as VeraTemplates.ets declares them.
+DECLARED = re.compile(r"new HoleSpec\('([A-Za-z0-9_]+)'")
+# A hole answer's key carries the slot number: rowMatches2 is the kind rowMatches.
+SLOT = re.compile(r'\d+$')
+# Vera.Ask is the app asking the person, not the phone (tools/v4-language.py's PHONE).
+PHONE = re.compile(r'(?:sdk|intent)\.call\(\s*"(?!Vera\.Ask\.)([^"]+)"')
+TEMPLATES = 'entry/src/main/ets/vera/VeraTemplates.ets'
+# Tasks whose answers are a closed set by design, so few distinct answers is not a defect: a tool call is one of a
+# fixed list of names the app accepts, and nothing is learned by seeing a ninth way to write the same one.
+CLOSED_SET = {'chat/tool-call'}
+# Below this share of distinct answers a task is reported as degenerate, once it has at least MIN_ROWS rows.
+DISTINCT = 0.5
+MIN_ROWS = 20
+
+
+def load_check_data():
+    """check-data.py's reader and its chars-per-token ratio, so one file decides how a split is stored and measured."""
+    spec = importlib.util.spec_from_file_location('check_data', ROOT / 'tools/check-data.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def splits_of(root):
+    """Every split of a v3/v4 layout (language/ with eval/ beside it), else the flat splits of v1."""
+    found = {}
+    for name in ('train', 'validation', 'test'):
+        for where in (root / 'language' / f'{name}.jsonl', root / f'{name}.jsonl'):
+            if where.exists() or Path(str(where) + '.gz').exists():
+                found[name] = where
+                break
+    for name in ('language', 'phone'):
+        where = root / 'eval' / f'{name}.jsonl'
+        if where.exists() or Path(str(where) + '.gz').exists():
+            found['eval/' + name] = where
+    return found
+
+
+def answer(row):
+    """What the loss is on: the last thing the assistant says."""
+    said = [m for m in row['messages'] if m['role'] == 'assistant']
+    return said[-1].get('content') or ''
+
+
+def label(row):
+    m = row['metadata']
+    return f"{m.get('task', '?')}/{m.get('turn', '?')}"
+
+
+def normalize(text):
+    return re.sub(r'\s+', ' ', text).strip()
+
+
+def holes_in(text):
+    """The hole kinds one answer fills, with the slot number taken off; nothing when it is not a hole answer."""
+    try:
+        filled = json.loads(text).get('holes')
+    except (ValueError, AttributeError):
+        return []
+    return [SLOT.sub('', key) for key in filled] if isinstance(filled, dict) else []
+
+
+def table(title, head, body, note=''):
+    print(f'\n{title}')
+    if note:
+        print(f'  {note}')
+    if not body:
+        print('  (nothing)')
+        return
+    width = [max(len(str(r[i])) for r in [head] + body) for i in range(len(head))]
+    # Numbers line up on the right; text, which can be a long list of keys, on the left.
+    right = [all(isinstance(r[i], int) for r in body) for i in range(len(head))]
+    for i, row in enumerate([head] + body):
+        cells = [str(c).rjust(width[j]) if right[j] else str(c).ljust(width[j]) for j, c in enumerate(row)]
+        print('  ' + '  '.join(cells).rstrip())
+        if i == 0:
+            print('  ' + '  '.join('-' * w for w in width))
+
+
+def report_tasks(rows, failures):
+    """Rows, share of the answer text, and how many distinct answers: the shape of what is actually taught."""
+    counts = collections.defaultdict(collections.Counter)
+    chars = collections.Counter()
+    seen = collections.defaultdict(set)
+    for split, split_rows in rows.items():
+        for row in split_rows:
+            key = label(row)
+            counts[key][split] += 1
+            if split == 'train':
+                text = answer(row)
+                chars[key] += len(text)
+                seen[key].add(normalize(text))
+    total = sum(chars.values()) or 1
+    body = []
+    for key in sorted(counts, key=lambda k: -chars[k]):
+        trained = counts[key]['train']
+        distinct = len(seen[key])
+        ratio = distinct / trained if trained else 0
+        flag = ''
+        if trained >= MIN_ROWS and ratio < DISTINCT:
+            flag = 'closed set' if key in CLOSED_SET else 'DEGENERATE'
+            if key not in CLOSED_SET:
+                failures.append(f'{key}: {trained} train rows hold {distinct} distinct answers '
+                                f'({ratio:.0%}, under {DISTINCT:.0%})')
+        body.append([key, trained, counts[key]['validation'], counts[key]['test'],
+                     counts[key]['eval/language'] + counts[key]['eval/phone'],
+                     chars[key], chars[key] // trained if trained else 0, f'{100 * chars[key] / total:.1f}%',
+                     distinct, f'{ratio:.0%}', flag])
+    table('TASKS (chars and distinct answers are of train)',
+          ['task/turn', 'train', 'val', 'test', 'eval', 'chars', 'avg', 'share', 'uniq', 'uniq%', ''], body)
+
+
+def report_provenance(rows):
+    """Who wrote a section: a real app run (no source), or one of the generators. Per split, because the frozen
+    eval has its own mix and an aggregate number over it says nothing about real screens."""
+    kinds, body = set(), []
+    per = {}
+    for split, split_rows in rows.items():
+        counted = collections.Counter(r['metadata'].get('source') or 'real run'
+                                      for r in split_rows if r['metadata'].get('task') == 'section')
+        per[split] = counted
+        kinds |= set(counted)
+    order = ['real run'] + sorted(kinds - {'real run'})
+    for split in rows:
+        counted = per[split]
+        total = sum(counted.values())
+        if not total:
+            continue
+        body.append([split, total] + [f'{counted[k]} ({100 * counted[k] / total:.0f}%)' if counted[k] else '-'
+                                      for k in order])
+    table('PROVENANCE of section rows', ['split', 'rows'] + order, body,
+          'a generated majority in a frozen split means its headline number reports on the generator')
+
+
+def report_holes(rows, harness, failures):
+    """Every hole kind the app declares against the kinds the data fills."""
+    app = harness.resolve().parents[1] / TEMPLATES
+    if not app.exists():
+        print(f'\nHOLES\n  (skipped: no {app})')
+        return
+    declared = sorted(set(DECLARED.findall(app.read_text(encoding='utf-8'))))
+    filled = collections.defaultdict(collections.Counter)
+    for split, split_rows in rows.items():
+        for row in split_rows:
+            for kind in holes_in(answer(row)):
+                filled[kind][split] += 1
+    body = []
+    for kind in declared:
+        counted = filled.get(kind, collections.Counter())
+        trained = counted['train']
+        body.append([kind, trained, counted['validation'], counted['test'],
+                     counted['eval/language'] + counted['eval/phone'], '' if trained else 'NOT COVERED'])
+        if not trained:
+            failures.append(f'hole {kind}: declared in {TEMPLATES}, no train row fills it')
+    for kind in sorted(set(filled) - set(declared)):
+        body.append([kind, filled[kind]['train'], filled[kind]['validation'], filled[kind]['test'],
+                     filled[kind]['eval/language'] + filled[kind]['eval/phone'], 'not declared'])
+    table('HOLES declared by the app', ['kind', 'train', 'val', 'test', 'eval', ''], body,
+          f'read from {app}')
+
+
+def report_targets(rows):
+    """The phone's functions: the tail in train, and what the eval asks for that train never showed."""
+    def targets(split_rows):
+        counted = collections.Counter()
+        for row in split_rows:
+            counted.update(PHONE.findall(answer(row)))
+        return counted
+
+    train = targets(rows.get('train', []))
+    once = sum(1 for n in train.values() if n == 1)
+    print('\nPHONE TARGETS')
+    print(f'  train: {len(train)} distinct in {sum(train.values())} calls; {once} seen exactly once')
+    if train:
+        top = ', '.join(f'{name.split("/")[-1]} x{n}' for name, n in train.most_common(3))
+        print(f'  most asked: {top}')
+    body = []
+    for split in rows:
+        if split == 'train' or not (held := targets(rows[split])):
+            continue
+        unseen = [t for t in held if t not in train]
+        thin = [t for t in held if train.get(t) == 1]
+        calls = sum(held.values())
+        body.append([split, len(held), calls,
+                     f'{len(unseen)} / {sum(held[t] for t in unseen)}',
+                     f'{len(thin)} / {sum(held[t] for t in thin)}',
+                     f'{100 * sum(held[t] for t in unseen + thin) / calls:.0f}%'])
+    table('  held-out splits against train', ['split', 'targets', 'calls', 'unseen tgt/calls',
+                                              'seen-once tgt/calls', 'calls at risk'], body,
+          'judge by calls: a split can be half unknown by target and a tenth unknown by call')
+
+
+def report_content(rows):
+    """catalogue-content's key sets: one task name, many shapes, because the section picked decides the fields."""
+    shapes = collections.Counter()
+    for row in rows.get('train', []):
+        if row['metadata'].get('task') != 'catalogue-content':
+            continue
+        try:
+            shapes[tuple(sorted(json.loads(answer(row))))] += 1
+        except ValueError:
+            shapes[('<unparsed>',)] += 1
+    if not shapes:
+        return
+    common = set.intersection(*(set(s) for s in shapes)) if len(shapes) > 1 else set()
+    body = [[n, ', '.join(k for k in shape if k not in common) or '(only the shared keys)']
+            for shape, n in shapes.most_common()]
+    table(f'CONTENT shapes ({len(shapes)} key sets over {sum(shapes.values())} train rows)',
+          ['rows', 'keys beyond ' + (', '.join(sorted(common)) or 'none')], body,
+          'the thin shapes are the ones to grow; the large ones are already taught')
+
+
+def main():
+    parser = argparse.ArgumentParser(description='What a dataset covers, and what it only appears to cover.')
+    parser.add_argument('data', type=Path, help='a dataset directory, e.g. data/v4')
+    parser.add_argument('--harness', type=Path, default=ROOT.parent / 'vera-v3-data/tools/vera-harness',
+                        help='the app clone whose declared holes the data is held to')
+    parser.add_argument('--check', action='store_true', help='exit 1 on an uncovered hole kind or a degenerate task')
+    args = parser.parse_args()
+    if not args.data.is_dir():
+        parser.error(f'{args.data} is not a directory')
+    check_data = load_check_data()
+    found = splits_of(args.data)
+    if not found:
+        parser.error(f'{args.data} holds no split this reads')
+    rows = {name: check_data.read(str(path)) for name, path in found.items()}
+    print(f'{args.data}: ' + ', '.join(f'{name} {len(r)}' for name, r in rows.items()))
+
+    failures = []
+    report_tasks(rows, failures)
+    report_provenance(rows)
+    report_holes(rows, args.harness, failures)
+    report_targets(rows)
+    report_content(rows)
+
+    if failures:
+        print('\nGAPS')
+        for gap in failures:
+            print(f'  {gap}')
+    if args.check and failures:
+        print(f'\n{len(failures)} gap(s); --check fails')
+        sys.exit(1)
+    if args.check:
+        print('\nno gap this checks for')
+
+
+if __name__ == '__main__':
+    main()
