@@ -32,6 +32,12 @@ ROOT = Path(__file__).resolve().parents[1]
 DECLARED = re.compile(r"new HoleSpec\('([A-Za-z0-9_]+)'")
 # A hole answer's key carries the slot number: rowMatches2 is the kind rowMatches.
 SLOT = re.compile(r'\d+$')
+# A content answer's keys are section1_h1, section2_items ...; the app declares them without the section.
+SECTION_KEY = re.compile(r'^section(\d+)_')
+FIELD_KEY = re.compile(r"new (?:Content|List)FieldSpec\('[A-Z0-9_]+',\s*'([a-z0-9_]+)'")
+# The live section's call: which function, its parameters and how often. The host writes these from the source it found
+# at generation (fillLive in SectionFill.ets), never a model answering a content request, so no row can hold them.
+HOST_WRITES = {'target', 'args', 'every'}
 # Vera.Ask is the app asking the person, not the phone (tools/v4-language.py's PHONE).
 PHONE = re.compile(r'(?:sdk|intent)\.call\(\s*"(?!Vera\.Ask\.)([^"]+)"')
 TEMPLATES = 'entry/src/main/ets/vera/VeraTemplates.ets'
@@ -234,18 +240,47 @@ def report_targets(rows):
           'judge by calls: a split can be half unknown by target and a tenth unknown by call')
 
 
-def report_content(rows):
+def report_content(rows, harness, failures):
     """catalogue-content's key sets: one task name, many shapes, because the section picked decides the fields."""
     shapes = collections.Counter()
+    seen_keys = collections.Counter()
+    sections = collections.Counter()
     for row in rows.get('train', []):
         if row['metadata'].get('task') != 'catalogue-content':
             continue
         try:
-            shapes[tuple(sorted(json.loads(answer(row))))] += 1
+            keys = sorted(json.loads(answer(row)))
         except ValueError:
             shapes[('<unparsed>',)] += 1
+            continue
+        shapes[tuple(keys)] += 1
+        seen_keys.update(SECTION_KEY.sub('', k) for k in keys)
+        sections[len({m.group(1) for k in keys if (m := SECTION_KEY.match(k))})] += 1
     if not shapes:
         return
+    # A field the app asks for and the data never fills is this task's version of an uncovered hole: the model has not
+    # once been shown what belongs in it. The keys are read from the app, so a field added there shows up here unfilled.
+    app = harness.resolve().parents[1] / TEMPLATES
+    if app.exists():
+        declared = sorted(set(FIELD_KEY.findall(app.read_text(encoding='utf-8'))) - HOST_WRITES)
+        empty = [k for k in declared if not seen_keys[k]]
+        print(f'\nCONTENT fields declared by the app ({len(declared)} in {TEMPLATES})')
+        print(f'  filled by some train row: {len(declared) - len(empty)}; never filled: {len(empty)}')
+        if empty:
+            print('  never filled: ' + ', '.join(empty))
+            failures.append(f'catalogue-content: {len(empty)} of {len(declared)} fields the app asks for '
+                            f'are never filled by a train row ({", ".join(empty[:6])}'
+                            f'{", ..." if len(empty) > 6 else ""})')
+        thin = sorted((n, k) for k, n in seen_keys.items() if 0 < n <= 10)
+        if thin:
+            print('  filled by ten rows or fewer: ' + ', '.join(f'{k} x{n}' for n, k in thin))
+    # One call fills every section of the screen at once, so a request naming several is the ordinary case on the phone.
+    one = sections[1]
+    print(f'\n  sections asked for at once: ' +
+          ', '.join(f'{n} section{"s" if n != 1 else ""} x{c}' for n, c in sorted(sections.items())))
+    if one and sum(sections.values()) and one / sum(sections.values()) > 0.9:
+        print(f'  {100 * one // sum(sections.values())}% of the rows ask for one section, though the app fills all of '
+              f'a screen in one call')
     common = set.intersection(*(set(s) for s in shapes)) if len(shapes) > 1 else set()
     body = [[n, ', '.join(k for k in shape if k not in common) or '(only the shared keys)']
             for shape, n in shapes.most_common()]
@@ -275,7 +310,7 @@ def main():
     report_provenance(rows)
     report_holes(rows, args.harness, failures)
     report_targets(rows)
-    report_content(rows)
+    report_content(rows, args.harness, failures)
 
     if failures:
         print('\nGAPS')

@@ -8,7 +8,7 @@
     },
     "catalogue-content first": {
       "test": 71,
-      "train": 550,
+      "train": 1498,
       "validation": 23
     },
     "catalogue-hole first": {
@@ -56,6 +56,14 @@
   "changed": {
     "duplicate_cannot": 3
   },
+  "content": {
+    "blocks": 33,
+    "capped_lists": 157,
+    "examples": 948,
+    "families": 948,
+    "screens_of_one": 438,
+    "teacher_approval": true
+  },
   "dropped": {
     "common_reconstructed_first_call": 12,
     "complete_view_in_context": 5,
@@ -83,7 +91,7 @@
   },
   "examples": {
     "test": 672,
-    "train": 7000,
+    "train": 7948,
     "validation": 489
   },
   "holes": {
@@ -211,7 +219,7 @@
   "synthetic": {
     "disabled_control_checks": 3,
     "examples": 4,
-    "families": 152,
+    "families": 1100,
     "positive_fixtures": 9,
     "teacher_approval": false
   }

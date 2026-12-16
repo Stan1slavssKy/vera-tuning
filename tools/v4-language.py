@@ -30,6 +30,9 @@ REVIEW_FIXES = 'review/answer-fixes.jsonl'
 # re-verifies every one of them, so the committed file is data, not a cache.
 HOLES = 'review/whenfinished-holes.jsonl'
 HOLES_TOOL = 'tools/v4-holes.js'
+# The same arrangement for the text of a screen's blocks: written once, verified at every build.
+CONTENT = 'review/screen-content.jsonl'
+CONTENT_TOOL = 'tools/v4-content.js'
 PROGRAM = '\n\nThe program so far, which the section joins (do not repeat it):\n'
 REQUEST = '\n\nRequest: '
 FOUND = '\n\nPhone functions found'
@@ -454,6 +457,63 @@ def add_holes(args, env, seen_rows, assignment, taken, baseline, first_line):
     return result, records, additions
 
 
+def add_content(args, env, seen_rows, assignment, taken, baseline, first_line):
+    """catalogue-content rows: the display text of a screen's blocks, where the set had almost none of its blocks.
+
+    Of the 85 text fields the app asks a model for, 23 were never filled by any row and 95% of the rows asked for one
+    block although the app fills a whole screen in one call. These rows are aimed there (tools/v4-content.js). As with
+    the holes, the rows are committed and the verification runs at every build: the app's own reader turns each answer
+    into values again, the screen is composed from them, and a row is refused if a list fell back to the template's own
+    rows, if a field was cut to fit, or if the screen does not carry the title that was written.
+    """
+    text = (ROOT / CONTENT).read_text(encoding='utf-8')
+    items = [json.loads(line) for line in text.splitlines() if line.strip()]
+    if not items:
+        return [], [], {}
+    node = shutil.which('node')
+    require(node is not None, 'Node.js is required to verify catalogue-content rows')
+    report = json.loads(subprocess.check_output(
+        [node, str(ROOT / CONTENT_TOOL), '--verify', str(ROOT / CONTENT), '--app', str(args.harness.resolve())],
+        cwd=ROOT, env=env))
+    require(len(report) == len(items), 'Content verification did not cover every row')
+
+    prompts = {normalize(r.user).casefold() for r in seen_rows if r.user}
+    labels = {r.m['label'] for r in seen_rows}
+    additions = {}
+    result = []
+    records = []
+    for i, (item, proof) in enumerate(zip(items, report, strict=True), first_line):
+        require(set(item) == {'messages', 'metadata', 'verification'}, f'Unexpected keys in content row {i}')
+        data = {'messages': item['messages'], 'metadata': item['metadata']}
+        row = Row(i, (json.dumps(data, ensure_ascii=False) + '\n').encode(), data)
+        family = row.m['family']
+        bucket = train_bucket(family)
+        require(family == proof['family'], f'Content verification out of step: {family}')
+        require(re.fullmatch(r'[a-z]+(?:-[a-z]+)+', family) and family not in assignment and family not in taken
+                and family not in additions and bucket < 800, f'Not a new train family: {family}')
+        require(row.m['label'] not in labels and row.m['split'] == 'train' and row.m['role'] == 'language'
+                and row.task_turn == 'catalogue-content first' and row.m['source'] == 'content-teacher',
+                f'Unexpected content row: {family}')
+        require(all(proof[k] for k in ('on_screen', 'base_sha256_matches', 'note_matches', 'read', 'not_cut',
+                                       'capped_matches')), f'Unverified content row: {family}')
+        require(not proof['fell_back'], f'A list fell back to the template rows: {family}')
+        filled = json.loads(row.answer)
+        require(isinstance(filled, dict) and 'title' in filled, f'Not a screen\'s text: {family}')
+        prompt = normalize(row.user).casefold()
+        require(prompt not in prompts, f'Duplicate content request: {family}')
+        prompts.add(prompt)
+        labels.add(row.m['label'])
+        additions[family] = 'train'
+        result.append(row)
+        records.append(dict(family=family, kinds=item['verification']['kinds'], note=item['verification']['note'],
+                            capped=item['verification']['capped'], row_sha256=row.digest, split_bucket=bucket))
+    lengths = token_lengths(args, env, [r.data for r in result])
+    for record, (prompt_tokens, answer_tokens) in zip(records, lengths, strict=True):
+        require(prompt_tokens + answer_tokens <= baseline['max_len'], 'Content example exceeds Qwen length limit')
+        record.update(prompt_tokens=prompt_tokens, answer_tokens=answer_tokens)
+    return result, records, additions
+
+
 def build(stage, args):
     paths = (TRAIN, *FROZEN, SPLITS, 'stats.json')
     inputs = {path: committed(f'data/v3/{path}') for path in paths}
@@ -488,7 +548,10 @@ def build(stage, args):
     holes, hole_records, hole_additions = add_holes(args, env, seen_rows, assignment, additions, baseline,
                                                     len(filtered) + len(pilot) + 1)
     additions = {**additions, **hole_additions}
-    final = filtered + pilot + holes
+    content, content_records, content_additions = add_content(
+        args, env, [*seen_rows, *holes], assignment, additions, baseline, len(filtered) + len(pilot) + len(holes) + 1)
+    additions = {**additions, **content_additions}
+    final = filtered + pilot + holes + content
     for path in FROZEN:
         dst = stage / path
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -504,8 +567,8 @@ def build(stage, args):
     require([r.raw for r in read_rows((stage / TRAIN).read_bytes())] == [r.raw for r in final], 'Train gzip round trip differs')
     before, after = summary(original), summary(final)
     actions = sorted(overlay.actions, key=lambda x: x['baseline_line'])
-    require(len(original) + len(pilot) + len(holes) - len(final) == sum(x['action'] == 'drop' for x in actions),
-            'Drop accounting mismatch')
+    require(len(original) + len(pilot) + len(holes) + len(content) - len(final)
+            == sum(x['action'] == 'drop' for x in actions), 'Drop accounting mismatch')
     stats = stats_for(final, held, baseline)
     stats['dropped'] = Counter(x['reason'] for x in actions if x['action'] == 'drop')
     stats['changed'] = Counter(x['reason'] for x in actions if x['action'] == 'edit')
@@ -517,13 +580,18 @@ def build(stage, args):
                           targets=len({t for r in hole_records for t in r['targets']}),
                           repaired=sum(1 for r in hole_records if r['repairs']),
                           jev_read=sum(1 for r in hole_records if r['jev']), teacher_approval=True)
+    stats['content'] = dict(examples=len(content), families=len(content_additions),
+                            blocks=len({k for r in content_records for k in r['kinds']}),
+                            screens_of_one=sum(1 for r in content_records if len(r['kinds']) == 1),
+                            capped_lists=sum(len(r['capped']) for r in content_records), teacher_approval=True)
     json_file(stage / 'stats.json', stats)
     subprocess.run([sys.executable, '-B', str(ROOT / 'tools/check-data.py'), str(stage)], check=True, cwd=ROOT, env=env)
     json_file(stage / 'manifest.json', dict(
         schema=2, builder='tools/v4-language.py', builder_sha256=sha(Path(__file__).read_bytes()), baseline_commit=BASE,
         input_sha256={**{f'data/v3/{p}': sha(data) for p, data in inputs.items()}, REVIEW_FIXES: sha(fixes),
                       **{p: sha((ROOT / p).read_bytes())
-                         for p in (PILOT, BEHAVIOR, TEMPLATE, HOLES, HOLES_TOOL, 'tools/with-section.js', 'train/prepare.py')}},
+                         for p in (PILOT, BEHAVIOR, TEMPLATE, HOLES, HOLES_TOOL, CONTENT, CONTENT_TOOL,
+                                   'tools/teacher.js', 'tools/with-section.js', 'train/prepare.py')}},
         output_sha256={p: sha((stage / p).read_bytes()) for p in paths}, frozen=list(FROZEN),
         policy=dict(rare_support_floor=RARE, first_call_cap=FIRST_CALL_CAP, split_additions=additions,
                     context='No credible clean preimage for confirmed contaminated rows; exclude, do not rewrite prompts.',
@@ -542,6 +610,15 @@ def build(stage, args):
                    judged='Jev read whether the screen does the need, with the app\'s question and threshold',
                    limitation='One hole kind of a fragment that is rare on real screens; no model first-shot impact measured.',
                    rows=hole_records),
+        content=dict(authoring='the teacher asked once through the app\'s own content call (tools/v4-content.js), for '
+                     'the blocks the set had no rows for and for screens of more than one block',
+                     verification='read again by the app at every build, composed, and refused if a list fell back to '
+                     'the template\'s rows, a field was cut to fit, or the screen does not carry the written title',
+                     recorded='a list filled to the template\'s maximum is marked (capped), not taken for complete',
+                     limitation='Nothing checks that the text answers the request. Jev judges an action well and a '
+                     'screen\'s words badly, and near its middle it does not answer the same screen twice the same '
+                     'way, so it was taken out rather than kept as a check that is not one.',
+                     rows=content_records),
         train_before=before, train_after=after, train_actions=actions,
     ))
 

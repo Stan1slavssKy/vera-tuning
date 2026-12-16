@@ -61,6 +61,16 @@ examples, one asked whether notifications were on instead of setting one. The ke
 `review/whenfinished-holes.jsonl` beside what was proved about each, and `tools/v4-language.py` verifies every one of them
 again at each build (`--verify`, which needs neither a teacher nor the capture), so the file is data and not a cache.
 
+`tools/v4-content.js` writes the display text of a screen's blocks -- its title, the labels on its controls, the records
+in its tables -- through the app's own content call, for the blocks the set had no rows for. Of the 85 text fields the app
+asks a model for, 23 were filled by no row at all and 95% of the rows asked for a single block, although one call fills a
+whole screen; all 85 are filled now and a third of the rows ask for two blocks or three. A row is kept only where the app's
+own reader takes every field, no list falls back to the template's rows or comes up short, no field was cut to fit, and the
+composed screen carries the title that was written. A list filled right up to the template's maximum is marked (`capped`),
+not taken for complete: that is the Beaufort case, where the request names thirteen categories and the field allows eight,
+and it is the template's limit rather than a wrong answer. Nothing checks that the text answers the request -- see
+[docs/training.md](docs/training.md) for what was tried.
+
 `data/v2` is exported with `--app` (vera-probe-dynamic's `tools/vera-harness`), so its requests are the phone's own, byte for
 byte: the signatures picked for each (`LocalSignatures.ets`, from `data/v2/request-index.json`; a train example's own family
 never votes for it) and, for program edits, the program with `__PASSTHROUGH__` and edits written for it

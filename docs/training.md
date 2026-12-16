@@ -563,6 +563,42 @@ names in five fall on the held-out side, where a new train row cannot go without
 `tea-steeping`, or `cake-cooling-timer` when the plain name does not land in train. These apps are new and in no split, and what the rule is for,
 that no family straddles the splits and none is moved after the fact, is untouched by it.
 
+#### The text of a screen's blocks
+
+`catalogue-content` is the call that fills the free text of whatever blocks the composer chose: the screen's title, the
+labels on its controls, the records in its tables. Every one of v3's 550 rows carried the same two checks, `json read` and
+`lists in shape` -- whether the answer parsed and whether its lists had the right number of columns. The first row of the
+set shows what that leaves out: asked for the Beaufort scale, 0 to 12, it gives eight rows and stops at "Near gale", and is
+kept as a right answer. The field allows three to eight rows, so the answer obeyed the template and the screen is still
+incomplete.
+
+Two things were wrong with the set besides. Of the 85 text fields the app asks a model for, **23 were filled by no row at
+all** -- every label of `actions`, `metrics`, `list_summary`, `settle_up`, `quick_log`, `filter_box`, `note` and the rest --
+and 24 more by ten rows or fewer. And **95% of the rows asked for one block**, although `fillSectionsContent` fills a whole
+screen in one call, so the shape the phone actually sends was nearly untaught. Both are now in the coverage report, the
+first as a gate: a field the app asks for and no row fills is this task's version of an uncovered hole. Three fields are
+named as exceptions with their reason -- `target`, `args` and `every` belong to the live section, whose call the host
+writes from the source it found (`fillLive`), never a model.
+
+`tools/v4-content.js` adds 948 rows, aimed block by block, rarest field first, then at pairs and triples. It asks through
+the app's own call, so the request is the phone's. A row is kept when the app's own reader takes every field, no list falls
+back to the template's rows or comes up short, **no field was cut to fit**, and the composed screen carries the written
+title. The length check is the one the app's own note cannot make: the note calls a field `filled` whether or not what was
+written survived `cutAtWord`, and a row whose answer overshot and was trimmed would teach overshooting. It refuses 38 of
+1,050. A list filled to the template's maximum is recorded as `capped` rather than refused: the Beaufort case is the
+template's limit, not a wrong answer, and 157 rows carry the mark.
+
+What is still missing, and is written down rather than papered over: **nothing checks that the text answers the request.**
+Jev was tried for it and taken out. Shown the composed program it refused answers that were right -- three labels reading
+"Covers Booked", "Tables Open", "No-shows" for a request naming covers booked, tables open and no-shows -- because the
+labels sit buried in generated code there. Shown the text instead it reads well at the edges, 0.93 and 0.04, but near the
+middle it does not answer the same screen twice the same way: 0.48 on one it had refused and 0.48 on one it had kept. A
+check that cannot be run again and agree with itself is not a check, and gating on it would pull the set toward text that
+repeats the request word for word, which is a worse screen. It judges an action well, which is why the countdown hole does
+gate on it; a screen's words are a different question.
+
+550 rows became 1,498, their key sets 26 became 102, and screens of more than one block 27 became 537.
+
 ### Lengths
 
 `train/context-audit.py` counts the real thing: the examples rendered by the template, in the model's own tokenizer, with the per-task budget
