@@ -1,3 +1,16 @@
+// One frozen request, one generation, no second chance: what the model answers at the first attempt, as the phone asks it.
+//
+//   node eval/one-shot.js --list
+//   node eval/one-shot.js --case phone:44 --local http://127.0.0.1:8091 --tokenizer DIR -o eval/results/NAME
+//   node eval/one-shot.js --suite all --local http://127.0.0.1:8091 --tokenizer DIR --ctx 16384 -o eval/results/NAME
+//
+// Unlike eval/run.js it never retries, never repairs, and writes a manifest of exactly what was asked (prompt hash, token
+// count, the budget after the context clamp) beside the answers, so a run can be told apart from another. Each answer is
+// scored twice: `structural` is eval/run.js's own check (does it compile, run, call only what was found), `behavior` is
+// eval/one-shot-behavior.js stepping through the screen for the cases eval/one-shot-fixtures.json covers. --ctx must match
+// the llama-server slot; at 8192 the generation budget of most frozen cases is clamped (train/context-audit.py counts how
+// many). A section the app composes from a capture/ run (anything but metadata.source=new-section) cannot be built offline:
+// without --capture pointing at that capture, or a fixture carrying the composition, it comes out "not covered", not failed.
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
@@ -96,20 +109,24 @@ function outcomeFor(item, result, qwen, legacy, behavior, capture) {
   const structural = legacy.score(row, reply, calls, {capture, base: fixture?.base, composition: fixture?.composition, onProgram: s => { source = s }})
   const legacyPhone = row.set === 'phone' ? legacy.phoneOf(row, reply) : undefined
   const record = {...out, reply, calls, structural, legacyPhone}
-  if (structural.stage === 'harness' || structural.why === 'no screen with one written section') return {...record, status: 'harness-error'}
+  if (structural.stage === 'harness') return {...record, status: 'harness-error'}
   if (row.metadata.task === 'chat') {
     const chat = chatDecision(row, reply, calls)
     return {...record, chat, behavior: uncovered('chat answer correctness is not scored'), status: chat.pass ? 'structure-only' : 'model-failure'}
   }
+  // A check the harness could not run -- a section the app composes from a capture/ run that is not here, without --capture
+  // or a fixture of its own -- is not measured, and not the model's failure either.
+  if (structural.pass === null) return {...record, behavior: uncovered(structural.why), status: 'not-covered'}
   if (!fixture?.behavior) return {...record, behavior: uncovered('no behavioral fixture'),
-    status: structural.pass === true ? 'structure-only' : structural.pass === false ? 'model-failure' : 'not-covered'}
+    status: structural.pass === true ? 'structure-only' : 'model-failure'}
   if (structural.pass !== true || !source) return {...record, behavior: no('structure', 'no structurally valid composed program'), status: 'model-failure'}
   const witness = behavior(source, fixture.behavior)
   return {...record, behavior: witness, status: witness.stage === 'fixture' ? 'harness-error' : witness.pass ? 'pass' : 'model-failure'}
 }
 
 function summaryOf(answers) {
-  const totals = () => ({selected: 0, attempted: 0, received: 0, budgetClamped: 0, structural: {measured: 0, passed: 0}, behavior: {measured: 0, passed: 0}, chat: {measured: 0, passed: 0}, statuses: {}})
+  const totals = () => ({selected: 0, attempted: 0, received: 0, budgetClamped: 0, staleFixtures: 0,
+    structural: {measured: 0, passed: 0}, behavior: {measured: 0, passed: 0}, chat: {measured: 0, passed: 0}, statuses: {}})
   const total = totals(), by = {}
   for (const a of answers) {
     const key = [a.set, a.task, a.turn].join(' / ')
@@ -118,6 +135,7 @@ function summaryOf(answers) {
       t.attempted += a.attempts
       t.received += Number(a.raw !== undefined)
       t.budgetClamped += Number(a.effectiveBudget < a.requestedBudget)
+      t.staleFixtures += Number(a.fixtureStale === true)
       t.statuses[a.status] = (t.statuses[a.status] || 0) + 1
       if (a.status === 'harness-error') continue
       for (const field of ['structural', 'behavior', 'chat']) {
@@ -143,10 +161,15 @@ async function main(args) {
   if (v.help) { console.log(USAGE); return }
   if (!v.list && (Boolean(v.case) === Boolean(v.suite) || !v.local || !v.tokenizer || !v.out)) throw Error(USAGE)
   const data = path.resolve(v.data || path.join(ROOT, 'data/v4'))
-  const harness = path.resolve(v.harness || process.env.VERA_HARNESS || path.join(ROOT, '..', 'vera-v3-data/tools/vera-harness'))
-  process.env.VERA_HARNESS = harness
-  globalThis.__veraResolve = async () => { throw Error('network is disabled in offline scoring') }
+  if (v.harness) process.env.VERA_HARNESS = path.resolve(v.harness)
+  // The two doors a scored program has to the network (source-loader.js); llama-server itself is reached over plain http,
+  // so the process cannot be cut off from the network altogether (tools/vera-harness/runtime-baseline.js does that).
+  const offline = async () => { throw Error('a scored program may not reach the network') }
+  globalThis.__veraResolve = offline
+  globalThis.__veraHttp = offline
+  // eval/run.js resolves the copy of the app, from VERA_HARNESS or its own sibling default: one place, not two.
   const legacy = require('./run')
+  const harness = legacy.harness
   const cases = ROLES.flatMap(set => legacy.evalFile(data, set) ? legacy.load(data, set).map((row, i) => ({row, set, id: `${set}:${i + 1}`})) : [])
   if (!cases.length) throw Error('no frozen eval cases in ' + data)
   if (v.list) {
@@ -180,8 +203,11 @@ async function main(args) {
     item.prompt = qwen.renderQwenPrompt(messages, tools)
     item.requestedBudget = budget
     if (item.fixture && (!isRecord(item.fixture) || item.fixture.requestHash !== item.requestHash)) {
-      if (defaultFixtures) item.fixture = undefined
-      else throw Error(id + ': fixture request hash does not match frozen request')
+      // A fixture of the frozen set that no longer names this request covers nothing. It is dropped rather than failing a
+      // run against another dataset, and said out loud: manifest.json, the answer and summary.total.staleFixtures.
+      if (!defaultFixtures) throw Error(id + ': fixture request hash does not match frozen request')
+      item.fixture = undefined
+      item.fixtureStale = true
     }
     if (item.fixture?.behavior) {
       let source
@@ -202,14 +228,16 @@ async function main(args) {
   const manifest = {schemaVersion: VERSION, data, endpoint: endpoint.href, harness, capture, ctx, seed, timeout, lora, sampling: SAMPLING,
     tokenizerSha256: hash(fs.readFileSync(path.join(tokenizer, 'tokenizer.json'))), fixtureSha256: hash(fs.readFileSync(fixturesFile)),
     cases: selected.map(c => ({id: c.id, requestHash: c.requestHash, promptSha256: hash(c.prompt), promptTokens: c.promptTokens,
-      requestedBudget: c.requestedBudget, effectiveBudget: c.effectiveBudget, behaviorCovered: Boolean(c.fixture?.behavior)}))}
+      requestedBudget: c.requestedBudget, effectiveBudget: c.effectiveBudget, behaviorCovered: Boolean(c.fixture?.behavior),
+      ...(c.fixtureStale ? {fixtureStale: true} : {})}))}
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
   const answersFile = path.join(out, 'answers.jsonl'), attemptsFile = path.join(out, 'attempts.jsonl')
   const answers = []
   for (const item of selected) {
     const {id, set, row, prompt, promptTokens, effectiveBudget, requestedBudget, requestHash} = item
     const base = {id, set, task: row.metadata.task, turn: row.metadata.turn, label: row.metadata.label,
-      attempts: 1, promptTokens, requestedBudget, effectiveBudget, requestHash}
+      attempts: 1, promptTokens, requestedBudget, effectiveBudget, requestHash,
+      ...(item.fixtureStale ? {fixtureStale: true} : {})}
     fs.appendFileSync(attemptsFile, JSON.stringify({id, requestHash, dispatch: new Date().toISOString()}) + '\n')
     const started = Date.now()
     let result, outcome

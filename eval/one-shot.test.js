@@ -5,6 +5,7 @@ const {createHash} = require('node:crypto')
 const {once} = require('node:events')
 const fs = require('node:fs')
 const http = require('node:http')
+const os = require('node:os')
 const path = require('node:path')
 const {test} = require('node:test')
 const {promisify} = require('node:util')
@@ -15,7 +16,9 @@ const root = path.resolve(__dirname, '..')
 const sibling = name => path.resolve(root, '..', name)
 const firstExisting = paths => paths.find(file => fs.existsSync(file))
 const commandPath = name => name.includes('/') ? path.resolve(name) : name
-const harness = path.resolve(process.env.VERA_HARNESS || sibling('vera-v3-data/tools/vera-harness'))
+const harness = path.resolve(process.env.VERA_HARNESS ||
+  firstExisting(['vera-v3-data', 'vera-probe-rag', 'vera-probe-dynamic'].map(name => sibling(name + '/tools/vera-harness'))) ||
+  sibling('vera-probe-rag/tools/vera-harness'))
 const localTokenizer = sibling('deal-llm-grammar-benchmark/.deps/hf-qwen2.5-coder-1.5b')
 const tokenizer = process.env.VERA_TOKENIZER ? path.resolve(process.env.VERA_TOKENIZER) :
   fs.existsSync(path.join(localTokenizer, 'tokenizer.json')) ? localTokenizer : undefined
@@ -26,7 +29,7 @@ const typescript = process.env.VERA_TYPESCRIPT_PATH || firstExisting(['/usr/shar
 const integration = {skip: !tokenizer ? 'Set VERA_TOKENIZER to the Qwen2.5 model directory' :
   !process.env.VERA_HARNESS && !fs.existsSync(path.join(harness, 'source-loader.js')) ?
     'Set VERA_HARNESS to the Vera app tools/vera-harness directory' : false}
-const scratch = '/tmp/opencode'
+const scratch = path.join(os.tmpdir(), 'vera-one-shot-test')
 const dataDir = path.join(root, 'data/v4')
 const phoneFile = firstExisting(['phone.jsonl', 'phone.jsonl.gz'].map(file => path.join(dataDir, 'eval', file)))
 const promptMarker = 'PRIVATE_SYNTHETIC_PROMPT_7e21'

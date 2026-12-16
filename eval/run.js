@@ -218,7 +218,7 @@ async function main() {
   const onlyRole = option('--role', '')
   const onlyTasks = option('--task', '')
   const reference = flag('--reference')
-  if (!out || (!url && !reference) || args.length) throw Error('usage: run.js (--reference | --local URL) -o OUT [-j N] [--seed N] [--role R] [--task a,b] [--data DIR]')
+  if (!out || (!url && !reference) || args.length) { console.error('usage: run.js (--reference | --local URL) -o OUT [-j N] [--seed N] [--role R] [--task a,b] [--data DIR]'); process.exit(2) }
   const model = url ? require('./local').load(harness, url) : null
   const ask = row => {
     const {messages, tools, budget} = requestOf(row)
@@ -284,4 +284,5 @@ async function main() {
   for (const [k, t] of Object.entries(by)) console.log(k.padEnd(44), (t.pass + '/' + t.measured).padStart(8), JSON.stringify(t.stages))
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1) })
-module.exports = {score, phoneOf, requestOf, evalFile, load}
+// harness: the one place a copy of the app is looked for, VERA_HARNESS or the sibling clone; eval/one-shot.js takes it from here.
+module.exports = {score, phoneOf, requestOf, evalFile, load, harness}

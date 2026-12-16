@@ -3,7 +3,9 @@
 #
 #   DATA=data/v3 is the default: language alone (no refine, no repair), 8,192 tokens (its stats.json says max_len), so the
 #   result is base-q4_k_m.gguf alone. DATA=data/v2 trains the base and its two adapters, at 16,384.
-#   DATA=data/v4 trains all Qwen2.5-Coder-1.5B weights at 8,192 tokens. WEIGHT_DECAY defaults to 0.01; use 0 for a separate control.
+#   DATA=data/v4 trains all Qwen2.5-Coder-1.5B weights at 8,192 tokens, with train/qwen2.5-chat-template.jinja (the app's own
+#   copy, byte for byte). WEIGHT_DECAY defaults to 0.01 and 0 is the control beside it: each value is its own run,
+#   runs/v4/full/wd-<value>, with the prepared examples shared in runs/v4/full. docs/training.md, section 13.
 #
 #   SMOKE=1 train/run.sh        # FIRST: the whole chain in minutes (the 16 longest examples, 4 updates): memory, speed, GGUF
 #   train/run.sh                # then everything: setup, data, language, refine, repair, gguf
@@ -61,10 +63,13 @@ print(repr(value or 0.0))
 EOF
     )
     RUNS=runs/v4/full/wd-$WEIGHT_DECAY
+    # The prepared examples do not depend on the decay: every wd-* run of this set renders them once, together.
+    PREP=runs/v4/full
     export LOSS_CHUNK_SIZE=${LOSS_CHUNK_SIZE:-128}
     ;;
 esac
 REVISION=${REVISION:-$DEFAULT_REVISION}
+PREP=${PREP:-$RUNS}
 MAX_LEN=${MAX_LEN:-$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1] + "/stats.json")).get("max_len", 16384))' "$DATA" 2>/dev/null || echo 16384)}
 # The adapters this set has a folder for: none in data/v3.
 ADAPTERS=()
@@ -103,7 +108,7 @@ last_of() {
 }
 
 prepare_set() {
-  $PY train/prepare.py --model "$2" --data "$DATA" --roles "$1" --out "$RUNS/$P$1/prep" --max-len "$MAX_LEN" --template "$TEMPLATE"
+  $PY train/prepare.py --model "$2" --data "$DATA" --roles "$1" --out "$PREP/$P$1/prep" --max-len "$MAX_LEN" --template "$TEMPLATE"
 }
 
 # train_set NAME MODEL FLAG...
@@ -113,7 +118,7 @@ train_set() {
   local run=$RUNS/$P$name gpus flags launch
   prepare_set "$name" "$model"
   gpus=$($PY -c 'import torch; print(torch.cuda.device_count())')
-  flags=(--model "$model" --prep "$run/prep" --out "$run" --max-len "$MAX_LEN" --template "$TEMPLATE")
+  flags=(--model "$model" --prep "$PREP/$P$name/prep" --out "$run" --max-len "$MAX_LEN" --template "$TEMPLATE")
   if [ "$V4" = 1 ]; then
     [ "$gpus" -gt 0 ] || { echo 'No CUDA GPU found; use STEP=data to prepare without a GPU' >&2; exit 1; }
     flags+=(--weight-decay "$WEIGHT_DECAY")

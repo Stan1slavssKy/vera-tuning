@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Fine-tune of Qwen3.5-0.8B on the prepared examples (train/prepare.py): the loss on each answer alone. Every parameter (the base:
+"""Fine-tune of Qwen3.5-0.8B (or of Qwen2.5-Coder, data/v4: the chat template and the bound on the loss before training
+follow the model's type) on the prepared examples (train/prepare.py): the loss on each answer alone. Every parameter (the base:
 the language set), or with --lora R an adapter of rank R over a model that stays as it is (train/lora.py: refine and repair).
 
     .venv/bin/python train/train.py --model MODEL_DIR --prep runs/language/prep --out runs/language [--epochs 3] [--lr 1e-5]
@@ -36,6 +37,11 @@ from torch.utils.checkpoint import checkpoint
 ROLES = ('language', 'refine', 'repair')
 # The base model's loss on the validation set is under 1; a build of the model or its kernels that is wrong gives 5 and more.
 WRONG_LOSS = 2.5
+# A base that has never been trained on this format (Qwen2.5-Coder, data/v4) starts well above WRONG_LOSS, so that bound would
+# refuse every first run of a new base. This one is a sanity bound and not a calibration: it lets through anything plausible and
+# still catches a prompt the model is not shown as it was rendered -- another chat template, another tokenizer, an answer mask
+# that slipped. Bring it down to about twice what `SMOKE=1 DATA=data/v4 train/run.sh` prints once that is measured.
+UNTUNED_LOSS = 10.0
 
 
 def enable_chunked_loss(model, chunk_size):
@@ -378,9 +384,11 @@ def main():
         print(f'loss before training: {before:.4f}', flush=True)
     if not math.isfinite(before):
         raise SystemExit(f'the loss before training is not finite: {before}')
-    if not qwen2 and not resume and before > WRONG_LOSS:
-        raise SystemExit(f'the loss before training is {before:.2f}: the model or a kernel of it is not computing what it should. '
-                         'Remove flash-linear-attention / causal_conv1d from the environment and run again.')
+    ceiling = UNTUNED_LOSS if qwen2 else WRONG_LOSS
+    if not resume and before > ceiling:
+        raise SystemExit(f'the loss before training is {before:.2f}, over {ceiling}: the model is not being shown what it should. '
+                         'Check --model, --template and the tokenizer that prepared the data'
+                         + ('.' if qwen2 else ', and remove flash-linear-attention / causal_conv1d from the environment.'))
     trainer.train(resume_from_checkpoint=resume if adapter_checkpoints else (True if resume else None))
     after = trainer.evaluate()
     if first:

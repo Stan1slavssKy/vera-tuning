@@ -23,7 +23,8 @@ FROZEN = (
 SPLITS = 'splits.json'
 PILOT = 'tools/v4-synthetic.js'
 BEHAVIOR = 'eval/one-shot-behavior.js'
-TEMPLATE = 'train/qwen3.5-chat-template.jinja'
+# The template v4 is trained with (train/run.sh): the length of a new example is measured as training will render it.
+TEMPLATE = 'train/qwen2.5-chat-template.jinja'
 REVIEW_FIXES = 'review/answer-fixes.jsonl'
 PROGRAM = '\n\nThe program so far, which the section joins (do not repeat it):\n'
 FOUND = '\n\nPhone functions found'

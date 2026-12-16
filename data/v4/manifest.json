@@ -1,7 +1,7 @@
 {
   "baseline_commit": "c10f853185664063b2546019de18e491db9ba3cc",
   "builder": "tools/v4-language.py",
-  "builder_sha256": "4dc4d5853aa51208fcf1e16ecbde56ce7d21502306f76f02cb05d3143bd28986",
+  "builder_sha256": "0496e1b6a1e52d757862d757109814b5f3e66a23d643308c6cbe7e1c8173f51e",
   "frozen": [
     "language/validation.jsonl.gz",
     "language/test.jsonl.gz",
@@ -23,7 +23,7 @@
     "tools/v4-synthetic.js": "88b337aa4e7780b5d797f7ae8e408e9cd6cc2d9e7f84d9da8afcb04bff571ea8",
     "tools/with-section.js": "731fab8511e38079d48e0d296f89aff8dd70406c13b6812f57f831a015aaa65d",
     "train/prepare.py": "62b7971c76ab4fdbd16188eb73578c9cdac54bdf4991be44e7e3f547e6cb6d87",
-    "train/qwen3.5-chat-template.jinja": "91283b3c30a1acc99d0548c867ffb9a6ae73bbaf407d58222735c7a549c86d4d"
+    "train/qwen2.5-chat-template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
   },
   "output_sha256": {
     "eval/language.jsonl.gz": "4d3a0aabcb4a3be5b9617f31956d40a13bf2b769beb060472773466de77b7413",
@@ -112,7 +112,7 @@
           }
         ],
         "output_line": 6849,
-        "prompt_tokens": 1159,
+        "prompt_tokens": 1153,
         "row_sha256": "56f27d76e1cfeff89df1e00ab888fa861489a5278bb644449661da7879ffe535",
         "skill": "string input and snapshot/reset",
         "split_bucket": 432
@@ -178,7 +178,7 @@
           }
         ],
         "output_line": 6850,
-        "prompt_tokens": 1182,
+        "prompt_tokens": 1176,
         "row_sha256": "044835ed21bb228d865102cc50844938ed1bb949d74a667d786b7845a070d83b",
         "skill": "numeric input, boolean handler and derived view",
         "split_bucket": 103
@@ -292,7 +292,7 @@
           }
         ],
         "output_line": 6851,
-        "prompt_tokens": 1288,
+        "prompt_tokens": 1282,
         "row_sha256": "d02dbfa49b3740481096f37b4de4395cd6aa74dbbbae7963e4ae0be3cdb4c46e",
         "skill": "record array and indexed removal",
         "split_bucket": 468
@@ -383,7 +383,7 @@
           }
         ],
         "output_line": 6852,
-        "prompt_tokens": 1142,
+        "prompt_tokens": 1136,
         "row_sha256": "a2830f09c7361f57a58d6a3b1c3a87290192dbb320f79f9ba58a500ed5f83a7f",
         "skill": "bounded state machine and conditional controls",
         "split_bucket": 207

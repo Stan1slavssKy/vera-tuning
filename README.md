@@ -1,6 +1,7 @@
 # vera-tuning
 
-Data and training for a local model (Qwen3.5-0.8B, before it Qwen2.5-Coder-0.5B) that fills VERA holes on the phone in place of DeepSeek.
+Data and training for a local model (Qwen3.5-0.8B, before it Qwen2.5-Coder-0.5B; `data/v4` tries Qwen2.5-Coder-1.5B) that
+fills VERA holes on the phone in place of DeepSeek.
 
 ## What the model is trained for
 
@@ -37,7 +38,9 @@ list and is never trained on.
 | `capture/` | raw teacher runs, every ask with its reply and its checks (git-ignored) |
 | `data/v1` | exported chat examples in one set, by split: what the released models were trained on |
 | `data/v2` | three datasets, each trained on by itself: `language/`, `refine/`, `repair/`, each with its own splits and `stats.json`; `splits.json` puts a family on one side in all three; `eval/` is frozen (`tools/make-eval.py`), taken from their test splits |
-| `eval/` | the results of each model on the held-out requests |
+| `data/v3` | `language/` alone, for a base without adapters: the release that writes apps and answers in chat, at 8,192 tokens, widgets left out (`tools/v3-language.py`, [docs/training.md](docs/training.md) section 12) |
+| `data/v4` | `data/v3`'s language set with 61 rows taken out and 4 put in, for a full fine-tune of Qwen2.5-Coder-1.5B; validation, test and `eval/` byte for byte v3's. Built by `tools/v4-language.py`, which rebuilds it byte for byte (`--check`); every decision is in `data/v4/manifest.json` ([docs/training.md](docs/training.md) section 13) |
+| `eval/` | the results of each model on the held-out requests: `run.js` as the phone asks, with repairs; `one-shot.js` one request and one answer, with a behavioural check |
 
 An example is in exactly one of the three by what the model is shown (`roleOf` in `tools/export.js`): a failure quoted back
 is `repair`, also when the right answer is a refusal; something that exists and a change asked of it is `refine`; the rest is
@@ -87,6 +90,14 @@ base). What the steps do:
 
 Which epoch is taken is better chosen by how the models answer `data/v2/eval` (`eval/run.js`) than by the loss: it has misled before.
 
+`DATA=data/v4 train/run.sh` trains another base instead: every weight of Qwen2.5-Coder-1.5B-Instruct (a pinned revision), at 8,192
+tokens, with no adapter -- the set has no `refine` or `repair` folder, and `LANGUAGE_LORA` is refused. `WEIGHT_DECAY` (0.01 by
+default, `0` for a control) goes to AdamW, which leaves biases and normalisation weights alone, and each value is a run of its own:
+`runs/v4/full/wd-<value>`, the prepared examples shared between them in `runs/v4/full`. The template is
+`train/qwen2.5-chat-template.jinja`, the same file as the app's `tools/vera-harness/fixtures/qwen2.5-chat-template.jinja` --
+**the two are kept byte for byte identical**, because the app's `qwen-template-check.js` holds its copy to `QwenTemplate.ets`,
+the renderer on the phone. [docs/training.md](docs/training.md) section 13.
+
 On a Mac with Apple Silicon (still `data/v1` and Qwen2.5-Coder-0.5B): `train/mac.sh`, one command from a fresh clone to `runs/mlx-v1/model-q4_k_m.gguf`. It sets up
 `.venv-mac` (`train/requirements-mac.txt`), writes the data and config for MLX (`train/to_mlx.py`: the same template,
 mask and length rule, a full fine-tune, 2 epochs at 1e-5, 16 examples an update, a cosine schedule), trains with
@@ -98,3 +109,8 @@ Linux; the MLX training itself first runs on the Mac.
 
 On held-out requests through the app's own checks, next to DeepSeek: share that compile, pass the smoke run and Jev,
 repairs per hole, invented targets (must be 0). Loss alone says little.
+
+`eval/one-shot.js` asks the same frozen requests, but exactly once each: no retry and no repair, the budget clamped to the
+context, and a manifest of what was asked (prompt hash, token count, budget) beside the answers. It scores a reply twice --
+the checks above (`structural`), and, for the cases `eval/one-shot-fixtures.json` covers, what the screen actually does when
+it is tapped through (`behavior`, `eval/one-shot-behavior.js`). `node eval/one-shot.js --help` lists the flags.
