@@ -478,6 +478,265 @@ Known gaps:
   what is found (`ViewRoutes` and `StartNavigate`, `addEvent` and `addEvents`). A real miss of the search: "send a notification" does not
   find `notificationManager.publish`.
 
+## 13. `data/v4` and the one-shot evaluation
+
+`data/v4` is `data/v3`'s language set with 61 training rows taken out and 4 put in: 6,852 rows against 6,909, 383 families against 379.
+Validation (489), test (672) and both frozen eval sets (`eval/language.jsonl.gz` 174, `eval/phone.jsonl.gz` 559) are v3's bytes, unchanged,
+and so is `request-index.json`. It is trained as every weight of `Qwen2.5-Coder-1.5B-Instruct` (revision `2e1fd39`) at 8,192 tokens, with no
+adapter: a bigger base, and one that has never seen this format, against the same held-out requests.
+
+```bash
+SMOKE=1 DATA=data/v4 train/run.sh            # FIRST: the chain on the 16 longest examples, minutes
+DATA=data/v4 train/run.sh                    # runs/v4/full/wd-0.01
+WEIGHT_DECAY=0 DATA=data/v4 train/run.sh     # the control, beside it: runs/v4/full/wd-0.0
+```
+
+`WEIGHT_DECAY` goes to AdamW and nowhere else; transformers leaves biases and every normalisation weight out of it. Each value is its own run
+directory, so a control does not overwrite the run it is compared with; the prepared examples are shared (`runs/v4/full`), because they do not
+depend on the decay. `LOSS_CHUNK_SIZE=128` is on by default here (section 5's bounded projection). `--lora`, `--template`, `--prep`, `--out`,
+`--max-len` and `--weight-decay` are refused on the command line: the set is a full fine-tune, and the run directory has to name the decay.
+
+The chat template is `train/qwen2.5-chat-template.jinja`, which is **the same bytes** as the app's
+`tools/vera-harness/fixtures/qwen2.5-chat-template.jinja`, exactly as `train/qwen3.5-chat-template.jinja` is. That is the invariant to keep:
+the app's `qwen-template-check.js` holds its copy to `QwenTemplate.ets`, the phone's own renderer, so a copy here that merely behaves the same
+is not enough. (The two did drift once, by a rewrite that rendered identically on all 8,746 rows -- which is how little a drift shows.)
+
+### How it is built
+
+`tools/v4-language.py` reads `data/v3` **out of git** (`BASE`, commit `c10f853`), never the working tree, and writes the whole of `data/v4` in a
+temporary directory before it replaces anything. `--check` rebuilds and compares byte for byte; `data/v4/manifest.json` carries the input and
+output hashes, the builder's own hash, the policy, and one record per row it touched. It needs, as arguments or at their defaults: a clone of
+the app at commit `46424b7` (`--harness`), node, the Qwen2.5 model directory for its tokenizer (`--model`), TypeScript (`--typescript`) and a
+python with transformers (`--tokenizer-python`). It refuses to run if any of them is missing, and `tools/v4-synthetic.js` refuses an app clone
+that is not at that commit or has a changed `entry/src/main/ets`, so what a rebuild renders is the same text every time.
+
+What came out, all of it in `stats.json` and the manifest:
+
+| taken out | rows | why |
+|---|---|---|
+| `complete_view_in_context` | 5 | the whole `<view>` the answer writes is already in the program the request shows |
+| `requested_feature_already_in_context` | 5 | the need is already done by the base plan (read one by one, each with its reason in the builder) |
+| `unreviewed_refusal_in_repaired_first` | 6 | a first answer that refuses, with no accepted refusal verdict behind it |
+| `reconstructed_no_call_on_same_program` | 32 | more than one reconstructed section that calls nothing, on the same program |
+| `duplicate_template_in_family` | 1 | the same template answer twice in one family |
+| `common_reconstructed_first_call` | 12 | a reconstructed section whose first phone call is one of the most common (cap 54) |
+| `duplicate_cannot` (changed, not dropped) | 3 | a `<cannot>` tag repeated for one need; the last is kept |
+
+Nothing rare is thinned: a phone function with fewer than 10 rows behind it keeps all of them, a reviewed answer fix is never touched, and the
+builder checks all of that again after the fact (`validate_overlay`). 77 different functions are called by train's first sections, before and
+after; the most common first call is the calendar's `addEvent`, now 54.
+
+The four new rows (`tools/v4-synthetic.js`) are hand-written -- a base section, a request, and the answer -- for four things the set is thin on:
+`letterpress-lockup` (string input, snapshot and reset), `cyanotype-strip` (a number and a toggle read by a derived view), `stained-glass-cutlist`
+(an array of records and removal by index), `shadow-puppet-cues` (a bounded state machine with controls that disable at the ends). No teacher
+approved them, and that is said in `stats.json` (`teacher_approval: false`). What stands for approval instead: the request is built by the app's
+own code (`writeSection`, `localRequest`, `LocalSignatures`) and must be the phone's byte for byte, the answer must pass at the first attempt
+with no repair, and 9 fixtures must pass on the composed screen **and** fail on the same screen without the section -- a fixture that passes
+either way proves nothing. Three more check that a control which should be disabled cannot be tapped. None of the four calls the phone or refuses
+a need.
+
+#### The second hole
+
+The app declares exactly two holes a model may fill: `rowMatches`, which decides whether a row matches what was typed, and `whenFinished`, what a
+countdown does when it reaches zero (`VeraTemplates.ets`). Every `catalogue-hole` row of v2 and v3 is `rowMatches`. `whenFinished` had three
+examples and v3 dropped them with its reason written down -- "two of them wrong (return 0 for an alarm, a check of whether notifications are on
+instead of one): too few and too bad to teach that system". That was the right call then and the wrong state to leave: `whenFinished` is the hole
+that calls the phone, its own default is `return 0;`, and a screen that fills it with nothing counts down and then quietly does not do the thing it
+was asked for. Nothing in the data or in a check said so.
+
+The rows are written by `tools/v4-holes.js` and committed to `review/whenfinished-holes.jsonl`. The teacher proposes countdown apps; the app's own
+search finds the phone's functions for each; the app's own writer (`fillHoles`) asks for the body, with the system prompt the hole's kind decides --
+`whenFinished` is the one that allows `sdk.call`, which is why `catalogue-hole` now has two system prompts and `VARIED_SYSTEM` in
+`tools/check-data.py` bounds it at two rather than exempting it. A body is kept only when four things hold: it compiles into the composed screen, it
+calls a function the search actually offered, the behaviour fixture driving the screen to zero sees that call with its parameters, and Jev, asked
+the app's own question at the app's own threshold, reads the screen as doing what the person asked. The last is what the other three cannot do:
+firing *a* call is not doing the right thing, and the teacher's own failures bear that out -- a dialer opened with an empty number, a tone chained
+behind a loading call that has not answered yet. Both were refused.
+
+`tools/v4-language.py` does not trust the file. At every build it runs `tools/v4-holes.js --verify`, which composes each screen again, drives it to
+zero, requires the same program bytes, requires the same request the app would build, and requires the fixture to fail when the body is replaced by
+the hole's own default. It needs no teacher, no network and not the 7 GB capture, so anyone can rebuild the set. What each row proved is in
+`manifest.json` under `holes`.
+
+One thing is chosen rather than taken: which side of the splits a new app falls on. A family belongs to a split by the hash of its name, and four
+names in five fall on the held-out side, where a new train row cannot go without moving a frozen artifact. So the generator picks the name --
+`tea-steeping`, or `cake-cooling-timer` when the plain name does not land in train. These apps are new and in no split, and what the rule is for,
+that no family straddles the splits and none is moved after the fact, is untouched by it.
+
+#### The first hole, which was narrow rather than untaught
+
+`rowMatches` had the opposite problem. 43 rows, and **eight bodies between them**, saying three things: show everything
+while the box is empty, then look for the typed text in the row's name, or in its description, or compare the name to it
+exactly. The first reading of that was that the rows re-invent the host's default. They do not: `strings.contains` is
+`indexOf`, so the hole's default body is case-sensitive and loses "Coffee" for "cof", and six of the eight fold the case
+before comparing. The rows add that much. What they do not add is anything else.
+
+The reason the eight go so far is worth stating, because it bounds the fix. The hole's prompt allows only the operators,
+`string.length()`, `strings.contains` and `strings.toLowerCase`, and the function is given one row's name and its
+description and nothing more. There is no splitting a typed phrase into words and no matching from the start of a name.
+So the answer space is small, and the eight bodies were most of it.
+
+`tools/v4-rows.js` asks for the rest, along an axis of what the person wants the box to do -- which of the two texts is
+searched, whether case is ignored, how much must be typed before anything is hidden, and the aliases a particular request
+names, which is the one rule here that is about this request and no other ("typing *big* should bring up the ones
+described as large"). The teacher proposes the screen with its items and the things a person would really type, and the
+verification is the screen itself: the text goes into the real filter box, and the names that should survive it are read
+off the real screen.
+
+Two checks matter more than the rest. The **control** puts the hole's own default body into the same screen and requires
+it to fail at least one of the same cases; without it a row can pass by doing what the host does anyway, which is what
+eight bodies over 43 rows looks like. It runs *first*, before a body is paid for, so a screen the default already answers
+costs nothing. The other was added after reading the run: two bodies passed their cases while saying
+`if (query.length() === 2 ...)` and then returning, word for word, what the line below returns anyway -- a branch that
+changes nothing, passing because no case typed a third letter. The fixture proves the cases, not the rule, so a branch
+that fires at exactly N characters is now refused on sight. `< N` and `=== 0` are left alone; they mean something.
+
+Of 202 screens asked for, 88 bodies filtered correctly and 44 were answered by the default before any body was bought.
+**17 rows survive**, because at most six rows of the whole set may carry one body and the rows `data/v3` brought count
+towards that: 16 of the 88 were the same generic case-folded body the set already has nine of. That is the point of the
+cap -- the set gains behaviours, not copies. Eight distinct bodies before, eighteen now, and the new ones include
+description-only matching, a two- and a three-letter gate, and request-named aliases and codes.
+
+#### The text of a screen's blocks
+
+`catalogue-content` is the call that fills the free text of whatever blocks the composer chose: the screen's title, the
+labels on its controls, the records in its tables. Every one of v3's 550 rows carried the same two checks, `json read` and
+`lists in shape` -- whether the answer parsed and whether its lists had the right number of columns. The first row of the
+set shows what that leaves out: asked for the Beaufort scale, 0 to 12, it gives eight rows and stops at "Near gale", and
+was kept as a right answer with nothing said. The field allows three to eight rows, so the answer obeyed the template and
+the screen is still incomplete.
+
+Two things were wrong with the set besides. Of the 85 text fields the app asks a model for, **23 were filled by no row at
+all** -- every label of `actions`, `metrics`, `list_summary`, `settle_up`, `quick_log`, `filter_box`, `note` and the rest --
+and 24 more by ten rows or fewer. And **95% of the rows asked for one block**, although `fillSectionsContent` fills a whole
+screen in one call, so the shape the phone actually sends was nearly untaught. Both are now in the coverage report, the
+first as a gate: a field the app asks for and no row fills is this task's version of an uncovered hole. Three fields are
+named as exceptions with their reason -- `target`, `args` and `every` belong to the live section, whose call the host
+writes from the source it found (`fillLive`), never a model.
+
+`tools/v4-content.js` adds 948 rows, aimed block by block, rarest field first, then at pairs and triples. It asks through
+the app's own call, so the request is the phone's. A row is kept when the app's own reader takes every field, no list falls
+back to the template's rows or comes up short, **no field was cut to fit**, and the composed screen carries the written
+title. The length check is the one the app's own note cannot make: the note calls a field `filled` whether or not what was
+written survived `cutAtWord`, and a row whose answer overshot and was trimmed would teach overshooting. It refuses 38 of
+1,050. A list filled to the template's maximum is recorded as `capped` rather than refused: the Beaufort case is the
+template's limit, not a wrong answer, and 157 rows carry the mark.
+
+What is still missing, and is written down rather than papered over: **nothing checks that the text answers the request.**
+Jev was tried for it and taken out. Shown the composed program it refused answers that were right -- three labels reading
+"Covers Booked", "Tables Open", "No-shows" for a request naming covers booked, tables open and no-shows -- because the
+labels sit buried in generated code there. Shown the text instead it reads well at the edges, 0.93 and 0.04, but near the
+middle it does not answer the same screen twice the same way: 0.48 on one it had refused and 0.48 on one it had kept. A
+check that cannot be run again and agree with itself is not a check, and gating on it would pull the set toward text that
+repeats the request word for word, which is a worse screen. It judges an action well, which is why the countdown hole does
+gate on it; a screen's words are a different question.
+
+The 550 rows the baseline brought are now held to the same checks, which is where the Beaufort row ends up. They carry no
+record of which blocks they were written for, and the key alone does not say -- `items` belongs to `checklist`,
+`master_list` and `due_items` alike -- so `tools/v4-content.js --audit` proves it: every set of blocks whose keys could
+account for the answer is tried, and the one kept is the set whose request the app rebuilds exactly as the row stores it.
+542 of 550 resolve that way, and never ambiguously. The remaining 8 are screens whose second block put nothing in the
+answer, which leaves nothing to try; they are reported and left as they stand rather than guessed at. The build runs the
+audit over the baseline's own rows and acts on the verdict: **two rows are dropped**, their field cut to fit
+(`seed-start-107`, `shelf-life-001`), and **84 rows gain the `capped` mark**, Beaufort among them. The counts are in
+`stats.json` under `content`, and every verdict is a fact about the row, so the build reaches the same one each time.
+
+550 rows became 1,496, their key sets 26 became 102, and screens of more than one block 27 became 537.
+
+#### What the report now asks of the app, and what it deliberately does not
+
+The uncovered-hole gate works because the app declares its holes by name, so the data can be held to a list it did not
+write. Two more such lists were added to `tools/v4-coverage.py` for the same reason.
+
+The **catalogue**: the 66 `std/ui` components and 24 `std/gfx` functions the app declares. Five of them -- `AppTheme`,
+`Column`, `Header`, `Screen`, `Tabs` -- are emitted by the composer itself, which puts the frame around whatever a model
+wrote, so a count of zero there says nothing; the report reads that list out of `VeraSectionCompose.ets` rather than
+carrying it, because the frame has changed before (`Screen` joined it for the master/detail panes). What is left at zero
+after that is real: `BackHandler`, `Layers`, `World`, and ten of the gfx functions. `std/gfx` as a whole is written by 14
+train rows out of 7,963.
+
+The gate is narrow on purpose: it fails on a component a held-out split writes and no train row does -- a measurement
+asking for what was never taught -- and nothing else. The thin ones are reported only. Padding them would mean inventing
+screens for `Skeleton` and `Snackbar`, and the set is already 62% generated sections; growing that share to raise a count
+would buy a number, not an ability, with no evidence that a real request reaches for them.
+
+The **answer forms**: `localForm` in `LocalPrompt.ets` switches on three openings -- one section, the whole app across its
+screens, a widget for a program that exists -- and the data holds 5,065 rows of the first and **none of the other two**.
+That is reported and not gated, because it is a decision and not an accident: the whole-app form is the multi-screen
+contract (`APP_CONTRACT`, with its `c_view_<id>` per screen, one `BackHandler` on every secondary screen and drafts
+discarded on Back), and teaching it is a generator of its own, not rows to be topped up. The 29 `whole-screen` rows in
+hand are the older single-screen form: none of them carries a `c_view_` function, a `ui.Screen` or a `ui.BackHandler`.
+Having it in the report means the next person reads it off a table instead of finding it by grep.
+
+### Lengths
+
+`train/context-audit.py` counts the real thing: the examples rendered by the template, in the model's own tokenizer, with the per-task budget
+`eval/run.js` asks for.
+
+```bash
+.venv/bin/python train/context-audit.py --model DIR --data data/v4        # or --public-tokenizer, which fetches the pinned tokenizer.json only
+```
+
+Nothing is over 8,192: the longest prompt in train is 7,648 tokens and the longest prompt and answer together 7,998, so `MAX_LEN=8192` leaves no
+example out (`train/prepare.py` would silently drop it). The frozen sets are a different matter: at a context of 8,192, 545 of the 733 cases
+(37 of `eval/language`, 508 of `eval/phone`) have their generation budget cut short by the prompt in front of it, and at 16,384 none do. So
+evaluate at `--ctx 16384` unless the point is to measure the clamp.
+
+### The one-shot evaluation (`eval/one-shot.js`)
+
+`eval/run.js` measures a model the way the phone uses it: it retries and it repairs. `eval/one-shot.js` measures the other thing -- what comes
+out at the first attempt -- and is strict about it: one POST per case, no retry on a malformed, timed-out or truncated answer, `cache_prompt`
+off, and the run fails if the count of attempts is not the count of cases.
+
+```bash
+node eval/one-shot.js --list
+node eval/one-shot.js --case phone:44 --local http://127.0.0.1:8091 --tokenizer DIR -o eval/results/NAME
+node eval/one-shot.js --suite all --local http://127.0.0.1:8091 --tokenizer DIR --ctx 16384 -o eval/results/NAME
+```
+
+A case is `set:N`, the Nth row of that frozen file. Before anything is asked, every prompt is counted with the model's own tokenizer (through
+`context-audit.py`), and a prompt that leaves no room in `--ctx` stops the whole suite before the first request. `manifest.json` in the output
+directory then says exactly what was asked -- the hash of each prompt, its token count, the budget asked for and the budget after the clamp, the
+tokenizer's hash, the fixture file's hash -- so two runs can be told apart, and `answers.jsonl` keeps the raw reply beside both verdicts.
+
+Each answer gets a `status`: `pass` (structure and behaviour), `structure-only` (nothing more is covered), `model-failure`, `not-covered`,
+`output-truncation`, `context-truncation`, `transport-error`, `harness-error`. Only the last two make the command exit non-zero: a model that
+answers badly is a result, a harness that cannot measure is not.
+
+`behavior` is `eval/one-shot-behavior.js`: it compiles the composed screen, runs `init`, then walks the fixture's steps -- tap this button, type
+that into this field, deliver a tick to this countdown, resolve the phone call that was queued with this result -- and at the end requires certain
+text to be on the screen and certain text not to be. The clock is fixed (12 May 2026, 09:30 UTC, every `std/time` function answered from it), nothing reaches the network, and
+a phone call is not made but recorded: its target, its mode and its parameters are compared with the fixture, in order. Five cases are covered
+(`eval/one-shot-fixtures.json`: `phone:44`, `382`, `431`, `514`, `556`), each pinned to its request by hash, and each is required to pass on the
+dataset's own answer before the model is asked -- a fixture that the reference fails is a broken fixture. A fixture whose hash no longer matches
+is dropped rather than failing the run, and counted in `summary.total.staleFixtures`.
+
+What it cannot do offline: a section that the app composes into a screen (anything whose `metadata.source` is not `new-section` -- 169 of the 733
+frozen cases) needs that screen, which lives in a `capture/` run. Without `--capture` pointing at it, those come out `not-covered`. The other 426
+phone cases join the program their own request shows and need nothing.
+
+A countdown's end is reached by delivering a tick, not by moving the clock: the timer fragment's `whenFinished` hole runs from `onTick`, which
+accumulates the milliseconds each tick carries into state (`VeraTemplates.ets`), so the fixed clock was never what stood in the way. A step of
+`{"select": {"kind": "ticker"}, "value": 5000}` hands the handler five seconds at once and crosses a five-second limit. A ticker carries no
+`enabled` flag, so its running flag is what decides: a stopped countdown is refused as a control rather than ticked, since its handler returns the
+state untouched and the fixture would quietly assert nothing. The value must be whole milliseconds above zero and at least the ticker's own
+interval, which is what catches a fixture written in seconds.
+
+`node --test eval/` runs the seven tests of the runner itself: that one case makes exactly one POST without the held-out answer in it, that the
+suite does not retry a malformed, timed-out or truncated reply, that both preflights stop the run before any request, that `phone:44` passes
+the fixture on the reference answer and fails it when the buzz lasts 121 ms instead of 120, and that a fixture drives a countdown to its end --
+passing on a body that calls the phone there, failing on the hole's own default `return 0;`, which leaves the same text on the screen. The first
+six need `VERA_HARNESS`, `VERA_TOKENIZER` and a python with `tokenizers` and `jinja2`; the countdown test needs only the harness and
+`VERA_TYPESCRIPT_PATH`. Without them they skip, and say what to set.
+
+### Not measured yet
+
+- What the model answers after this training: no run on the target GPU, so neither the memory a full 8K fine-tune needs nor any first-attempt
+  gain is known. The 61 rows out and 4 in are a judgement about the data, not a measured improvement.
+- `UNTUNED_LOSS` in `train/train.py` (10.0) is a sanity bound, not a calibration: Qwen2.5-Coder has never seen this format, so `WRONG_LOSS`
+  (2.5, calibrated on Qwen3.5) would refuse the first run outright. Bring it down to about twice what the smoke run prints.
+- The behavioural fixtures cover 5 of 733 cases, all of them phone sections.
+
 ## Terms
 
 | word | meaning |

@@ -34,27 +34,14 @@ const fill = fs.existsSync(path.join(harness, '../../entry/src/main/ets/vera/Loc
 // The programs of data/v2 are collapsed: without it every program edit would count as one that does not compile.
 if (!fill) { console.error(harness + ': this copy of the app has no LocalPassthrough.ets; set VERA_HARNESS to one that has'); process.exit(2) }
 
-const args = process.argv.slice(2)
-const option = (flag, fallback) => { const i = args.indexOf(flag); if (i < 0) return fallback; const v = args[i + 1]; args.splice(i, 2); return v }
-const flag = name => { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true }
-const out = option('-o', '')
-const data = option('--data', path.join(root, 'data', 'v2'))
-const url = option('--local', '')
-const jobs = Number(option('-j', '3'))
-const seed = Number(option('--seed', '1'))
-const onlyRole = option('--role', '')
-const onlyTasks = option('--task', '')
-const reference = flag('--reference')
-if (!out || (!url && !reference) || args.length) { console.error('usage: run.js (--reference | --local URL) -o OUT [-j N] [--seed N] [--role R] [--task a,b] [--data DIR]'); process.exit(2) }
-const model = url ? require('./local').load(harness, url) : null
 // A repair is answered by edits within 2000 tokens (EDIT_TOKENS in AgentRepair.ets and AgentCustom.ets), a widget's within its own.
 const BUDGET = {section: 6000, 'section-edit': 6000, 'program-edit': 8000, 'program-rewrite': 8000, 'program-repair': 2000, widget: 3000}
 
 // A set's eval file as it is in git (.jsonl.gz) or unpacked beside it (.jsonl); null when it has neither.
-const evalFile = role => [role + '.jsonl', role + '.jsonl.gz'].map(f => path.join(data, 'eval', f)).find(f => fs.existsSync(f)) || null
+const evalFile = (data, role) => [role + '.jsonl', role + '.jsonl.gz'].map(f => path.join(data, 'eval', f)).find(f => fs.existsSync(f)) || null
 const readEval = file => file.endsWith('.gz') ? require('node:zlib').gunzipSync(fs.readFileSync(file)).toString('utf8') : fs.readFileSync(file, 'utf8')
 // A phone row is asked again for its own set: the same request may be in language too.
-const load = role => readEval(evalFile(role)).split('\n').filter(Boolean).map(l => JSON.parse(l))
+const load = (data, role) => readEval(evalFile(data, role)).split('\n').filter(Boolean).map(l => JSON.parse(l))
   .map(r => role === 'phone' ? Object.assign(r, {set: 'phone'}) : r)
 const keyOf = r => (r.set ? r.set + ':' : '') + crypto.createHash('sha256').update(JSON.stringify(r.messages.slice(0, -1))).digest('hex').slice(0, 16)
 const PHONE_CALL = /sdk\.call\(\s*"(?!Vera\.Ask\.)|intent\.call\(/
@@ -116,7 +103,7 @@ function rewrite(row, reply) {
 }
 
 /** A section in place of the screen's written one, as the app holds it; a repair's edits are applied to the one it quotes. */
-function section(row, reply, declineExpected) {
+function section(row, reply, declineExpected, options = {}) {
   const user = row.messages[1].content
   const m = row.metadata
   if (/^\s*<cannot>/.test(reply)) return declineExpected ? ok() : no('false refusal', reply)
@@ -131,20 +118,25 @@ function section(row, reply, declineExpected) {
   const spec = parseSection(text)
   if (!spec) return no('form', 'not a section')
   // A section tools/new-sections.js asked for joins the program its request shows, beside the section that program already has.
-  if (m.source === 'new-section') {
+  if (options.base !== undefined || (m.source === 'new-section' && options.composition === undefined)) {
     const so = user.match(/\n\nThe program so far, which the section joins \(do not repeat it\):\n([\s\S]*)$/)
-    const joined = so ? withSection(so[1], text) : null
+    const base = options.base ?? so?.[1]
+    const joined = base ? withSection(base, text) : null
     if (joined === null) return no('harness', 'no program to join')
+    options.onProgram?.(joined)
     return checked(joined, text, user, reply, declineExpected)
   }
-  const file = path.join(root, 'capture', m.run, m.label, 'composition.json')
-  const c = fs.existsSync(file) ? compositionFromJson(fs.readFileSync(file, 'utf8')) : null
+  const file = path.join(options.capture || path.join(root, 'capture'), m.run, m.label, 'composition.json')
+  const raw = options.composition ?? (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null)
+  const c = raw === null ? null : compositionFromJson(raw)
   const at = c ? writtenSectionAt(c) : -1
   if (at < 0) return {pass: null, stage: 'not measured', why: 'no screen with one written section'}
   spec.criteria = c.blocks[at].literal.criteria
   const copy = c.copy()
   copy.blocks[at].literal = spec
-  return checked(composeFrom(copy), text, user, reply, declineExpected)
+  const source = composeFrom(copy)
+  options.onProgram?.(source)
+  return checked(source, text, user, reply, declineExpected)
 }
 
 /** The checks on a screen with the section in it: it compiles and runs, what it sets is read, it calls only what was found. */
@@ -172,13 +164,13 @@ function widget(row, reply) {
 const json = reply => { try { return JSON.parse(reply) } catch (_e) { return null } }
 
 /** The app's checks on one reply: {pass: true | false | null (not measured), stage, why}. */
-function score(row, reply, calls) {
+function score(row, reply, calls, options) {
   const {task, turn} = row.metadata
   const decline = /decline/.test(turn)
   if (task === 'program-edit') return programEdit(row, reply, decline)
   if (task === 'program-repair' || (task === 'program-rewrite' && turn !== 'refine')) return programEdit(row, reply, false)
   if (task === 'program-rewrite') return rewrite(row, reply)
-  if (task === 'section' || task === 'section-edit') return section(row, reply, decline)
+  if (task === 'section' || task === 'section-edit') return section(row, reply, decline, options)
   if (task === 'widget') return widget(row, reply)
   if (task === 'catalogue-hole') {
     const answer = json(reply), want = json(content(row.messages[row.messages.length - 1]))
@@ -201,7 +193,7 @@ function score(row, reply, calls) {
   return {pass: null, stage: 'not measured', why: 'no check for ' + task}
 }
 
-async function ask(row) {
+function requestOf(row) {
   const messages = row.messages.slice(0, -1).map(m => {
     const c = Object.assign({}, m)
     if (c.tool_calls) c.tool_calls = c.tool_calls.map(t => ({type: 'function', id: t.id, function: t.function}))
@@ -211,17 +203,34 @@ async function ask(row) {
   const {task, role} = row.metadata
   const budget = role === 'repair' && task !== 'widget' ? 2000 : BUDGET[task] || 2000
   // The dataset's requests carry their signatures and call arguments already. The adapter is the one the phone would put on.
-  return model.complete(messages, tools, budget, seed)
+  return {messages, tools, budget}
 }
 
 async function main() {
+  const args = process.argv.slice(2)
+  const option = (flag, fallback) => { const i = args.indexOf(flag); if (i < 0) return fallback; const v = args[i + 1]; args.splice(i, 2); return v }
+  const flag = name => { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true }
+  const out = option('-o', '')
+  const data = option('--data', path.join(root, 'data', 'v2'))
+  const url = option('--local', '')
+  const jobs = Number(option('-j', '3'))
+  const seed = Number(option('--seed', '1'))
+  const onlyRole = option('--role', '')
+  const onlyTasks = option('--task', '')
+  const reference = flag('--reference')
+  if (!out || (!url && !reference) || args.length) { console.error('usage: run.js (--reference | --local URL) -o OUT [-j N] [--seed N] [--role R] [--task a,b] [--data DIR]'); process.exit(2) }
+  const model = url ? require('./local').load(harness, url) : null
+  const ask = row => {
+    const {messages, tools, budget} = requestOf(row)
+    return model.complete(messages, tools, budget, seed)
+  }
   fs.mkdirSync(out, {recursive: true})
   const file = path.join(out, 'answers.jsonl')
   const done = new Map(fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).map(a => [a.key, a]) : [])
-  const roles = ['refine', 'repair', 'language', 'phone'].filter(r => (!onlyRole || r === onlyRole) && evalFile(r))
+  const roles = ['refine', 'repair', 'language', 'phone'].filter(r => (!onlyRole || r === onlyRole) && evalFile(data, r))
   if (!roles.length) { console.error(path.join(data, 'eval') + ': no eval file' + (onlyRole ? ' for ' + onlyRole : '')); process.exit(2) }
   const LAST = ['chat', 'catalogue-content', 'ask-text']
-  const rows = roles.flatMap(load).filter(r => !onlyTasks || onlyTasks.split(',').includes(r.metadata.task))
+  const rows = roles.flatMap(r => load(data, r)).filter(r => !onlyTasks || onlyTasks.split(',').includes(r.metadata.task))
     .sort((a, b) => LAST.includes(a.metadata.task) - LAST.includes(b.metadata.task))
   const queue = rows.filter(r => !done.has(keyOf(r)))
   console.log(rows.length + ' examples, ' + queue.length + ' to ask')
@@ -274,4 +283,6 @@ async function main() {
   for (const [k, t] of Object.entries(phone)) console.log(('phone ' + k).padEnd(44), JSON.stringify(t))
   for (const [k, t] of Object.entries(by)) console.log(k.padEnd(44), (t.pass + '/' + t.measured).padStart(8), JSON.stringify(t.stages))
 }
-main().catch(e => { console.error(e); process.exit(1) })
+if (require.main === module) main().catch(e => { console.error(e); process.exit(1) })
+// harness: the one place a copy of the app is looked for, VERA_HARNESS or the sibling clone; eval/one-shot.js takes it from here.
+module.exports = {score, phoneOf, requestOf, evalFile, load, harness}

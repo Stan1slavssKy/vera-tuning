@@ -9,8 +9,17 @@ from safetensors.torch import save_file
 from torch import nn
 
 # Not in_proj_a / in_proj_b (16 wide) and not lm_head (it is the embedding).
-TARGETS = ('in_proj_qkv', 'in_proj_z', 'out_proj', 'q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj')
+QWEN2_TARGETS = ('q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj')
+TARGETS = ('in_proj_qkv', 'in_proj_z', 'out_proj') + QWEN2_TARGETS
 ADAPTED = 150  # in Qwen3.5-0.8B: 18 recurrent layers x 3, 6 attention layers x 4, 24 MLPs x 3
+
+
+def target_layout(config):
+    if config.model_type == 'qwen2':
+        return QWEN2_TARGETS, config.num_hidden_layers * len(QWEN2_TARGETS)
+    if config.model_type in ('qwen3_5_text', 'qwen3_5'):
+        return TARGETS, ADAPTED
+    raise ValueError(f'LoRA is not supported for {config.model_type}')
 
 
 class LoraLinear(nn.Module):
@@ -39,10 +48,13 @@ class LoraLinear(nn.Module):
 
 
 def add(model, rank, alpha):
-    """Freezes the model and adds the adapter to its TARGETS; returns their names."""
+    """Freezes the model and adds the adapter; returns the adapted module names."""
+    targets, expected = target_layout(model.config)
+    names = [n for n, m in model.named_modules() if isinstance(m, nn.Linear) and n.rsplit('.', 1)[-1] in targets]
+    if len(names) != expected or not names:
+        raise ValueError(f'{model.config.model_type}: found {len(names)} LoRA projections, expected {expected}')
     for p in model.parameters():
         p.requires_grad_(False)
-    names = [n for n, m in model.named_modules() if isinstance(m, nn.Linear) and n.split('.')[-1] in TARGETS]
     for n in names:
         parent, leaf = model.get_submodule(n.rsplit('.', 1)[0]), n.rsplit('.', 1)[1]
         setattr(parent, leaf, LoraLinear(getattr(parent, leaf), rank, alpha))
@@ -58,5 +70,6 @@ def save(model, names, rank, alpha, base, where):
         out[f'base_model.model.{n}.lora_A.weight'] = m.lora_A.detach().cpu().float().contiguous()
         out[f'base_model.model.{n}.lora_B.weight'] = m.lora_B.detach().cpu().float().contiguous()
     save_file(out, os.path.join(where, 'adapter_model.safetensors'), metadata={'format': 'pt'})
+    targets, _ = target_layout(model.config)
     json.dump({'peft_type': 'LORA', 'task_type': 'CAUSAL_LM', 'r': rank, 'lora_alpha': alpha, 'lora_dropout': 0.0, 'bias': 'none',
-               'target_modules': list(TARGETS), 'base_model_name_or_path': base}, open(os.path.join(where, 'adapter_config.json'), 'w'), indent=1)
+               'target_modules': list(targets), 'base_model_name_or_path': base}, open(os.path.join(where, 'adapter_config.json'), 'w'), indent=1)

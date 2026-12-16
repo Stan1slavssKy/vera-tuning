@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "cases": {
+    "phone:44": {
+      "requestHash": "b81a799fd7cc6a46d18c147b9ca07ae7441ff4c2c6f34aba29afe40fa5cd5254",
+      "behavior": {
+        "steps": [
+          {"select": "Add lap with buzz"},
+          {"select": "Buzz on Lap", "value": true},
+          {"select": "Add lap with buzz"},
+          {"resolve": 0, "result": "error: unavailable"}
+        ],
+        "see": ["Laps counted: 2", "The phone could not buzz: error: unavailable"],
+        "notSee": ["Your lap count will appear here"],
+        "effects": [
+          {"target": "SensorServiceKit.vibrator.vibrate", "mode": "background", "values": {"duration": "120"}}
+        ]
+      }
+    },
+    "phone:382": {
+      "requestHash": "4af54732d2d45ca9f53b0626c0e05a40341afa06614277ee76dc0f82d509b4c5",
+      "behavior": {
+        "steps": [
+          {"select": "Add step"},
+          {"select": "New finishing step", "value": "Weave in ends"},
+          {"select": "Add step"},
+          {"select": "New finishing step", "value": "Block sleeve"},
+          {"select": "Add step"},
+          {"select": "Block sleeve"}
+        ],
+        "see": ["Finishing steps", "Weave in ends", "Block sleeve", "1 of 2"],
+        "notSee": ["Enter a step name first", "0 of 2", "2 of 2"],
+        "effects": []
+      }
+    },
+    "phone:431": {
+      "requestHash": "ec468c786917d60b6c5cd73dfad425ca65e705a1f0a7a4352df22279d7821884",
+      "behavior": {
+        "steps": [
+          {"select": "Wall width (in)", "value": "110"},
+          {"select": "Frame width (in)", "value": "10"}
+        ],
+        "see": ["Gap is generous", "The gap is over 12 inches"],
+        "notSee": ["Gap looks balanced", "Gap is tight", "Frames do not fit"],
+        "effects": []
+      }
+    },
+    "phone:514": {
+      "requestHash": "5fde74e1c5fbc831f5345adcc02268fa721a6945b48fe9cb919394b871c0dfd0",
+      "behavior": {
+        "steps": [
+          {"select": "Tool", "value": "Hedge shears"},
+          {"select": "Borrowed by", "value": "Morgan"},
+          {"select": "Lent on", "value": 20565},
+          {"select": "Add"}
+        ],
+        "see": ["Follow up on Hedge shears", "Morgan has had it for 20 days"],
+        "notSee": ["none past two weeks yet", "All tools are back"],
+        "effects": []
+      }
+    },
+    "phone:556": {
+      "requestHash": "8e851f6ce37abb0d595c39c8feb7d20f01147ec5be311879eb383dfaa1ee9c13",
+      "behavior": {
+        "steps": [
+          {"select": {"kind": "field", "label": "Price", "index": 0}, "value": "5"},
+          {"select": {"kind": "field", "label": "Weight (oz)", "index": 0}, "value": "10"},
+          {"select": {"kind": "field", "label": "Price", "index": 1}, "value": "12"},
+          {"select": {"kind": "field", "label": "Weight (oz)", "index": 1}, "value": "20"},
+          {"select": "Compare"}
+        ],
+        "see": ["Box A is cheaper by $0.100 per ounce", "Box B is the larger box but costs more per ounce"],
+        "notSee": ["Nearly equal", "Check your entries"],
+        "effects": []
+      }
+    }
+  }
+}

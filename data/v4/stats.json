@@ -1,0 +1,240 @@
+{
+  "app_commit": "46424b7",
+  "byTask": {
+    "ask-text write": {
+      "test": 17,
+      "train": 110,
+      "validation": 10
+    },
+    "catalogue-content first": {
+      "test": 71,
+      "train": 1496,
+      "validation": 23
+    },
+    "catalogue-hole first": {
+      "test": 4,
+      "train": 208,
+      "validation": 8
+    },
+    "chat answer": {
+      "test": 122,
+      "train": 814,
+      "validation": 62
+    },
+    "chat tool-call": {
+      "test": 49,
+      "train": 122,
+      "validation": 24
+    },
+    "live-read read": {
+      "train": 96,
+      "validation": 41
+    },
+    "section decline": {
+      "test": 13,
+      "train": 45,
+      "validation": 12
+    },
+    "section first": {
+      "test": 396,
+      "train": 4991,
+      "validation": 269
+    },
+    "source-find candidates": {
+      "train": 25,
+      "validation": 16
+    },
+    "source-find paths": {
+      "train": 27,
+      "validation": 22
+    },
+    "whole-screen first": {
+      "train": 29,
+      "validation": 2
+    }
+  },
+  "changed": {
+    "content_list_at_template_maximum": 84,
+    "duplicate_cannot": 3
+  },
+  "content": {
+    "baseline_audited": 550,
+    "baseline_capped": 84,
+    "baseline_dropped": 2,
+    "baseline_unreconstructed": 8,
+    "blocks": 33,
+    "capped_lists": 157,
+    "examples": 948,
+    "families": 948,
+    "screens_of_one": 438,
+    "teacher_approval": true
+  },
+  "dropped": {
+    "common_reconstructed_first_call": 12,
+    "complete_view_in_context": 5,
+    "content_below_its_checks": 2,
+    "duplicate_template_in_family": 1,
+    "reconstructed_no_call_on_same_program": 32,
+    "requested_feature_already_in_context": 5,
+    "unreviewed_refusal_in_repaired_first": 6
+  },
+  "eval": {
+    "byTask": {
+      "ask-text write": 17,
+      "catalogue-content first": 40,
+      "catalogue-hole first": 4,
+      "chat answer": 37,
+      "chat tool-call": 40,
+      "section decline": 1,
+      "section first": 35
+    },
+    "examples": 174
+  },
+  "eval_phone": {
+    "call": 339,
+    "decline": 26,
+    "no-call": 194
+  },
+  "examples": {
+    "test": 672,
+    "train": 7963,
+    "validation": 489
+  },
+  "holes": {
+    "examples": 148,
+    "families": 148,
+    "jev_read": 148,
+    "repaired": 12,
+    "targets": 36,
+    "teacher_approval": true
+  },
+  "max_len": 8192,
+  "phone_calling_sections": {
+    "test": 192,
+    "train": 460,
+    "validation": 147
+  },
+  "phone_functions_train": {
+    "AccessibilityKit.accessibility.isFlashReminderEnabled": 1,
+    "ArkUI.screen.setScreenRotationLocked": 4,
+    "AudioKit.AudioManager.getRingerMode": 1,
+    "AudioKit.AudioManager.setRingerMode": 2,
+    "AudioKit.AudioManager.setVolume": 2,
+    "AudioKit.AudioRenderer.write": 6,
+    "AudioKit.TonePlayer.load": 3,
+    "AudioKit.TonePlayer.start": 21,
+    "AudioKit.TonePlayer.stop": 1,
+    "AudioKit.audio.createTonePlayer": 9,
+    "BackgroundTasksKit.reminderAgentManager.cancelAllReminders": 1,
+    "BasicServicesKit.brightness.setValue": 9,
+    "BasicServicesKit.power.isActive": 3,
+    "CalendarKit.Calendar.addEvent": 54,
+    "CalendarKit.Calendar.addEvents": 6,
+    "CalendarKit.CalendarManager.editEvent": 1,
+    "CameraKit.CameraManager.setTorchMode": 34,
+    "CameraKit.PhotoOutput.capture": 28,
+    "ConnectivityKit.wifiManager.disableWifi": 1,
+    "ConnectivityKit.wifiManager.enableWifi": 2,
+    "ConnectivityKit.wifiManager.isWifiActive": 1,
+    "LocalizationKit.System.getFirstDayOfWeek": 1,
+    "LocationKit.geoLocationManager.isLocationEnabled": 1,
+    "MDMKit.adminManager.getEnterpriseManagedTips": 1,
+    "NetworkKit.connection.hasDefaultNetSync": 1,
+    "NotificationKit.notificationManager.isSupportDoNotDisturbMode": 1,
+    "NotificationKit.notificationManager.publish": 3,
+    "NotificationKit.notificationManager.requestEnableNotification": 1,
+    "NotificationKit.notificationManager.setPriorityEnabled": 1,
+    "PerformanceAnalysisKit.hiTraceMeter.traceByValue": 2,
+    "SensorServiceKit.vibrator.isSupportEffect": 2,
+    "SensorServiceKit.vibrator.isSupportEffectSync": 2,
+    "SensorServiceKit.vibrator.startVibration": 1,
+    "SensorServiceKit.vibrator.stopVibration": 1,
+    "SensorServiceKit.vibrator.vibrate": 54,
+    "TelephonyKit.call.makeCall": 44,
+    "com.amap.hmapp/entry/EntryAbility/StartNavigate": 2,
+    "com.huawei.batterycare/batterycare/BatteryCareUIAbility/GetBatteryLife": 30,
+    "com.huawei.hmos.advisor/entry/IntentUIAbility/RecommendTopic": 1,
+    "com.huawei.hmos.calendar/phone/MainAbility": 1,
+    "com.huawei.hmos.camera/phone/com.huawei.hmos.camera.MainAbility/OpenCamera": 1,
+    "com.huawei.hmos.camera/phone/com.huawei.hmos.camera.MainAbility/TakePhoto": 1,
+    "com.huawei.hmos.health/entry/MainAbility/ViewWorkoutCourse": 1,
+    "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ActivateMode": 4,
+    "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ActivateModeByTimer": 3,
+    "com.huawei.hmos.intelligentscene/phone/DefaultIntentBackgroundUiAbility/ModifyModeSwitch": 2,
+    "com.huawei.hmos.maps.app/entry/EntryAbility/MarkingLocations": 4,
+    "com.huawei.hmos.maps.app/entry/EntryAbility/StartNavigate": 2,
+    "com.huawei.hmos.maps.app/entry/EntryAbility/ViewRoutes": 10,
+    "com.huawei.hmos.meetimeservice/phone_default/IntentUIAbility/SendTextMessage": 23,
+    "com.huawei.hmos.notepad/NotepadPhone/MainAbility/ShareNote": 1,
+    "com.huawei.hmos.parentcontrol/parentcontrol.phone/DefaultIntentBackgroundUiAbility/CheckSettingPage": 1,
+    "com.huawei.hmos.screenreader/entry/MainAbility/TurnDownAudioVolumeSeekBar": 1,
+    "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/CheckSettingItem": 1,
+    "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/GetSettingStatus": 1,
+    "com.huawei.hmos.settings/phone_settings/DefaultIntentBackgroundUiAbility/GetSettingSwitch": 2,
+    "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage": 4,
+    "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpFlashReminderPage": 2,
+    "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpSoundRecognitionPage": 1,
+    "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenAlarmRingtoneSettingPage": 1,
+    "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenDeviceInterconnectivityPage": 1,
+    "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/OpenSuperDevicePage": 1,
+    "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/SetFlashReminderSwitch": 1,
+    "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/SetWifiAutoEnable": 1,
+    "com.huawei.hmos.soundrecorder/phone/MainAbility/StartRecord": 3,
+    "com.huawei.hmos.vassistant/entry/VoiceAbility/CreateDoraSkill": 1,
+    "com.huawei.hmos.vassistant/entry/VoiceAbility/SendMessage": 26,
+    "com.huawei.hmos.vassistant/entry/VoiceAbility/ViewTaskList": 1,
+    "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/CashierPicker": 2,
+    "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/GetLoadMapRouteCardData": 8,
+    "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/NavigateAppSelector": 1,
+    "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/SaveMediaToGallery": 1,
+    "com.huawei.hms.payment/hmscore_pay/CashierIntentAbility/RequestPayment": 1,
+    "com.huawei.hmsapp.intelligent/product/MainAbility/JumpIntelligentGridSearch": 2,
+    "com.huawei.hmsapp.music/phone/MainAbility/PlayMusicList": 2,
+    "com.huawei.hmsapp.music/phone/MainAbility/SaveMusicList": 1,
+    "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterAppNotificationSettingPage": 1
+  },
+  "rag_version": "489d9f5e5d5f",
+  "rowmatches": {
+    "bodies": 12,
+    "cases": 51,
+    "examples": 17,
+    "families": 17,
+    "rules": 6,
+    "teacher_approval": false
+  },
+  "runs": [
+    "b01",
+    "b02",
+    "b03",
+    "b04",
+    "b05",
+    "b06",
+    "b07",
+    "b08",
+    "b09",
+    "wg05",
+    "wg06",
+    "wg07",
+    "rw05",
+    "rw07",
+    "ch01",
+    "ch02",
+    "rt01",
+    "b10p",
+    "b10",
+    "b10r1",
+    "b11",
+    "b14",
+    "b15",
+    "b16",
+    "b17",
+    "b18"
+  ],
+  "synthetic": {
+    "disabled_control_checks": 3,
+    "examples": 4,
+    "families": 1117,
+    "positive_fixtures": 9,
+    "teacher_approval": false
+  }
+}
