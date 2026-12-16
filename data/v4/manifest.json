@@ -1,7 +1,7 @@
 {
   "baseline_commit": "c10f853185664063b2546019de18e491db9ba3cc",
   "builder": "tools/v4-language.py",
-  "builder_sha256": "0496e1b6a1e52d757862d757109814b5f3e66a23d643308c6cbe7e1c8173f51e",
+  "builder_sha256": "6430ac3feb56706731d4d03f855d231f5d85f630f65068d8ce0123f4a19c12f1",
   "frozen": [
     "language/validation.jsonl.gz",
     "language/test.jsonl.gz",
@@ -9,6 +9,1939 @@
     "eval/phone.jsonl.gz",
     "request-index.json"
   ],
+  "holes": {
+    "authoring": "the teacher asked once through the app's own writer (tools/v4-holes.js); requests and countdowns proposed, phone functions found by the app's search",
+    "judged": "Jev read whether the screen does the need, with the app's question and threshold",
+    "limitation": "One hole kind of a fragment that is rare on real screens; no model first-shot impact measured.",
+    "rows": [
+      {
+        "answer_tokens": 35,
+        "base_sha256": "b6dad7b5051a6c9276a306197b523d82e181dd0e27f22d4719d0fa886f076820",
+        "family": "boiled-egg",
+        "jev": true,
+        "prompt_tokens": 1339,
+        "repairs": 0,
+        "row_sha256": "cf84df7081e7a201c8109105b894cbd1e5a31ac77eb177a325d6e3165a671406",
+        "split_bucket": 446,
+        "targets": [
+          "AudioKit.TonePlayer.start"
+        ]
+      },
+      {
+        "answer_tokens": 45,
+        "base_sha256": "c30311c76c91d5f4ca51494fde5eb8b0ecf5655586f88522c3efe084694e7e35",
+        "family": "tea-steeping",
+        "jev": true,
+        "prompt_tokens": 1351,
+        "repairs": 0,
+        "row_sha256": "4461c5277583a770b1462d093a0be021124530375f5cbb8b746404e9a005b19b",
+        "split_bucket": 578,
+        "targets": [
+          "SensorServiceKit.vibrator.vibrate"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "76b84751a8578c043e58adc10612cd2b3bfa6494e912b5e82689a9bdfe24db7d",
+        "family": "meat-resting",
+        "jev": true,
+        "prompt_tokens": 2341,
+        "repairs": 0,
+        "row_sha256": "5c937d326f635c188a6b442ef670d32503e4c302288af389d039b3319bca3061",
+        "split_bucket": 68,
+        "targets": [
+          "CameraKit.CameraManager.setTorchMode"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "cbb83678c889ff6953ceef6ed5a1d245163f0c763f6c7a6ad7ba3e1aefb8d96c",
+        "family": "cake-cooling-timer",
+        "jev": true,
+        "prompt_tokens": 1730,
+        "repairs": 0,
+        "row_sha256": "7736142983c6a21d822fcec1c46e3c33a4fd924cc03cdb4c2e2d66cd6dfabf3a",
+        "split_bucket": 776,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 60,
+        "base_sha256": "3024c5361db1d56940a84b727da1aacccca93044e8d26e3523376029b2e9766b",
+        "family": "oven-preheat-timer",
+        "jev": true,
+        "prompt_tokens": 2246,
+        "repairs": 1,
+        "row_sha256": "58c703c93bb7ecf610aaf1c5a6ab72cb82b1344f603a887b64194db01040ff70",
+        "split_bucket": 132,
+        "targets": [
+          "CalendarKit.Calendar.addEvent"
+        ]
+      },
+      {
+        "answer_tokens": 45,
+        "base_sha256": "578c74e2735fdcc683ea9fbefcee01883ec211a75e6b33a3e46e4fca5dbfdae6",
+        "family": "vocab-drill",
+        "jev": true,
+        "prompt_tokens": 1730,
+        "repairs": 0,
+        "row_sha256": "f4bac63be2befc3d4850ec52b31f8afaca68994555964bc756f77d31e0ad10ba",
+        "split_bucket": 160,
+        "targets": [
+          "SensorServiceKit.vibrator.vibrate"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "0a374ff05282ea4c689f07b15fafc8f813f553bbcb23e538f6506e8a363250a7",
+        "family": "focus-sprint",
+        "jev": true,
+        "prompt_tokens": 2263,
+        "repairs": 0,
+        "row_sha256": "b4e5b99da6f137fedb706bc584854175f490a2d8d74b1ae5c4bbadb17ae0fdec",
+        "split_bucket": 573,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/OpenFlashlight"
+        ]
+      },
+      {
+        "answer_tokens": 45,
+        "base_sha256": "2ab4b3d514b9aeabdc2af9159838fabfdafb900c6b5480c6ae1b2504547701fe",
+        "family": "exam-prep",
+        "jev": true,
+        "prompt_tokens": 1325,
+        "repairs": 0,
+        "row_sha256": "32484ca42f6c03c445fcf8cb61908a1e88258f3430b04189de0f71daeb7ea756",
+        "split_bucket": 446,
+        "targets": [
+          "SensorServiceKit.vibrator.vibrate"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "d2a29f39ba2a7819177df7874bb49833f089602b3d124978f6ea2ceffb421827",
+        "family": "mindful-break",
+        "jev": true,
+        "prompt_tokens": 2027,
+        "repairs": 0,
+        "row_sha256": "4a03023599a52464cbabf730c1a69d89a3d26da6ebc2176969d004fc50652159",
+        "split_bucket": 582,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpScheduledPower"
+        ]
+      },
+      {
+        "answer_tokens": 45,
+        "base_sha256": "75325c458bc98e4f15b24f39a3ca6819f8dd239d81b1dc7e84cdb85721cec503",
+        "family": "core-plank",
+        "jev": true,
+        "prompt_tokens": 1372,
+        "repairs": 0,
+        "row_sha256": "4d595f475d0be48f061074c029f2ba1b569a562f814819aba1385a3abffe852e",
+        "split_bucket": 1,
+        "targets": [
+          "SensorServiceKit.vibrator.vibrate"
+        ]
+      },
+      {
+        "answer_tokens": 45,
+        "base_sha256": "d6c314ed75bdb373e47619f54fc5a61dfab1fa7fc5aed99be33890836d0e5c01",
+        "family": "watering-beds",
+        "jev": true,
+        "prompt_tokens": 1797,
+        "repairs": 0,
+        "row_sha256": "c501657fbb47327082ede69052cee959b2382a34a5e38ab3478eadc2836b8ad7",
+        "split_bucket": 157,
+        "targets": [
+          "SensorServiceKit.vibrator.vibrate"
+        ]
+      },
+      {
+        "answer_tokens": 45,
+        "base_sha256": "abff59924ab8cb5a265209cedd566ef94d2b9def373334e7ea19203e4d8f9d91",
+        "family": "breathing-exercise",
+        "jev": true,
+        "prompt_tokens": 633,
+        "repairs": 0,
+        "row_sha256": "3eadc7ee022e96285b37cb70521fde787da6ac11d0c1db402d58bc33974860fe",
+        "split_bucket": 61,
+        "targets": [
+          "SensorServiceKit.vibrator.vibrate"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "43154169958af467259f4862322ccf2b512bf5f4cd992d84d005777d15a3eccb",
+        "family": "squat-hold",
+        "jev": true,
+        "prompt_tokens": 1803,
+        "repairs": 0,
+        "row_sha256": "a7c40f24208d952e7a1d72506a79a9c3634daf9bd8f46699c05c64a289d31ce5",
+        "split_bucket": 623,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "0c399386f16cf6d069cd00b81b313113995889a335138505f1ff2f4a6333d541",
+        "family": "grow-light",
+        "jev": true,
+        "prompt_tokens": 2270,
+        "repairs": 1,
+        "row_sha256": "35ac53baefee85f8006d0351290fa462c2012b662b5756f3b23ecc7ae57a3ad4",
+        "split_bucket": 789,
+        "targets": [
+          "CameraKit.CameraManager.setTorchMode"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "ec02cc28cc3d55183e3be8e1a956601afbb2c3a0950915057e4cd059e9ac66e3",
+        "family": "plant-acclimation",
+        "jev": true,
+        "prompt_tokens": 2402,
+        "repairs": 0,
+        "row_sha256": "49251f679e2315438fdd08c101ee7d10b8806f9f2d91853ff9655710d197a818",
+        "split_bucket": 176,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 45,
+        "base_sha256": "230c33af24aa9e5e627d8b2acb0ac430a1895741b048280cc3e86ae5b03160eb",
+        "family": "sprinkler-zones",
+        "jev": true,
+        "prompt_tokens": 2052,
+        "repairs": 0,
+        "row_sha256": "deedf753f84e94584543fda222784228305c10108f228269438834451a5e1cce",
+        "split_bucket": 133,
+        "targets": [
+          "SensorServiceKit.vibrator.vibrate"
+        ]
+      },
+      {
+        "answer_tokens": 45,
+        "base_sha256": "511e28b795abc1cf4b71c25bc4e3dc121f42fd67e284631d3f666217a5fe58cd",
+        "family": "solder-cooling",
+        "jev": true,
+        "prompt_tokens": 560,
+        "repairs": 0,
+        "row_sha256": "05e1bc50ec593ee22e4edc37fb1c215b9333ca338c6e625309231c50f788c352",
+        "split_bucket": 614,
+        "targets": [
+          "SensorServiceKit.vibrator.vibrate"
+        ]
+      },
+      {
+        "answer_tokens": 75,
+        "base_sha256": "c87342916af46c9b8813f02f5bd216f75e24df0b2bb60c8deccc315d0c90ab17",
+        "family": "print-finishing",
+        "jev": true,
+        "prompt_tokens": 1020,
+        "repairs": 0,
+        "row_sha256": "89ed69c870a7701ef288b297a1e938f4ac6ebbd02491048313657868856ad535",
+        "split_bucket": 566,
+        "targets": [
+          "com.huawei.hmos.meetimeservice/phone_default/IntentUIAbility/SendTextMessage"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "299c0deccca2b8ce499ad0662c508ac42819d2b22536d87ed309eb4e65aba005",
+        "family": "rust-soaking",
+        "jev": true,
+        "prompt_tokens": 2336,
+        "repairs": 0,
+        "row_sha256": "6b2e02f731bb2b3a48f1eedfdb699e7295c2bbb281c19e418797c72017a195c4",
+        "split_bucket": 130,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpScheduledPower"
+        ]
+      },
+      {
+        "answer_tokens": 45,
+        "base_sha256": "79f78d7b862580e0f4b7bfb857f6a74cf1b64dc95e18214147e8c1747d3b7520",
+        "family": "varnish-drying-countdown",
+        "jev": true,
+        "prompt_tokens": 2056,
+        "repairs": 0,
+        "row_sha256": "c8711b1d6f05562815ba3daa9dd6e20a167a49e6bad9c6372c2feda4494519d1",
+        "split_bucket": 456,
+        "targets": [
+          "SensorServiceKit.vibrator.vibrate"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "e65df5f59d3add6198b891d5ca9ce327af4acdae92190ab78fe780309ab73ad1",
+        "family": "reading-game",
+        "jev": true,
+        "prompt_tokens": 2253,
+        "repairs": 0,
+        "row_sha256": "a7e08a96a7dfe9d295a47881d42944f22789c31e415192919985b86e443601a1",
+        "split_bucket": 110,
+        "targets": [
+          "CalendarKit.Calendar.addEvent"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "84832f805cf9ee9a27f00ec62bee1af01d1c3c5311c7f8936f71c4db7e3cc468",
+        "family": "treasure-hunt",
+        "jev": true,
+        "prompt_tokens": 2298,
+        "repairs": 1,
+        "row_sha256": "ef0390679d96dafb4edc286814ba7cd088dcdb87c9fe2d8908f66ce6d0e1295c",
+        "split_bucket": 53,
+        "targets": [
+          "CameraKit.CameraManager.setTorchMode"
+        ]
+      },
+      {
+        "answer_tokens": 63,
+        "base_sha256": "6e4d20b71e8bc51aa397998cf37074ebb1bdfd8e969fe2bd08adc42ace25f84e",
+        "family": "french-press",
+        "jev": true,
+        "prompt_tokens": 1613,
+        "repairs": 0,
+        "row_sha256": "2faae54a203b179b0058cbd9e36c4db141715c1b44378e064721b7ce2de142b6",
+        "split_bucket": 484,
+        "targets": [
+          "AudioKit.TonePlayer.load",
+          "AudioKit.TonePlayer.start"
+        ]
+      },
+      {
+        "answer_tokens": 45,
+        "base_sha256": "d9bbfe1673129a9a611f51db2bfef85623c545cea376cbd3afa53336db0c726d",
+        "family": "green-tea",
+        "jev": true,
+        "prompt_tokens": 703,
+        "repairs": 0,
+        "row_sha256": "899ec3f3ee53cd16f0fafd61973407bb4ec5ec1946b9933561eaf5f9a586ab3d",
+        "split_bucket": 640,
+        "targets": [
+          "SensorServiceKit.vibrator.vibrate"
+        ]
+      },
+      {
+        "answer_tokens": 49,
+        "base_sha256": "d705dff734da99c20f78c99eff635f63172f9976e753346965923aa2ba3f9a38",
+        "family": "freeze-dance",
+        "jev": true,
+        "prompt_tokens": 2172,
+        "repairs": 0,
+        "row_sha256": "a5504310bf2cf1dab24c02e0e19f8313ee1dcf8fcc126904696ab8d8ab9b6c05",
+        "split_bucket": 714,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "540989498a19781564fe3920f4c29962174706e11273ce95025be296d8a7a686",
+        "family": "herbal-tea",
+        "jev": true,
+        "prompt_tokens": 1936,
+        "repairs": 0,
+        "row_sha256": "68eeb418a081e7772cc4a150b44f63fec3ecd4741dd302a5408e55ba97f46c24",
+        "split_bucket": 729,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "0baf38da4a28ba96b4ee4b8eb81c69888e7d3b2ad01431554aeabe2c0a1610b9",
+        "family": "pour-over-timer",
+        "jev": true,
+        "prompt_tokens": 2259,
+        "repairs": 1,
+        "row_sha256": "638df1154c346f774e2ed0ee435c585b0765602e1f85c4c3f3095582765d3d15",
+        "split_bucket": 332,
+        "targets": [
+          "CameraKit.CameraManager.setTorchMode"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "c70082834251c38806e51f76bf155091ee5184ddd7665a8eb26969344a86c2b6",
+        "family": "cold-brew",
+        "jev": true,
+        "prompt_tokens": 2290,
+        "repairs": 1,
+        "row_sha256": "71dbda0bf16487351fb086c03a31a97f847d7298ea6dd1bbae4b41d8db7174be",
+        "split_bucket": 60,
+        "targets": [
+          "CalendarKit.Calendar.addEvent"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "be28664bfbfc2d5c08f20f5ed4c7cd80293c183e061198e23e6fe8568f344c27",
+        "family": "fridge-defrost",
+        "jev": true,
+        "prompt_tokens": 1473,
+        "repairs": 0,
+        "row_sha256": "3b63dac31c4f158598c7cd73e028eb9d9af65ccc68099c046722efa7dc3e9d35",
+        "split_bucket": 200,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "ebc9e2b52853a9fb7dd848f85353d5f15cb2895c6c55b07c0c379d2bd78a38e0",
+        "family": "sight-reading-timer",
+        "jev": true,
+        "prompt_tokens": 2258,
+        "repairs": 0,
+        "row_sha256": "ba2d76638cb72f8c5884b346d1e651fb8e659c41a2c28e20e5dea5997b7b5725",
+        "split_bucket": 61,
+        "targets": [
+          "CameraKit.CameraManager.setTorchMode"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "b540f60e7eb149b717afd2bbed78f6393bc6ea7d0e1a7e648db1045877a1846d",
+        "family": "instrument-tuning-countdown",
+        "jev": true,
+        "prompt_tokens": 1754,
+        "repairs": 0,
+        "row_sha256": "627f49f6abd31e58c0d0ff43983b8bf0a06c6a74f406512dec8d81c0078b2b44",
+        "split_bucket": 720,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "11821c9f09fc93865daf26d8240e0859faf72b9a209fe4c6a0beb595b0ad9ddd",
+        "family": "exposure-test",
+        "jev": true,
+        "prompt_tokens": 2349,
+        "repairs": 0,
+        "row_sha256": "937370a29d0dea20bb295b9817cb55e92c263ba3f055de02936e8cb43c1be4b2",
+        "split_bucket": 596,
+        "targets": [
+          "AudioKit.TonePlayer.start"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "9c22d5c899ba13d5803567a2ad752d3b9467b368785085423267088a49be1ec3",
+        "family": "darkroom-safelight",
+        "jev": true,
+        "prompt_tokens": 1453,
+        "repairs": 0,
+        "row_sha256": "1fd80cadcc9862536328b3558031580d4d0cf99d0ee823e911805a783c48a261",
+        "split_bucket": 306,
+        "targets": [
+          "CameraKit.CameraManager.setTorchMode"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "7772460b020dd3f305ce69bd4e7e62a50b4b4a1f5defc81ce5ad0b635a6f278b",
+        "family": "print-exposure",
+        "jev": true,
+        "prompt_tokens": 1835,
+        "repairs": 0,
+        "row_sha256": "ccbe3895cd561340bbe0e959165df9c1f1ed091a84d5d0d3b7a4823eb3ec91e8",
+        "split_bucket": 29,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 71,
+        "base_sha256": "4ddda92b0e5bb68ee0b9c579f188746128be8e9f43b1f5e0ae1b0e712df65b6b",
+        "family": "fixer-timing",
+        "jev": true,
+        "prompt_tokens": 1890,
+        "repairs": 0,
+        "row_sha256": "58fa146c2cae12035eb01ad577802da04883e65baa1527d5280cfdfd05c72fa6",
+        "split_bucket": 414,
+        "targets": [
+          "com.huawei.hmos.meetimeservice/phone_default/IntentUIAbility/SendTextMessage"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "a8d3633e120779f15ca90e7e2b65ff0ce69268fd71976622a73dd56df5f752d3",
+        "family": "film-wash",
+        "jev": true,
+        "prompt_tokens": 2290,
+        "repairs": 1,
+        "row_sha256": "e83e34cb7c8d627fa1a747247648a254fe5f2fcfa53d9f611a507a097703fdde",
+        "split_bucket": 499,
+        "targets": [
+          "CalendarKit.Calendar.addEvent"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "cef9a35ac600bcfed9b6ec31b483b10f65138b5fb91c49132f27cb8f269f3c6f",
+        "family": "setup-timer",
+        "jev": true,
+        "prompt_tokens": 2240,
+        "repairs": 0,
+        "row_sha256": "cefcd7a956577feaf74069d04f19a0dd54a723efe8084f72caed7d9c2b3113ed",
+        "split_bucket": 307,
+        "targets": [
+          "CalendarKit.Calendar.addEvent"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "837a2286ea56933a1306301e0b46ef709a3f3ebea706fb3f0d0c9765861ece5e",
+        "family": "auction-timer",
+        "jev": true,
+        "prompt_tokens": 1727,
+        "repairs": 0,
+        "row_sha256": "6b7709fe54a2bb174c623dff5e179cf8a4c672542ca218bbf73f4fe0fc3d0fd4",
+        "split_bucket": 707,
+        "targets": [
+          "CameraKit.CameraManager.setTorchMode"
+        ]
+      },
+      {
+        "answer_tokens": 65,
+        "base_sha256": "c32114646c866abcdf12c98b741229e11ed1483dd41c391a5b32b0610310e999",
+        "family": "scoring-timer-timer",
+        "jev": true,
+        "prompt_tokens": 1775,
+        "repairs": 0,
+        "row_sha256": "e86669a359e3e41dd073237e9eabff9dc3895f1950667e20d0192cd5350840fb",
+        "split_bucket": 97,
+        "targets": [
+          "com.huawei.hmos.notepad/NotepadPhone/InsightIntentAbility/CreateNote"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "cc90c15d3129792ca7db247befc01da63b72922acbec5370db0a33bfb7bf490a",
+        "family": "break-timer",
+        "jev": true,
+        "prompt_tokens": 2336,
+        "repairs": 0,
+        "row_sha256": "45cb75dc28f8f11ce7a6ebc6175c9f395de4dec2afa5bf63d13138f64c23b31f",
+        "split_bucket": 296,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "0b03b932189feb3c4464ffd2432814ca438f14391a40c5e9e7587e2b1520b6a4",
+        "family": "breath-break",
+        "jev": true,
+        "prompt_tokens": 2268,
+        "repairs": 1,
+        "row_sha256": "723a732ad514982585c48da22013074c0ed146e98ba8310718fa56276e0a7f4d",
+        "split_bucket": 625,
+        "targets": [
+          "CameraKit.CameraManager.setTorchMode"
+        ]
+      },
+      {
+        "answer_tokens": 50,
+        "base_sha256": "ada3e1e2829afbf642f5d8585448dcb57320286a06fe1b704e46b8e23e97cd8a",
+        "family": "mindfulness-pause",
+        "jev": true,
+        "prompt_tokens": 2266,
+        "repairs": 0,
+        "row_sha256": "486b0b6740f0cb5b74a0bc0488c4215062563480db1333e1ce49f31678e19068",
+        "split_bucket": 448,
+        "targets": [
+          "CalendarKit.Calendar.addEvent"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "aa59e2eb113c93b0ba16a32bf070248e0018aad578fba33bd48de7009392d90f",
+        "family": "deep-breathing-timer",
+        "jev": true,
+        "prompt_tokens": 2137,
+        "repairs": 0,
+        "row_sha256": "6dc527e4f9c8259f40feee54af6ddffb4bdff2e3d7261757ce4927f1844a2f4d",
+        "split_bucket": 661,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 47,
+        "base_sha256": "da3d8c8e01b2201611ac534027a7d479d7bbdc8de0ab8fb772547bd57ca15cdf",
+        "family": "meditation-message",
+        "jev": true,
+        "prompt_tokens": 1409,
+        "repairs": 0,
+        "row_sha256": "6732880a158f81e78d64733c1a08efaeedeb5053d50c1005c8e18f84fcb803b4",
+        "split_bucket": 545,
+        "targets": [
+          "com.huawei.hmos.vassistant/entry/VoiceAbility/SendMessage"
+        ]
+      },
+      {
+        "answer_tokens": 48,
+        "base_sha256": "705f028fd5c5586cf1d09d02ee96d8a1945d6e0e0c45e37ab357abe9cbc1fc6c",
+        "family": "garlic-bread",
+        "jev": true,
+        "prompt_tokens": 423,
+        "repairs": 0,
+        "row_sha256": "f1c06059b775a19253c994e0a88fb8ca629fed2b33366062102f0719ac900536",
+        "split_bucket": 67,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/OpenFlashlight"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "10a7c8fcdcb4ca28433ad6f01f00190ae57e42dc618765e3ed3ff8654582a6f1",
+        "family": "rice-cooking",
+        "jev": true,
+        "prompt_tokens": 1711,
+        "repairs": 0,
+        "row_sha256": "482314e885989f636574e2e5c71d00b649ba3683143d77c20eb4e407f559f1ae",
+        "split_bucket": 764,
+        "targets": [
+          "AudioKit.TonePlayer.start"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "51b580111dc976a440daff00f264f6520f2cdebb7f8f3071222dee7c3a42dd7b",
+        "family": "yeast-rising",
+        "jev": true,
+        "prompt_tokens": 1984,
+        "repairs": 0,
+        "row_sha256": "226c08a460153ec9435686ec4a8052cae44a21b51aba3de3644fc17b047ef6c5",
+        "split_bucket": 613,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "e7c4301e278396c2fb1dd1f061d5166853948fa05baa053d8964fa1fad6b7f89",
+        "family": "stock-reducing",
+        "jev": true,
+        "prompt_tokens": 474,
+        "repairs": 0,
+        "row_sha256": "d2bc488638ab1de6cd5f6e8da376122f843343fecdac596ee95da2b7548d15b9",
+        "split_bucket": 764,
+        "targets": [
+          "com.huawei.hmos.vassistant/entry/VoiceAbility/SendMessage"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "63e6c7bc4a9c27143e0fb560c6a839bf5367023c0fc651bbbd701bba7a1d4436",
+        "family": "reading-focus",
+        "jev": true,
+        "prompt_tokens": 2262,
+        "repairs": 0,
+        "row_sha256": "d1e106ce0951d3167d2d01c70aeede371e6290127edfc02289930d294dfa0080",
+        "split_bucket": 58,
+        "targets": [
+          "CameraKit.CameraManager.setTorchMode"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "4f96785dcb72d9a32ea3724f4277da7844df93efc29d4f31c5c11028fd556274",
+        "family": "roast-resting",
+        "jev": true,
+        "prompt_tokens": 2278,
+        "repairs": 1,
+        "row_sha256": "343486a648b55770051ba6039c88a8bb600c5e0d176b99894e451c2b41df18ad",
+        "split_bucket": 42,
+        "targets": [
+          "CalendarKit.Calendar.addEvent"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "dc335eda1e563bcbd2559eb3591cc20a97baa9dd99b382148b2a5211264a2d7e",
+        "family": "dnd-study-countdown",
+        "jev": true,
+        "prompt_tokens": 2252,
+        "repairs": 0,
+        "row_sha256": "00f3f6b8b840e060c5b343fad085046ff776645b2e54f7cb6c8a259199f1591e",
+        "split_bucket": 422,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "fee3dd7a48bca9bb3b3bb5eb17908d78bdce2c6ae4ec1bef550b7d0d0610ecaa",
+        "family": "foam-rolling",
+        "jev": true,
+        "prompt_tokens": 2256,
+        "repairs": 0,
+        "row_sha256": "8cf7b65ca80d9074dc033cc9f8bccb006cc13a07d63fcf9edeea92ce07192aeb",
+        "split_bucket": 198,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "2d10db80b69ba1d143d9bfa72a3d167f6b3d4897ad59f417e0f411fb27a29e53",
+        "family": "cold-shower-timer",
+        "jev": true,
+        "prompt_tokens": 1260,
+        "repairs": 1,
+        "row_sha256": "bd1913cc7a4ee60935ab34e27de16d144af8d64650f9d4fb18d8b5921b64d663",
+        "split_bucket": 81,
+        "targets": [
+          "CameraKit.CameraManager.setTorchMode"
+        ]
+      },
+      {
+        "answer_tokens": 76,
+        "base_sha256": "fe97911338c27295d595cc00ef66e815823aa9680e53e27d2e54b3ba57bda2f6",
+        "family": "soil-moisture-check",
+        "jev": true,
+        "prompt_tokens": 2278,
+        "repairs": 0,
+        "row_sha256": "fc5eb1a098fd686fa80fab638da9dd5885886da8d470cd942d87d94dab2076e9",
+        "split_bucket": 209,
+        "targets": [
+          "com.huawei.hmos.meetimeservice/phone_default/IntentUIAbility/SendTextMessage"
+        ]
+      },
+      {
+        "answer_tokens": 49,
+        "base_sha256": "d3bad7ab9258420f48b808e9f2f9f10607a20b53d809b162e6e5d30c93465536",
+        "family": "dead-hang",
+        "jev": true,
+        "prompt_tokens": 2233,
+        "repairs": 1,
+        "row_sha256": "aafc0153121fe7bab47820e34dd7730df3fac3473f885f093c288a19f48411fb",
+        "split_bucket": 334,
+        "targets": [
+          "CalendarKit.Calendar.addEvent"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "82177d85164e64bb09128e5ffbf82ef0e0c323395e01e6d5ea6006c0fead6c75",
+        "family": "mulching-beds",
+        "jev": true,
+        "prompt_tokens": 2362,
+        "repairs": 0,
+        "row_sha256": "6c9857cf0b86fe96df69a0dcdf7d405d2f2bb3682aca6aa79e69ccb3378439f8",
+        "split_bucket": 428,
+        "targets": [
+          "com.huawei.batterycare/batterycare/BatteryCareUIAbility/ExtendBatteryLife"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "54994b0aa3cfe035450119a1b30453896c4d8f3f1c9ba1a8f0b5a0c70f7971d9",
+        "family": "chain-degreasing",
+        "jev": true,
+        "prompt_tokens": 1925,
+        "repairs": 0,
+        "row_sha256": "ed1607952b477859c5ea27df111c725afd0bbf4df58b07d17e15475ba43888d2",
+        "split_bucket": 255,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpScheduledPower"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "f23e32810eecce14583f64967b09eee72ab57e04bb67567da73cce3389494c8a",
+        "family": "bed-cooling",
+        "jev": true,
+        "prompt_tokens": 694,
+        "repairs": 0,
+        "row_sha256": "8eac9db1a180892a37f8a367ddd9c9bb294f8cab6d85c5382bbfa03a70f5e00c",
+        "split_bucket": 26,
+        "targets": [
+          "AudioKit.TonePlayer.start"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "e90b457577e408a2153e064fe09bf65c879813a79ac8e968deb9591402279c41",
+        "family": "musical-chairs-timer",
+        "jev": true,
+        "prompt_tokens": 2470,
+        "repairs": 0,
+        "row_sha256": "7eca5629d17f24a901668d56ebc99f602c51c11f3e8261f1fe16ff206a34fc2d",
+        "split_bucket": 435,
+        "targets": [
+          "MediaKit.AVPlayer.pause"
+        ]
+      },
+      {
+        "answer_tokens": 71,
+        "base_sha256": "5c6a910db9cc6e73bddee8c70888e54e6369a3a4a500f89eee5dfd8c638ad2d4",
+        "family": "milk-steaming",
+        "jev": true,
+        "prompt_tokens": 604,
+        "repairs": 0,
+        "row_sha256": "4ef0061ade7b7589709fb3426d4893d5b45b3681f82386ece320f994f98adf89",
+        "split_bucket": 563,
+        "targets": [
+          "com.huawei.hmos.notepad/NotepadPhone/InsightIntentAbility/CreateNote"
+        ]
+      },
+      {
+        "answer_tokens": 48,
+        "base_sha256": "824ade0901ed9ecc9addfe8dd08f7bb393145d4779ac79e8f8795d1f08cf0d72",
+        "family": "block-building",
+        "jev": true,
+        "prompt_tokens": 2342,
+        "repairs": 1,
+        "row_sha256": "d0f491dda9188a80f52c3b91c9a51b0f1d2dcded7f7b648e632c917d808e95db",
+        "split_bucket": 639,
+        "targets": [
+          "CalendarKit.Calendar.addEvent"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "114e7f1daccb5d378f939e22457ca96fb330f9a4f58c030a9886ddb12dbaded7",
+        "family": "bread-proofing-timer",
+        "jev": true,
+        "prompt_tokens": 1929,
+        "repairs": 0,
+        "row_sha256": "d894d42b20960c3578aeabb6181bb8e48c0c02a9d94566dfb708249873f45d8c",
+        "split_bucket": 238,
+        "targets": [
+          "AudioKit.TonePlayer.start"
+        ]
+      },
+      {
+        "answer_tokens": 59,
+        "base_sha256": "76255872ed3ad591097965582da18f62d81731d4cac45917213343e35e03b282",
+        "family": "trash-pickup",
+        "jev": true,
+        "prompt_tokens": 2049,
+        "repairs": 1,
+        "row_sha256": "dd78998a69e66a0e530f5d54abab1699a6951b2ea6beafcb6f4df86dc8d0abf4",
+        "split_bucket": 32,
+        "targets": [
+          "CalendarKit.Calendar.addEvent"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "d4a1a0f869e8273caa519e7a5e13a8f0274cc746734080e6bf6dabd441d176fd",
+        "family": "film-loading-timer",
+        "jev": true,
+        "prompt_tokens": 636,
+        "repairs": 0,
+        "row_sha256": "eba73acb38de8cc33f4fa0b81eac2ee03c1d153c1ce5108da9b9b3513e8d5f09",
+        "split_bucket": 633,
+        "targets": [
+          "AudioKit.TonePlayer.start"
+        ]
+      },
+      {
+        "answer_tokens": 47,
+        "base_sha256": "5da18d0fe6b99a091483ddfb6d1ea42da85a8274c483e00d7382b6acfe804df0",
+        "family": "piece-cleanup-timer",
+        "jev": true,
+        "prompt_tokens": 2385,
+        "repairs": 0,
+        "row_sha256": "b15dbb986f914a2451ff0f5dab3f2725e9378f18c32fbe269c64935db32e040a",
+        "split_bucket": 458,
+        "targets": [
+          "com.huawei.hmos.vassistant/entry/VoiceAbility/SendMessage"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "4c577e7ddae813a0b99745f0e80a43afffe2c02e40b970d0146df277329d37d7",
+        "family": "zen-signal",
+        "jev": true,
+        "prompt_tokens": 1613,
+        "repairs": 0,
+        "row_sha256": "d95ec50f03dd15d0c9423949e7e87cec3d2c43f87cd1df8a79d08796d2e5cbeb",
+        "split_bucket": 788,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/OpenFlashlight"
+        ]
+      },
+      {
+        "answer_tokens": 78,
+        "base_sha256": "0bba5455e89f5a760e683a93ab0193c15b22d7b8db5042b3ddc7f57dcd0fb990",
+        "family": "chakra-message",
+        "jev": true,
+        "prompt_tokens": 2415,
+        "repairs": 0,
+        "row_sha256": "43e16e598ff1e3f09cabaf2c6cd4bef18a919a20d689a620b21819cb362f15b6",
+        "split_bucket": 406,
+        "targets": [
+          "com.huawei.hmos.meetimeservice/phone_default/IntentUIAbility/SendTextMessage"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "546ec49eb8da36ac86685a6ff37e3fc6f58165b83bc6e82c7c0d2805a8ab6750",
+        "family": "focus-settings",
+        "jev": true,
+        "prompt_tokens": 1744,
+        "repairs": 0,
+        "row_sha256": "e372ddbeed0ff9e119bcacddc03142cbf92d9f3429904b8706a2e967741fb219",
+        "split_bucket": 334,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpScheduledPower"
+        ]
+      },
+      {
+        "answer_tokens": 75,
+        "base_sha256": "f0ac7df1ca55814a4e5eff1f5d7e9a370f167bc77e2796d2a925fc1209162e97",
+        "family": "steak-resting-timer",
+        "jev": true,
+        "prompt_tokens": 675,
+        "repairs": 0,
+        "row_sha256": "16d69a87e10dc91015bc3bee69fc4aca4cbdec74cfacaba2b97c86286d35b75a",
+        "split_bucket": 115,
+        "targets": [
+          "com.huawei.hmos.meetimeservice/phone_default/IntentUIAbility/SendTextMessage"
+        ]
+      },
+      {
+        "answer_tokens": 39,
+        "base_sha256": "e1b99e506f19b8e4279d6b7344ecf676200eaa7acae9231547a4518e38c96a61",
+        "family": "poem-recite-timer",
+        "jev": true,
+        "prompt_tokens": 2330,
+        "repairs": 0,
+        "row_sha256": "b5f9d3162c02ba23502ebbbd9b80871f3b5900d13de762695b263de848080544",
+        "split_bucket": 305,
+        "targets": [
+          "com.huawei.hmos.calendar/phone/MainAbility"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "aee25ca562fc17b90ce6ff58ef014d30b1c105a0e2197886c61087f7ee72c612",
+        "family": "hiit-finisher",
+        "jev": true,
+        "prompt_tokens": 932,
+        "repairs": 0,
+        "row_sha256": "1a71eaffa8a21de117547888394c8d2e1d685dae6ac47f10dd5043d814283382",
+        "split_bucket": 753,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/OpenFlashlight"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "c2e5630c28afb6c90175c49e7a2960ce9b2159968652a7b51e6b9fcf83b0c050",
+        "family": "lift-rest",
+        "jev": true,
+        "prompt_tokens": 2192,
+        "repairs": 0,
+        "row_sha256": "c688d6655ad3b11779822ee729e8d1898be2a059dc07bd6194d54591abc27e05",
+        "split_bucket": 718,
+        "targets": [
+          "AudioKit.TonePlayer.start"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "ea05894eb343e8f656eff4740cef04f4e6f5664d93bb7a1f6ccfabfe40887d5d",
+        "family": "resin-cure-timer",
+        "jev": true,
+        "prompt_tokens": 1746,
+        "repairs": 0,
+        "row_sha256": "c7979486c43b11f651c9c50b60c86bf8cc26308d73d02c7d6ab030617281530c",
+        "split_bucket": 782,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/OpenFlashlight"
+        ]
+      },
+      {
+        "answer_tokens": 48,
+        "base_sha256": "2bca65ee1907d14cf34f3ae6f809c3439775bfa8fddc81e033d24da5bb72c47d",
+        "family": "paint-check-countdown",
+        "jev": true,
+        "prompt_tokens": 2211,
+        "repairs": 0,
+        "row_sha256": "7cecec81b12da100f5ffe43bd30973561268a7980214e70f63f1aa308d32a30d",
+        "split_bucket": 229,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/OpenFlashlight"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "881b76a89d05246b427ed68347911e3ba176078c2b87f0c236e8d1da5fd9653d",
+        "family": "solder-heat-timer",
+        "jev": true,
+        "prompt_tokens": 1460,
+        "repairs": 0,
+        "row_sha256": "2c6eed99e40758f2519e11c5dcef165c4688bf2737dadf6f6f2fe4462fcba3f4",
+        "split_bucket": 300,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "467025295f098bc6fec5af45d0abc9aa6c4f938f743a5a6479fa113fe2378742",
+        "family": "rooibos-tea",
+        "jev": true,
+        "prompt_tokens": 1135,
+        "repairs": 0,
+        "row_sha256": "f27713733b138eb7c4df35d71b425790ea17e6196703d12433ed650e87cd4251",
+        "split_bucket": 533,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/OpenFlashlight"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "fa5ae131b9448f55867fd2358bbd907219b048b2819596bdbc84eb669eb05747",
+        "family": "melody-capture",
+        "jev": true,
+        "prompt_tokens": 816,
+        "repairs": 0,
+        "row_sha256": "027475df5732ed1d4937672e16e7d0f95171ccc2458bd0539504aa05156f72f4",
+        "split_bucket": 324,
+        "targets": [
+          "com.huawei.hmos.soundrecorder/phone/MainAbility/StartRecord"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "3034b5d166512c95900c8016fcf7157d9bdc030e8b0c4be8ed048e98b564cc6c",
+        "family": "darkroom-film",
+        "jev": true,
+        "prompt_tokens": 1376,
+        "repairs": 0,
+        "row_sha256": "7b104a600f164ec21aa2a4286439548bb05f273a4ebcb4fec36a5888d3159af5",
+        "split_bucket": 534,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/OpenFlashlight"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "04663fbc465a74058dbf596c43edf3b52acb21a5f20e40cef100c416a7149f98",
+        "family": "basement-blackout-timer",
+        "jev": true,
+        "prompt_tokens": 2252,
+        "repairs": 0,
+        "row_sha256": "463248bca0ddfe1f53a5d0b7a5b697a85c122d8db7c5a8755893a3e8ce7e0a73",
+        "split_bucket": 625,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/OpenFlashlight"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "3a830278a7bda91d51cc9e5013e520bf0575230c11cd0c1bdf5b104d03202cde",
+        "family": "power-cut",
+        "jev": true,
+        "prompt_tokens": 1732,
+        "repairs": 0,
+        "row_sha256": "5df392ee5551354a40af7663227eedfefc055656736927435886c77804c69762",
+        "split_bucket": 491,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/OpenFlashlight"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "4852632b24ee8cf6815025dfa59669ccc637358b6a9f8f172ab09393cbf481f8",
+        "family": "toddler-timeout",
+        "jev": true,
+        "prompt_tokens": 2319,
+        "repairs": 0,
+        "row_sha256": "0ab44dd6bc1438bdde02b6e171c7c3640dd0efa6eedb67a51fd4e5bad97a1c18",
+        "split_bucket": 744,
+        "targets": [
+          "AudioKit.TonePlayer.start"
+        ]
+      },
+      {
+        "answer_tokens": 69,
+        "base_sha256": "b42221f939b3ae782d7d863cecb7a5406cac44bb7589098cfeaf3e9584ccc948",
+        "family": "gratitude-practice",
+        "jev": true,
+        "prompt_tokens": 794,
+        "repairs": 0,
+        "row_sha256": "acd505e6b2ebf37711ea5efa77da962986b72586faac8df88c45035296fdea77",
+        "split_bucket": 326,
+        "targets": [
+          "com.huawei.hmos.notepad/NotepadPhone/InsightIntentAbility/CreateNote"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "4108d4df95fbb4b31410d2ecf3518cf063fe087d1394b5b30457bfe213487a2a",
+        "family": "bedtime-routine-timer",
+        "jev": true,
+        "prompt_tokens": 2355,
+        "repairs": 0,
+        "row_sha256": "94493f2da25444440586175294d4864cffb5d58149227b5a7ba200c8265f3388",
+        "split_bucket": 535,
+        "targets": [
+          "com.huawei.hmos.settings/phone_settings/com.huawei.hmos.settings.MainAbility/JumpScheduledPower"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "e1cf0f9f26e39d87a72066026db73cb11b070ae18d747dc533e5c74dafefaea7",
+        "family": "screen-time-kids-timer",
+        "jev": true,
+        "prompt_tokens": 2270,
+        "repairs": 0,
+        "row_sha256": "c095214f16e6aa072e80b5dd225a1354965ad1c6db1d57b6b868155358f380c7",
+        "split_bucket": 435,
+        "targets": [
+          "com.huawei.hmos.parentcontrol/parentcontrol.phone/DefaultIntentBackgroundUiAbility/CheckSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 42,
+        "base_sha256": "72c32c0af962a56215c5ae9c0fb28b6bd5a3fd288f36f1f515d78640680e1615",
+        "family": "kids-screen-time-timer",
+        "jev": true,
+        "prompt_tokens": 2174,
+        "repairs": 0,
+        "row_sha256": "f5d04c0255db7ca7289cdaca32f643ede2735cbd7f7e59748c185b76c2c6d0ed",
+        "split_bucket": 169,
+        "targets": [
+          "CameraKit.PhotoOutput.capture"
+        ]
+      },
+      {
+        "answer_tokens": 65,
+        "base_sha256": "2e9ac3d185c882aa128ab3b87fbca8c48a3f900f60277d98439d24c860788a35",
+        "family": "skincare-mask",
+        "jev": true,
+        "prompt_tokens": 1432,
+        "repairs": 0,
+        "row_sha256": "f441c01524a4889081093c3e98bdb1d88fa1c80a0cf6a9d75b6755cafe4eb9d2",
+        "split_bucket": 579,
+        "targets": [
+          "com.huawei.hmos.camera/phone/com.huawei.hmos.camera.MainAbility/TakePhoto"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "a90332c7b9579da6e2a97091d670bc88aa2bc921b084eb6deffa7a834b837182",
+        "family": "workout-cooldown",
+        "jev": true,
+        "prompt_tokens": 622,
+        "repairs": 0,
+        "row_sha256": "14cf999c483004e4080fa88490cb93575f6a0264344db813ccd2a6318cbfa66c",
+        "split_bucket": 742,
+        "targets": [
+          "MediaKit.AVPlayer.pause"
+        ]
+      },
+      {
+        "answer_tokens": 57,
+        "base_sha256": "6734df185f6413d9854b46feb5e390b8a8d1cda2b55b543c361746f7b661ba9b",
+        "family": "workout-playlist",
+        "jev": true,
+        "prompt_tokens": 1266,
+        "repairs": 0,
+        "row_sha256": "31448d4f19fbd36bd659a740b624c1abbce5239c2656fe7b343ae64147ab4cce",
+        "split_bucket": 100,
+        "targets": [
+          "com.huawei.hmsapp.music/phone/MainAbility/PlayMusicList"
+        ]
+      },
+      {
+        "answer_tokens": 49,
+        "base_sha256": "5e1c2c733ea62eba00051a1939073ab2030940af39ea186e8ce75fcd756b6a18",
+        "family": "meditation-music",
+        "jev": true,
+        "prompt_tokens": 809,
+        "repairs": 0,
+        "row_sha256": "af28f370969b09cb792b148cc26ee7a6e4cd59bffa7b48a8404be4221d613cfe",
+        "split_bucket": 320,
+        "targets": [
+          "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/PlayMusic"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "9b7c1e26387382279850ca677033ac3dbad9685e4f8a00ffd022044651ae4faa",
+        "family": "nap-wake-timer",
+        "jev": true,
+        "prompt_tokens": 2222,
+        "repairs": 0,
+        "row_sha256": "5906faa1bb2a75d8c4e6ddb9dbba6c16a2d5895e82028fbdcfde9a9c1a6031f3",
+        "split_bucket": 556,
+        "targets": [
+          "MediaKit.AVPlayer.pause"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "f3f4f9c1119b464d9587818893c6a10ef68f40e7b2a814ddcfe99eff98c7587d",
+        "family": "study-sprint-timer",
+        "jev": true,
+        "prompt_tokens": 900,
+        "repairs": 0,
+        "row_sha256": "aa52ca2fcb079502c1354f9953888c7dd6d046b2d72691bc206e87eb3e2c5efd",
+        "split_bucket": 609,
+        "targets": [
+          "MediaKit.AVPlayer.pause"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "53f782e39f05d462dc653a90728f24e84d9e28cce6c99e6ae46dd5b2a3311ffa",
+        "family": "meditation-session-countdown",
+        "jev": true,
+        "prompt_tokens": 1526,
+        "repairs": 0,
+        "row_sha256": "0d9becdbaf1e83cb259fe6549b8d4b9a11790f0176c693ca68d7642a9bfa3568",
+        "split_bucket": 578,
+        "targets": [
+          "MediaKit.AVPlayer.pause"
+        ]
+      },
+      {
+        "answer_tokens": 72,
+        "base_sha256": "56f9f0eb8be1d58005e42b6de1bde15fb663562eabac375f9ccabd3946d6e1d3",
+        "family": "family-calls-timer",
+        "jev": true,
+        "prompt_tokens": 1991,
+        "repairs": 0,
+        "row_sha256": "36edafd116570abb03576a49d9272c995105ffeed93dd3645678f23d040af9fd",
+        "split_bucket": 483,
+        "targets": [
+          "com.huawei.hmos.notepad/NotepadPhone/InsightIntentAbility/CreateNote"
+        ]
+      },
+      {
+        "answer_tokens": 72,
+        "base_sha256": "04527e1ede2730a2162b00d5586d7a27da428d1b2d809c8ad55c9046975ecc75",
+        "family": "plant-watering-timer",
+        "jev": true,
+        "prompt_tokens": 1727,
+        "repairs": 0,
+        "row_sha256": "c6cc2e0a9065b7307220cc47b63c7f3a9e335a7d86a3ee48ed0ecbcf278027ef",
+        "split_bucket": 708,
+        "targets": [
+          "com.huawei.hmos.notepad/NotepadPhone/InsightIntentAbility/CreateNote"
+        ]
+      },
+      {
+        "answer_tokens": 43,
+        "base_sha256": "d0662f471922d4a4e87a1a1879099a10c2266c665da106387caf04d24378c5db",
+        "family": "bedtime-wind-down",
+        "jev": true,
+        "prompt_tokens": 2453,
+        "repairs": 0,
+        "row_sha256": "bed8ad6a35a0ff06b3c6db042bacd3e4a08f4d94c1c498d4032aabddefe8022d",
+        "split_bucket": 754,
+        "targets": [
+          "BasicServicesKit.brightness.setValue"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "c879c7968ddf7c80f6560015ed6d4a648b8a4d5afe2ffc405ef56090c57e85df",
+        "family": "reading-session",
+        "jev": true,
+        "prompt_tokens": 1913,
+        "repairs": 0,
+        "row_sha256": "798fdd42743c5d7a193c4568c2d9fb55a426ed6f6bd50c6a756f6d344dfe7c18",
+        "split_bucket": 224,
+        "targets": [
+          "BasicServicesKit.brightness.setValue"
+        ]
+      },
+      {
+        "answer_tokens": 43,
+        "base_sha256": "7ee2f8ce07f5bd3ba03f856b33e434c140644eb45dda678e6a9ff44adcc8b600",
+        "family": "night-check",
+        "jev": true,
+        "prompt_tokens": 2315,
+        "repairs": 0,
+        "row_sha256": "dffe8f4347936cc9802fec65f8a9accb9739a89446bd776ff40eb3638f1d861f",
+        "split_bucket": 584,
+        "targets": [
+          "BasicServicesKit.brightness.setValue"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "86307e3f6d2a45c58c83b85b4e5b858b0c5cd4815a0c473470634f2f0649faa0",
+        "family": "quiet-reading",
+        "jev": true,
+        "prompt_tokens": 2219,
+        "repairs": 0,
+        "row_sha256": "1779a6e932b8a2cd51faf111539d368a263d010ec0dc65618aa12d1c15bbede1",
+        "split_bucket": 368,
+        "targets": [
+          "AudioKit.AudioManager.setVolume"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "df9a024f179055925507bcbc89fd32a5ff6ad320510579ba052fe695ba9b73ed",
+        "family": "office-focus",
+        "jev": true,
+        "prompt_tokens": 1984,
+        "repairs": 0,
+        "row_sha256": "2be62a024d204ef20c567f4cb61d6102697bfaac508b25827526d01b0b11358a",
+        "split_bucket": 608,
+        "targets": [
+          "AudioKit.AudioManager.setRingerMode"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "59a6473ca66c33c9e565ff8a5fb112f35edb3b9dde548b4fd4d48267fe6c18d7",
+        "family": "toddler-nap-timer",
+        "jev": true,
+        "prompt_tokens": 2275,
+        "repairs": 0,
+        "row_sha256": "d1c295a41f819eede44acdeb0ad50aaecab0743c21eb7d101fe5101705c1bc6e",
+        "split_bucket": 454,
+        "targets": [
+          "AudioKit.AudioManager.setRingerMode"
+        ]
+      },
+      {
+        "answer_tokens": 37,
+        "base_sha256": "90a3c460d39515acd76f4b2c640ce2e5c36adcdbf7df185377c28d8664b01f83",
+        "family": "bedtime-scrolling",
+        "jev": true,
+        "prompt_tokens": 2349,
+        "repairs": 0,
+        "row_sha256": "8a221e3816a9a69837ecd726c110b548413fd71b895d9e8419d78e7909b086ce",
+        "split_bucket": 90,
+        "targets": [
+          "ConnectivityKit.wifiManager.disableWifi"
+        ]
+      },
+      {
+        "answer_tokens": 37,
+        "base_sha256": "35012d9657faece0225017ccf5e80738ee697e27fbfe64c440299f155894d42b",
+        "family": "focus-work-block-timer",
+        "jev": true,
+        "prompt_tokens": 2329,
+        "repairs": 0,
+        "row_sha256": "836214fd3352f47fa19bfe41a0d545b7db0efc26c048ec42204c908400901a53",
+        "split_bucket": 604,
+        "targets": [
+          "ConnectivityKit.wifiManager.disableWifi"
+        ]
+      },
+      {
+        "answer_tokens": 50,
+        "base_sha256": "d03c5bbd66a8e6e10e0f226923a9c7c91e90f774a1f05894123d361fa1900c72",
+        "family": "meditation-session-countdown-timer",
+        "jev": true,
+        "prompt_tokens": 2264,
+        "repairs": 0,
+        "row_sha256": "8425ba478bfa65bdb190e9528b6c529b93fcf885449c47d591551f059529b05a",
+        "split_bucket": 442,
+        "targets": [
+          "AudioKit.AudioManager.setVolume"
+        ]
+      },
+      {
+        "answer_tokens": 37,
+        "base_sha256": "52d68ccc15b438a6820e678649a35a11b32e0df9dae0a906cec9e00868cea65d",
+        "family": "data-saving-download",
+        "jev": true,
+        "prompt_tokens": 2229,
+        "repairs": 0,
+        "row_sha256": "374e0b8d6646f1a8e94aaed0da83dd9c5add9033c476ad4e403197311469a116",
+        "split_bucket": 18,
+        "targets": [
+          "ConnectivityKit.wifiManager.disableWifi"
+        ]
+      },
+      {
+        "answer_tokens": 47,
+        "base_sha256": "cb342504d9493c94ad12fcee59491aeace5a4554404f772839c1de9bfb6124ed",
+        "family": "reading-aloud",
+        "jev": true,
+        "prompt_tokens": 2403,
+        "repairs": 0,
+        "row_sha256": "bc3bd4f07242b4ec626481ed349e056aebb6418eab96e65e4f5c88e3f6fb2197",
+        "split_bucket": 779,
+        "targets": [
+          "com.huawei.hmsapp.books/HwBooks/MainAbility/PlayAudio"
+        ]
+      },
+      {
+        "answer_tokens": 47,
+        "base_sha256": "86477a79643bfff27493db32769d4afb92285079630cb9079936015d29ba92ee",
+        "family": "bedtime-stories-countdown",
+        "jev": true,
+        "prompt_tokens": 2227,
+        "repairs": 0,
+        "row_sha256": "2efe64d3cc309cf4f38c3f9193e6b809d4ff3c9eb8e0af9eca8ac9cb1afc1580",
+        "split_bucket": 43,
+        "targets": [
+          "com.huawei.hmos.screenreader/entry/MainAbility/RestoreScreenReading"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "e436b5d9999ff72a885110ac549e17a6c8793f09112d5bce6b1c6b937fe71879",
+        "family": "bedtime-story-pick",
+        "jev": true,
+        "prompt_tokens": 2188,
+        "repairs": 0,
+        "row_sha256": "682759197665d2bb97186efd25e737d0e6d776326e05d5bd66d787cf2d00e22a",
+        "split_bucket": 172,
+        "targets": [
+          "com.huawei.hmos.photos/phone_photos/com.huawei.hmos.photos.MainAbility/JumpAlbum"
+        ]
+      },
+      {
+        "answer_tokens": 49,
+        "base_sha256": "fe26a5f6477d6245f22561fe7e9973305cff197e79bef4de493c8b15269fc5c2",
+        "family": "family-photo-dinner",
+        "jev": true,
+        "prompt_tokens": 430,
+        "repairs": 0,
+        "row_sha256": "08b1f11ab05533733c269ff6e37f14b1bf8ce316854e6767beea47c815bb420b",
+        "split_bucket": 698,
+        "targets": [
+          "com.huawei.hmos.photos/phone_photos/com.huawei.hmos.photos.MainAbility/LoadingPage"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "9c00bd34deca85d822cb4f2300dfd9b6bc99fe64aceda49d7507ebb30ae127d8",
+        "family": "paint-color-choice",
+        "jev": true,
+        "prompt_tokens": 1291,
+        "repairs": 0,
+        "row_sha256": "f367135857b2e33282e6a3b6bbc1c93bf61f028466bd556d40be048617ba05ed",
+        "split_bucket": 271,
+        "targets": [
+          "com.huawei.hmos.photos/phone_photos/com.huawei.hmos.photos.MainAbility/JumpAlbum"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "4ca98b45952d4461b00caaa46b16a7e84df84ba937629622c9c1d69e3a532ef1",
+        "family": "hospital-intake-interview",
+        "jev": true,
+        "prompt_tokens": 961,
+        "repairs": 0,
+        "row_sha256": "e62a349d0f71d6295a7b40dffc3be2304362d0582e4cc89208eaed905b8ee654",
+        "split_bucket": 391,
+        "targets": [
+          "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/OpenFaceToFaceTranslation"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "b2512f4e232315b26886585e08b20ddce054100775a2f6757bef164601618c87",
+        "family": "parent-teacher-meeting-timer",
+        "jev": true,
+        "prompt_tokens": 2119,
+        "repairs": 0,
+        "row_sha256": "29b92818bdb07685b75399e0e6a38ef0d1112c3852686ae66f17c0e9effea20c",
+        "split_bucket": 704,
+        "targets": [
+          "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/OpenFaceToFaceTranslation"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "c0ce76ebc2dd41700c46150051d91df2c91f39c8fbdb5dbf40266a3a89ec372a",
+        "family": "border-crossing-paperwork",
+        "jev": true,
+        "prompt_tokens": 720,
+        "repairs": 0,
+        "row_sha256": "1de1904ac28039fc050857d1bf3eaf0d0fa510e1c592c460cb3bd5f079b2b415",
+        "split_bucket": 725,
+        "targets": [
+          "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/OpenFaceToFaceTranslation"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "46248a9db41ded9b3946c9854702eca7574b30e1897d4a7a8bd361c729e05b43",
+        "family": "tour-group-market-timer",
+        "jev": true,
+        "prompt_tokens": 1257,
+        "repairs": 0,
+        "row_sha256": "d4ac240fb427e946c76d4c2c1d7dc1ed944d3ff0cbc4eb7f7d04a96abbb221e6",
+        "split_bucket": 325,
+        "targets": [
+          "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/OpenImmersiveTranslation"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "3bb6f15b0cc987e37f5b11f692b13fd1d386bc65f03b7edc6186b3590b11483e",
+        "family": "nursery-monitor-countdown",
+        "jev": true,
+        "prompt_tokens": 2323,
+        "repairs": 0,
+        "row_sha256": "d0d77585558ac86ddbc6789d9c36dc6ed19380b6665692448e1ac23d7f0a1b5d",
+        "split_bucket": 766,
+        "targets": [
+          "MediaKit.AVRecorder.start"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "25ec136bc2ff7341d43cd40f0fc689a71b5202d1e2f100ac691d5083524b3996",
+        "family": "pet-sounds-countdown",
+        "jev": true,
+        "prompt_tokens": 2341,
+        "repairs": 0,
+        "row_sha256": "ef68533e707c09c7b668ebeaad19bfda6b40775738e6b1a11a8730cf53ce63a1",
+        "split_bucket": 526,
+        "targets": [
+          "MediaKit.AVRecorder.start"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "7558e194d556b89f35d16605f207fd92f46285a27527b22f0f9f11be8edb07b0",
+        "family": "overnight-charging-timer",
+        "jev": true,
+        "prompt_tokens": 1550,
+        "repairs": 0,
+        "row_sha256": "e8ea7cb60b6f849a5623066a0435daf329f242be9f3750b7f8316ca76df9debf",
+        "split_bucket": 495,
+        "targets": [
+          "com.huawei.batterycare/batterycare/BatteryCareUIAbility/ExtendBatteryLife"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "054d044e54302897d7b8a31b8c37145fd5690c416e04d62479668058212069a4",
+        "family": "sleep-talking",
+        "jev": true,
+        "prompt_tokens": 2101,
+        "repairs": 0,
+        "row_sha256": "326e61e395ea13ce0b3ba4cdf56b29c6eb961aeb061b3f11bd31bce2401794e8",
+        "split_bucket": 109,
+        "targets": [
+          "MediaKit.AVRecorder.start"
+        ]
+      },
+      {
+        "answer_tokens": 47,
+        "base_sha256": "01da33e03822cd304066f01156d183da099482bb5030f75dbd51a96262d44f2b",
+        "family": "doorstep-audio",
+        "jev": true,
+        "prompt_tokens": 2132,
+        "repairs": 0,
+        "row_sha256": "3ff310b19f7b7f0e40739ce8ff8b47ce10b9752e75b7828a6f98e16b21e670cd",
+        "split_bucket": 350,
+        "targets": [
+          "com.huawei.hmos.soundrecorder/phone/MainAbility/StartRecord"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "25b86588d729961f68be9fb5cc2b5ef8b057f8cf21e0a7065416f0221859c8a0",
+        "family": "workout-rest",
+        "jev": true,
+        "prompt_tokens": 2338,
+        "repairs": 0,
+        "row_sha256": "848c154db651da1bca88200f741edb0137dffc5be79edb37c38a0da376f3e852",
+        "split_bucket": 371,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/LockScreenOrientation"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "71296e74eae02f27c4ce561f1adc25a5b4aa0c5db6bc52d7713ddfa59db04aae",
+        "family": "chess-blitz",
+        "jev": true,
+        "prompt_tokens": 1938,
+        "repairs": 0,
+        "row_sha256": "a32db0abddbc7e1301cc68bc9cdb44f5250b930c15e204d1925179476fec7148",
+        "split_bucket": 436,
+        "targets": [
+          "AudioKit.TonePlayer.start"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "25e8604fe15d49236cf840874472449526cf376d5df2f7e914d2ddbdcebeb75d",
+        "family": "camera-exposure-timer",
+        "jev": true,
+        "prompt_tokens": 1835,
+        "repairs": 0,
+        "row_sha256": "be013cb8b91069edf75400b04f500f0884370687d882038d917e61aac08f5898",
+        "split_bucket": 315,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 42,
+        "base_sha256": "ddef60c23db05f573851ff3496f08a711172f6681848f1f164bbf809bfbe57df",
+        "family": "sourdough-rising",
+        "jev": true,
+        "prompt_tokens": 1784,
+        "repairs": 0,
+        "row_sha256": "315e6528c30762409c05e568c793f171cce5d4257a98c8e3063cfb887bf25b90",
+        "split_bucket": 568,
+        "targets": [
+          "CameraKit.PhotoOutput.capture"
+        ]
+      },
+      {
+        "answer_tokens": 49,
+        "base_sha256": "d283b7845f31f7a5259000f9513a44f1ccdfbb009e666b95725970bdb1134430",
+        "family": "router-reboot-test",
+        "jev": true,
+        "prompt_tokens": 2093,
+        "repairs": 0,
+        "row_sha256": "1419821826a3dbcbc62bee303b583488f2d203d36be785fae7984c966b74bbbb",
+        "split_bucket": 0,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 42,
+        "base_sha256": "25ce4e494d09133de37d8ec0b5c00f4e0461c9d1c0081dd6cd0dfefcd7942e0f",
+        "family": "chess-practice",
+        "jev": true,
+        "prompt_tokens": 714,
+        "repairs": 0,
+        "row_sha256": "e468488c095fff03c9b83d7e5fef09983e1a053bdba219579e1dacc7320ecd7a",
+        "split_bucket": 673,
+        "targets": [
+          "CameraKit.PhotoOutput.capture"
+        ]
+      },
+      {
+        "answer_tokens": 42,
+        "base_sha256": "0bdef47d95aa6862cf474db436558b03c477be63c15319e65ec8ea4142489c60",
+        "family": "aquarium-algae",
+        "jev": true,
+        "prompt_tokens": 948,
+        "repairs": 0,
+        "row_sha256": "a5f6485d155203e8ae0ddc348f5b447da32ead7ffdc2c8b0a35142f639706e22",
+        "split_bucket": 204,
+        "targets": [
+          "CameraKit.PhotoOutput.capture"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "bf50927c8a427ce1fd512b7fc11587bc503807c0c78c9f7b3296c7ecfb38bbf1",
+        "family": "lasagna-baking",
+        "jev": true,
+        "prompt_tokens": 1497,
+        "repairs": 0,
+        "row_sha256": "feb9cb9e715f5a9f1a923f477041a68353c6a5b3511d97dec77c19c0cfc3150f",
+        "split_bucket": 633,
+        "targets": [
+          "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterSettingPage"
+        ]
+      },
+      {
+        "answer_tokens": 42,
+        "base_sha256": "1957a1a5dfa11d2a5376c08926db476f678cd4e657f2b672d32de49621be94b3",
+        "family": "swelling-monitoring",
+        "jev": true,
+        "prompt_tokens": 1749,
+        "repairs": 0,
+        "row_sha256": "91ae3ba7724e38cf1952daaf99d9eb8214b9c006c1aa15a7dc9215991ff3f80c",
+        "split_bucket": 224,
+        "targets": [
+          "CameraKit.PhotoOutput.capture"
+        ]
+      },
+      {
+        "answer_tokens": 49,
+        "base_sha256": "dd16d6534b3806c644a2ad12c863108c466826f6d5bbf5e2164096f3851e9203",
+        "family": "live-podcast",
+        "jev": true,
+        "prompt_tokens": 527,
+        "repairs": 0,
+        "row_sha256": "709cf271146c4c85fbd5e2ca08761def9c60e2e01675756449dd9e10d429cf7e",
+        "split_bucket": 66,
+        "targets": [
+          "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/PlayMusic"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "1c6a3f8b821f4a56cfef503f41a12186b22993796d6982149b48636de0ec81d1",
+        "family": "bedtime-music",
+        "jev": true,
+        "prompt_tokens": 2403,
+        "repairs": 0,
+        "row_sha256": "212661e132eafacaa7ce1c3341ad90e60bf56082110da7663f19592ebada5439",
+        "split_bucket": 89,
+        "targets": [
+          "MediaKit.AVPlayer.pause"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "4b714796ec39ef6fe75df7091e0e6c3cda9e72e633d3badf74a16a3d98c13d8e",
+        "family": "physio-stretch",
+        "jev": true,
+        "prompt_tokens": 2168,
+        "repairs": 0,
+        "row_sha256": "304cf4e17a1248e669b50ad139770e7aafa1aed2933d0e92740d61710c8bad9f",
+        "split_bucket": 465,
+        "targets": [
+          "MediaKit.AVPlayer.pause"
+        ]
+      },
+      {
+        "answer_tokens": 35,
+        "base_sha256": "7299819cbbe40669b6709fe42db4152ea19efa6b5439c88c71ae7eca7ec4c0ae",
+        "family": "dj-practice-set",
+        "jev": true,
+        "prompt_tokens": 1761,
+        "repairs": 0,
+        "row_sha256": "972939a3fbf250ec3a187e7547a0385e8aebe2c0c1d474d123bae8dfbc7ec52b",
+        "split_bucket": 718,
+        "targets": [
+          "MediaKit.AVPlayer.pause"
+        ]
+      },
+      {
+        "answer_tokens": 42,
+        "base_sha256": "ac2e7d933dd4a53211bc3a8b2dd8dcf6d934f88510bc09a51b92c1b354471c5e",
+        "family": "rental-car-return",
+        "jev": true,
+        "prompt_tokens": 1791,
+        "repairs": 0,
+        "row_sha256": "c136372b78b3a86e0443a0da5100cbc8d3a0d92c62bc34091999aa14818de0f5",
+        "split_bucket": 177,
+        "targets": [
+          "com.amap.hmapp/entry/EntryAbility/StartNavigate"
+        ]
+      },
+      {
+        "answer_tokens": 63,
+        "base_sha256": "bf7a78df671be1d855fb7acef455b6347817c133ac9ecea0316af1cd6a7903a7",
+        "family": "client-office-travel",
+        "jev": true,
+        "prompt_tokens": 1771,
+        "repairs": 0,
+        "row_sha256": "edfe1b19a765f97c6f2b68c6cb39addddeb75ddcc9c74bf72acf68d516fbb2a8",
+        "split_bucket": 60,
+        "targets": [
+          "com.huawei.hmos.maps.app/entry/EntryAbility/StartNavigate"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "01f80f07a6c4a7031e09166e60ebe9371247fc1f34ea31efa8281910e5a32c75",
+        "family": "waking-stretch",
+        "jev": true,
+        "prompt_tokens": 1750,
+        "repairs": 0,
+        "row_sha256": "d447f1644cbb600703eff42ba0a9805e76b61780951c665af90581f6395ca0ed",
+        "split_bucket": 688,
+        "targets": [
+          "BasicServicesKit.brightness.setValue"
+        ]
+      },
+      {
+        "answer_tokens": 43,
+        "base_sha256": "3db953f79557bdeb30d4b6e7f9527e02eb91fe0b418b0db986feaca881a59649",
+        "family": "lights-out-camping-countdown",
+        "jev": true,
+        "prompt_tokens": 2299,
+        "repairs": 0,
+        "row_sha256": "cd22246855000a36501f8285e06d85ca4239d6d00a5bfed8e9f27755a907c2bd",
+        "split_bucket": 489,
+        "targets": [
+          "BasicServicesKit.brightness.setValue"
+        ]
+      },
+      {
+        "answer_tokens": 44,
+        "base_sha256": "0ea436908e813dcce53c65943b0566ac7036a266a5ae53e125c9bd05d2adb44a",
+        "family": "study-break-glare",
+        "jev": true,
+        "prompt_tokens": 1666,
+        "repairs": 0,
+        "row_sha256": "ad81f451ad7306a538d0be99bd6af77ebdc8e0ede7dcee18c42c0d7b7d6343ec",
+        "split_bucket": 695,
+        "targets": [
+          "BasicServicesKit.brightness.setValue"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "2179497b9d1e1b2d37f678c31719abef6aa04e8607f65e186f99640f1c1e5aaa",
+        "family": "school-pickup-timer",
+        "jev": true,
+        "prompt_tokens": 2270,
+        "repairs": 0,
+        "row_sha256": "09cb9dd70130e9d9028effa06d365c34ac34ce4ede74565d9c7e4b9cd4253b59",
+        "split_bucket": 9,
+        "targets": [
+          "AudioKit.AudioManager.setVolume"
+        ]
+      },
+      {
+        "answer_tokens": 37,
+        "base_sha256": "96da6761d848207fcf8b6826e92b60085b3ca3749fafe2663cd77e0a900f409f",
+        "family": "flight-entertainment",
+        "jev": true,
+        "prompt_tokens": 2217,
+        "repairs": 0,
+        "row_sha256": "4ea60c7668cb42a5473c4cab789bf83018ed70e4bc6501150d953bcc5fe89f35",
+        "split_bucket": 651,
+        "targets": [
+          "ConnectivityKit.wifiManager.disableWifi"
+        ]
+      },
+      {
+        "answer_tokens": 53,
+        "base_sha256": "a65ff18828e12763e8023eb2a231f47b405897d8c773e715ac8f45bb412af6fc",
+        "family": "evening-household",
+        "jev": true,
+        "prompt_tokens": 2258,
+        "repairs": 0,
+        "row_sha256": "61b6c830cd24ae9abc661215918e258d69aa1d914a72163448e86077279197a1",
+        "split_bucket": 634,
+        "targets": [
+          "AudioKit.AudioManager.setVolume"
+        ]
+      },
+      {
+        "answer_tokens": 50,
+        "base_sha256": "0aee7b36835b44d2186d19f6f56362f313e094d5640f691c7f990ecb29d8f574",
+        "family": "night-shift",
+        "jev": true,
+        "prompt_tokens": 2161,
+        "repairs": 0,
+        "row_sha256": "c16783bd7e16d0d5aa1f907a886a8aa5c043615c2f09df6f678abd817b75c14e",
+        "split_bucket": 452,
+        "targets": [
+          "AudioKit.AudioManager.setVolume"
+        ]
+      },
+      {
+        "answer_tokens": 36,
+        "base_sha256": "eb9b9251a286f266bf37687e64853322c8cf3840f9f263f80c2d3345e3d22029",
+        "family": "cleaning-session-timer",
+        "jev": true,
+        "prompt_tokens": 1975,
+        "repairs": 0,
+        "row_sha256": "165c40a1076b49c82d53b2acedb5428f6d067e933e52d36746242a75452937c7",
+        "split_bucket": 708,
+        "targets": [
+          "ConnectivityKit.wifiManager.disconnect"
+        ]
+      },
+      {
+        "answer_tokens": 37,
+        "base_sha256": "d457f3516a5ba14d86c161632ce12e7c29bf77474e462a89f3c9de3c90d90ee7",
+        "family": "photo-backup-timer",
+        "jev": true,
+        "prompt_tokens": 2160,
+        "repairs": 0,
+        "row_sha256": "3909ceb396d00799ec9187f5381efa6557afb751715dc97c9aba4115ade41210",
+        "split_bucket": 529,
+        "targets": [
+          "ConnectivityKit.wifiManager.disableWifi"
+        ]
+      },
+      {
+        "answer_tokens": 36,
+        "base_sha256": "f10b4e3b20c54c8db341a4e5ff0854a9989eb7006f14763bbcdbe416c52e4562",
+        "family": "cafe-hotspot",
+        "jev": true,
+        "prompt_tokens": 2261,
+        "repairs": 0,
+        "row_sha256": "bf428ff89e0ffbfabf4f54a33ad13182ddf1af717a6d99ecb547d469572713fd",
+        "split_bucket": 83,
+        "targets": [
+          "ConnectivityKit.wifiManager.disconnect"
+        ]
+      },
+      {
+        "answer_tokens": 52,
+        "base_sha256": "f02fc1b34ae3819d9c3febbbbc34a219e75fafaeb5a6cbcd241dc8053193d569",
+        "family": "popup-gallery-opening",
+        "jev": true,
+        "prompt_tokens": 852,
+        "repairs": 0,
+        "row_sha256": "db2fdab24ae95884aeb25736506f4cb09d1c7c75c81e9e2e20eb75124aa95385",
+        "split_bucket": 63,
+        "targets": [
+          "com.huawei.hmos.photos/phone_photos/com.huawei.hmos.photos.MainAbility/LoadingPage"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "6bff2510634cca8f493c503a758bf652802349551f10e42d16077df3b49b3d49",
+        "family": "market-stall-browsing",
+        "jev": true,
+        "prompt_tokens": 2224,
+        "repairs": 0,
+        "row_sha256": "bfa763a3ef3531a51d70c3ab4d112bce1869b4fc01aa40d560c94aa98709cfb3",
+        "split_bucket": 359,
+        "targets": [
+          "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/OpenImmersiveTranslation"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "225485ee828b05884a6412bd3a47d54a9f80422f593f3dd8bc41560a8c9da3ee",
+        "family": "foodbank-volunteer-handover",
+        "jev": true,
+        "prompt_tokens": 2311,
+        "repairs": 0,
+        "row_sha256": "8fe3296aed7b74f9979c6f0dfce6031da063e5641a78a39d08ad7650a66346e0",
+        "split_bucket": 145,
+        "targets": [
+          "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/OpenFaceToFaceTranslation"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "660ee5656575f5a2a8e41a672df818cca987af770f19f42d2a13d849be10a306",
+        "family": "cafe-tourist-chat",
+        "jev": true,
+        "prompt_tokens": 627,
+        "repairs": 0,
+        "row_sha256": "6064b3e0faea26e34bfa81ce02c871e7bbaa389a9ab470818cdbf9f3e02b8fa0",
+        "split_bucket": 742,
+        "targets": [
+          "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/OpenFaceToFaceTranslation"
+        ]
+      },
+      {
+        "answer_tokens": 51,
+        "base_sha256": "4c502a07c06a10d142223fdaa6ea7b646e108731d170dfc391d06d7b03943e23",
+        "family": "ward-patient-visit",
+        "jev": true,
+        "prompt_tokens": 682,
+        "repairs": 0,
+        "row_sha256": "46603fec88b02436e0c71e7b788115ef250d65138e0f5857cae19cada4ef087d",
+        "split_bucket": 453,
+        "targets": [
+          "com.huawei.hmos.vassistant/entry/VoiceIntentUiAbility/OpenFaceToFaceTranslation"
+        ]
+      }
+    ],
+    "verification": "composed again at every build and driven to zero by the behaviour fixture: the call must appear there, and must vanish when the body is the hole's own default"
+  },
   "input_sha256": {
     "data/v3/eval/language.jsonl.gz": "4d3a0aabcb4a3be5b9617f31956d40a13bf2b769beb060472773466de77b7413",
     "data/v3/eval/phone.jsonl.gz": "b6b2cb2ca9929cecb67ea1160a6c6af1d0674bc96aa39e5026456f30c50e15c7",
@@ -18,8 +1951,10 @@
     "data/v3/request-index.json": "5f88fc5813edb6e87e3161e531bebb6261b9a19d31137afad86e2e48822b212b",
     "data/v3/splits.json": "4e41dd4868137e139bcc306d468b963e0e2a43541b2bab3e6409ee987c894d48",
     "data/v3/stats.json": "b3e92a4d81dfe795de1461a9900c0515c1e72467d35f8b510d2e4e6e6fdea064",
-    "eval/one-shot-behavior.js": "5a966af84db5d70f51f3a30be15fa933d3a4336a3751fc60ee64b88cc394b5fc",
+    "eval/one-shot-behavior.js": "4e0a1f56bcfde8baa5b38d2f7341021df0d3b2cef287e68cd8883ed10e74ccc4",
     "review/answer-fixes.jsonl": "6b3e3776fea05a865f10dd9769cd4e29a15b11bbccea31cb8f04d04dceca4118",
+    "review/whenfinished-holes.jsonl": "3abc82518ae641cc0b93fc80f38983e78e33efbbd548f01a729c1a4337d592f0",
+    "tools/v4-holes.js": "6bbc7bc16afcdcbb522f3f50cb49074f68150701174a373086b7ed08ed681402",
     "tools/v4-synthetic.js": "88b337aa4e7780b5d797f7ae8e408e9cd6cc2d9e7f84d9da8afcb04bff571ea8",
     "tools/with-section.js": "731fab8511e38079d48e0d296f89aff8dd70406c13b6812f57f831a015aaa65d",
     "train/prepare.py": "62b7971c76ab4fdbd16188eb73578c9cdac54bdf4991be44e7e3f547e6cb6d87",
@@ -29,11 +1964,11 @@
     "eval/language.jsonl.gz": "4d3a0aabcb4a3be5b9617f31956d40a13bf2b769beb060472773466de77b7413",
     "eval/phone.jsonl.gz": "b6b2cb2ca9929cecb67ea1160a6c6af1d0674bc96aa39e5026456f30c50e15c7",
     "language/test.jsonl.gz": "c70723fa832b56038486dc02a3df152513464aeb4299fac66a3c431fb1104699",
-    "language/train.jsonl.gz": "ad05ebccd372f486e0855debb2f0ac517efce04d99d131fdab57ea2b9a27a3a8",
+    "language/train.jsonl.gz": "6ea6e0f80d4fcf40d7b87854d8e38cbd187c5b87bf6ad68ef59e0d9aee0d2673",
     "language/validation.jsonl.gz": "bcc527c6f41e89a5880d9e21d5c7b40daea189196f697c72974e4fbd25c0b018",
     "request-index.json": "5f88fc5813edb6e87e3161e531bebb6261b9a19d31137afad86e2e48822b212b",
-    "splits.json": "16f22ba99084cc0c776133b9f1686aa41f3a365bdf5d7d6fd1dbc4102e42fb2f",
-    "stats.json": "71db58fa152296523d88f235e3a6b8cc3c60914df0d0810bc3d9bf9d3b96d363"
+    "splits.json": "b6b6f46bef13600c794c25c05bfb45707e8493047d4fe13ee04a444a0c174921",
+    "stats.json": "5029fe4f931f502f930c56283fbdaa1b07a9e0b0a3662c88e86dd10d94b57a09"
   },
   "policy": {
     "context": "No credible clean preimage for confirmed contaminated rows; exclude, do not rewrite prompts.",
@@ -41,10 +1976,158 @@
     "rare_support_floor": 10,
     "refusal": "Keep the last existing tag per need; no new verdict.",
     "split_additions": {
+      "aquarium-algae": "train",
+      "auction-timer": "train",
+      "basement-blackout-timer": "train",
+      "bed-cooling": "train",
+      "bedtime-music": "train",
+      "bedtime-routine-timer": "train",
+      "bedtime-scrolling": "train",
+      "bedtime-stories-countdown": "train",
+      "bedtime-story-pick": "train",
+      "bedtime-wind-down": "train",
+      "block-building": "train",
+      "boiled-egg": "train",
+      "border-crossing-paperwork": "train",
+      "bread-proofing-timer": "train",
+      "break-timer": "train",
+      "breath-break": "train",
+      "breathing-exercise": "train",
+      "cafe-hotspot": "train",
+      "cafe-tourist-chat": "train",
+      "cake-cooling-timer": "train",
+      "camera-exposure-timer": "train",
+      "chain-degreasing": "train",
+      "chakra-message": "train",
+      "chess-blitz": "train",
+      "chess-practice": "train",
+      "cleaning-session-timer": "train",
+      "client-office-travel": "train",
+      "cold-brew": "train",
+      "cold-shower-timer": "train",
+      "core-plank": "train",
       "cyanotype-strip": "train",
+      "darkroom-film": "train",
+      "darkroom-safelight": "train",
+      "data-saving-download": "train",
+      "dead-hang": "train",
+      "deep-breathing-timer": "train",
+      "dj-practice-set": "train",
+      "dnd-study-countdown": "train",
+      "doorstep-audio": "train",
+      "evening-household": "train",
+      "exam-prep": "train",
+      "exposure-test": "train",
+      "family-calls-timer": "train",
+      "family-photo-dinner": "train",
+      "film-loading-timer": "train",
+      "film-wash": "train",
+      "fixer-timing": "train",
+      "flight-entertainment": "train",
+      "foam-rolling": "train",
+      "focus-settings": "train",
+      "focus-sprint": "train",
+      "focus-work-block-timer": "train",
+      "foodbank-volunteer-handover": "train",
+      "freeze-dance": "train",
+      "french-press": "train",
+      "fridge-defrost": "train",
+      "garlic-bread": "train",
+      "gratitude-practice": "train",
+      "green-tea": "train",
+      "grow-light": "train",
+      "herbal-tea": "train",
+      "hiit-finisher": "train",
+      "hospital-intake-interview": "train",
+      "instrument-tuning-countdown": "train",
+      "kids-screen-time-timer": "train",
+      "lasagna-baking": "train",
       "letterpress-lockup": "train",
+      "lift-rest": "train",
+      "lights-out-camping-countdown": "train",
+      "live-podcast": "train",
+      "market-stall-browsing": "train",
+      "meat-resting": "train",
+      "meditation-message": "train",
+      "meditation-music": "train",
+      "meditation-session-countdown": "train",
+      "meditation-session-countdown-timer": "train",
+      "melody-capture": "train",
+      "milk-steaming": "train",
+      "mindful-break": "train",
+      "mindfulness-pause": "train",
+      "mulching-beds": "train",
+      "musical-chairs-timer": "train",
+      "nap-wake-timer": "train",
+      "night-check": "train",
+      "night-shift": "train",
+      "nursery-monitor-countdown": "train",
+      "office-focus": "train",
+      "oven-preheat-timer": "train",
+      "overnight-charging-timer": "train",
+      "paint-check-countdown": "train",
+      "paint-color-choice": "train",
+      "parent-teacher-meeting-timer": "train",
+      "pet-sounds-countdown": "train",
+      "photo-backup-timer": "train",
+      "physio-stretch": "train",
+      "piece-cleanup-timer": "train",
+      "plant-acclimation": "train",
+      "plant-watering-timer": "train",
+      "poem-recite-timer": "train",
+      "popup-gallery-opening": "train",
+      "pour-over-timer": "train",
+      "power-cut": "train",
+      "print-exposure": "train",
+      "print-finishing": "train",
+      "quiet-reading": "train",
+      "reading-aloud": "train",
+      "reading-focus": "train",
+      "reading-game": "train",
+      "reading-session": "train",
+      "rental-car-return": "train",
+      "resin-cure-timer": "train",
+      "rice-cooking": "train",
+      "roast-resting": "train",
+      "rooibos-tea": "train",
+      "router-reboot-test": "train",
+      "rust-soaking": "train",
+      "school-pickup-timer": "train",
+      "scoring-timer-timer": "train",
+      "screen-time-kids-timer": "train",
+      "setup-timer": "train",
       "shadow-puppet-cues": "train",
-      "stained-glass-cutlist": "train"
+      "sight-reading-timer": "train",
+      "skincare-mask": "train",
+      "sleep-talking": "train",
+      "soil-moisture-check": "train",
+      "solder-cooling": "train",
+      "solder-heat-timer": "train",
+      "sourdough-rising": "train",
+      "sprinkler-zones": "train",
+      "squat-hold": "train",
+      "stained-glass-cutlist": "train",
+      "steak-resting-timer": "train",
+      "stock-reducing": "train",
+      "study-break-glare": "train",
+      "study-sprint-timer": "train",
+      "swelling-monitoring": "train",
+      "tea-steeping": "train",
+      "toddler-nap-timer": "train",
+      "toddler-timeout": "train",
+      "tour-group-market-timer": "train",
+      "trash-pickup": "train",
+      "treasure-hunt": "train",
+      "varnish-drying-countdown": "train",
+      "vocab-drill": "train",
+      "waking-stretch": "train",
+      "ward-patient-visit": "train",
+      "watering-beds": "train",
+      "workout-cooldown": "train",
+      "workout-playlist": "train",
+      "workout-rest": "train",
+      "yeast-rising": "train",
+      "zen-signal": "train"
     }
   },
   "schema": 2,
@@ -1390,8 +3473,8 @@
       "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterAppNotificationSettingPage": 1,
       "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/SetSettingSwitch": 2
     },
-    "examples": 6852,
-    "families": 383,
+    "examples": 7000,
+    "families": 531,
     "first_phone_targets": {
       "AccessibilityKit.accessibility.isFlashReminderEnabled": 1,
       "ArkUI.screen.setScreenRotationLocked": 4,
@@ -1480,7 +3563,7 @@
     "task_turn": {
       "ask-text write": 110,
       "catalogue-content first": 550,
-      "catalogue-hole first": 43,
+      "catalogue-hole first": 191,
       "chat answer": 814,
       "chat tool-call": 122,
       "live-read read": 96,

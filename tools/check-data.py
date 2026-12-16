@@ -29,7 +29,11 @@ BLOCK_HEAD = '\n\nConstructors and functions for this ('
 # What a request quotes as having gone wrong (PROBLEM_MARKS in tools/export.js).
 PROBLEM_MARKS = ('\n\nIt failed:\n', 'failed validation:\n', '\nCompiler errors: ', '\nIt does not work: ',
                  'The last answer could not be used: ')
-VARIED_SYSTEM = {'catalogue-content'}
+# How many system prompts a task may have, where one is not the answer. None: any number. The catalogue's text is asked
+# with the fields of the section it belongs to, so it has one per kind of section by design. A hole is asked with the
+# prompt its kind needs: VeraHoles.ets has two, and only the one for a hole that may call the phone allows sdk.call --
+# the other forbids every function but strings.contains and strings.toLowerCase. Two is therefore the bound, not a licence.
+VARIED_SYSTEM = {'catalogue-content': None, 'catalogue-hole': 2}
 
 
 def edited_text(user, task):
@@ -139,16 +143,17 @@ def main():
     if roles:
         check_roles(root, roles, role_rows, users, must)
 
-    # One system prompt per task and turn, numbers aside (Vera.Ask.text's word limit); the catalogue's text is asked with
-    # the fields of its own sections, so it has one for each kind of section by design.
+    # One system prompt per task and turn, numbers aside (Vera.Ask.text's word limit), unless VARIED_SYSTEM says the task
+    # is asked with more than one and how many.
     systems = collections.defaultdict(set)
     for r in every:
         m = r['metadata']
-        if m['task'] in VARIED_SYSTEM:
+        if VARIED_SYSTEM.get(m['task'], 1) is None:
             continue
         systems[m['task'] + ' / ' + m['turn']].add(re.sub(r'\d+', 'N', r['messages'][0]['content']))
     for key, found in sorted(systems.items()):
-        must(len(found) <= 1, f'{key}: {len(found)} system prompts')
+        allowed = VARIED_SYSTEM.get(key.split(' / ')[0], 1)
+        must(len(found) <= allowed, f'{key}: {len(found)} system prompts, over {allowed}')
 
     bad_edits = collections.Counter()
     invented = collections.Counter()

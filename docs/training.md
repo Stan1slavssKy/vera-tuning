@@ -535,6 +535,34 @@ with no repair, and 9 fixtures must pass on the composed screen **and** fail on 
 either way proves nothing. Three more check that a control which should be disabled cannot be tapped. None of the four calls the phone or refuses
 a need.
 
+#### The second hole
+
+The app declares exactly two holes a model may fill: `rowMatches`, which decides whether a row matches what was typed, and `whenFinished`, what a
+countdown does when it reaches zero (`VeraTemplates.ets`). Every `catalogue-hole` row of v2 and v3 is `rowMatches`. `whenFinished` had three
+examples and v3 dropped them with its reason written down -- "two of them wrong (return 0 for an alarm, a check of whether notifications are on
+instead of one): too few and too bad to teach that system". That was the right call then and the wrong state to leave: `whenFinished` is the hole
+that calls the phone, its own default is `return 0;`, and a screen that fills it with nothing counts down and then quietly does not do the thing it
+was asked for. Nothing in the data or in a check said so.
+
+The rows are written by `tools/v4-holes.js` and committed to `review/whenfinished-holes.jsonl`. The teacher proposes countdown apps; the app's own
+search finds the phone's functions for each; the app's own writer (`fillHoles`) asks for the body, with the system prompt the hole's kind decides --
+`whenFinished` is the one that allows `sdk.call`, which is why `catalogue-hole` now has two system prompts and `VARIED_SYSTEM` in
+`tools/check-data.py` bounds it at two rather than exempting it. A body is kept only when four things hold: it compiles into the composed screen, it
+calls a function the search actually offered, the behaviour fixture driving the screen to zero sees that call with its parameters, and Jev, asked
+the app's own question at the app's own threshold, reads the screen as doing what the person asked. The last is what the other three cannot do:
+firing *a* call is not doing the right thing, and the teacher's own failures bear that out -- a dialer opened with an empty number, a tone chained
+behind a loading call that has not answered yet. Both were refused.
+
+`tools/v4-language.py` does not trust the file. At every build it runs `tools/v4-holes.js --verify`, which composes each screen again, drives it to
+zero, requires the same program bytes, requires the same request the app would build, and requires the fixture to fail when the body is replaced by
+the hole's own default. It needs no teacher, no network and not the 7 GB capture, so anyone can rebuild the set. What each row proved is in
+`manifest.json` under `holes`.
+
+One thing is chosen rather than taken: which side of the splits a new app falls on. A family belongs to a split by the hash of its name, and four
+names in five fall on the held-out side, where a new train row cannot go without moving a frozen artifact. So the generator picks the name --
+`tea-steeping`, or `cake-cooling-timer` when the plain name does not land in train. These apps are new and in no split, and what the rule is for,
+that no family straddles the splits and none is moved after the fact, is untouched by it.
+
 ### Lengths
 
 `train/context-audit.py` counts the real thing: the examples rendered by the template, in the model's own tokenizer, with the per-task budget

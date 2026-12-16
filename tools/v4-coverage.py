@@ -38,8 +38,13 @@ TEMPLATES = 'entry/src/main/ets/vera/VeraTemplates.ets'
 # Tasks whose answers are a closed set by design, so few distinct answers is not a defect: a tool call is one of a
 # fixed list of names the app accepts, and nothing is learned by seeing a ninth way to write the same one.
 CLOSED_SET = {'chat/tool-call'}
-# Below this share of distinct answers a task is reported as degenerate, once it has at least MIN_ROWS rows.
-DISTINCT = 0.5
+# What a task must hold, once it has at least MIN_ROWS rows: ANSWERS different answers, and no single answer over TOP of
+# them. The gate is the count and not the share, because the share alone cannot tell the two cases apart: a task whose
+# right answer genuinely repeats across different requests (which function this countdown needs: 148 rows, 64 answers,
+# the commonest 7%) looks the same by ratio as one that holds a handful of strings to memorize (43 rows, 8 answers), and
+# only the second is a defect. Both real defects found this way hold fewer than 20: rowMatches 8, chat/tool-call 14.
+ANSWERS = 20
+TOP = 0.5
 MIN_ROWS = 20
 
 
@@ -112,6 +117,7 @@ def report_tasks(rows, failures):
     counts = collections.defaultdict(collections.Counter)
     chars = collections.Counter()
     seen = collections.defaultdict(set)
+    train_answers = collections.defaultdict(list)
     for split, split_rows in rows.items():
         for row in split_rows:
             key = label(row)
@@ -120,24 +126,27 @@ def report_tasks(rows, failures):
                 text = answer(row)
                 chars[key] += len(text)
                 seen[key].add(normalize(text))
+                train_answers[key].append(normalize(text))
     total = sum(chars.values()) or 1
     body = []
     for key in sorted(counts, key=lambda k: -chars[k]):
         trained = counts[key]['train']
         distinct = len(seen[key])
         ratio = distinct / trained if trained else 0
+        top = max(collections.Counter(train_answers[key]).values()) / trained if trained else 0
         flag = ''
-        if trained >= MIN_ROWS and ratio < DISTINCT:
+        if trained >= MIN_ROWS and (distinct < ANSWERS or top > TOP):
             flag = 'closed set' if key in CLOSED_SET else 'DEGENERATE'
             if key not in CLOSED_SET:
-                failures.append(f'{key}: {trained} train rows hold {distinct} distinct answers '
-                                f'({ratio:.0%}, under {DISTINCT:.0%})')
+                why = (f'{distinct} distinct answers, under {ANSWERS}' if distinct < ANSWERS
+                       else f'one answer in {top:.0%} of them, over {TOP:.0%}')
+                failures.append(f'{key}: {trained} train rows hold {why}')
         body.append([key, trained, counts[key]['validation'], counts[key]['test'],
                      counts[key]['eval/language'] + counts[key]['eval/phone'],
                      chars[key], chars[key] // trained if trained else 0, f'{100 * chars[key] / total:.1f}%',
-                     distinct, f'{ratio:.0%}', flag])
-    table('TASKS (chars and distinct answers are of train)',
-          ['task/turn', 'train', 'val', 'test', 'eval', 'chars', 'avg', 'share', 'uniq', 'uniq%', ''], body)
+                     distinct, f'{ratio:.0%}', f'{top:.0%}', flag])
+    table('TASKS (chars and answers are of train; top is the commonest answer\'s share)',
+          ['task/turn', 'train', 'val', 'test', 'eval', 'chars', 'avg', 'share', 'uniq', 'uniq%', 'top', ''], body)
 
 
 def report_provenance(rows):
@@ -170,22 +179,27 @@ def report_holes(rows, harness, failures):
         return
     declared = sorted(set(DECLARED.findall(app.read_text(encoding='utf-8'))))
     filled = collections.defaultdict(collections.Counter)
+    # Per kind, because the task holds both and the thin one hides behind the other's count once they are added up.
+    bodies = collections.defaultdict(set)
     for split, split_rows in rows.items():
         for row in split_rows:
             for kind in holes_in(answer(row)):
                 filled[kind][split] += 1
+                if split == 'train':
+                    bodies[kind].update(normalize(b) for b in json.loads(answer(row))['holes'].values())
     body = []
     for kind in declared:
         counted = filled.get(kind, collections.Counter())
         trained = counted['train']
         body.append([kind, trained, counted['validation'], counted['test'],
-                     counted['eval/language'] + counted['eval/phone'], '' if trained else 'NOT COVERED'])
+                     counted['eval/language'] + counted['eval/phone'], len(bodies[kind]),
+                     '' if trained else 'NOT COVERED'])
         if not trained:
             failures.append(f'hole {kind}: declared in {TEMPLATES}, no train row fills it')
     for kind in sorted(set(filled) - set(declared)):
         body.append([kind, filled[kind]['train'], filled[kind]['validation'], filled[kind]['test'],
-                     filled[kind]['eval/language'] + filled[kind]['eval/phone'], 'not declared'])
-    table('HOLES declared by the app', ['kind', 'train', 'val', 'test', 'eval', ''], body,
+                     filled[kind]['eval/language'] + filled[kind]['eval/phone'], len(bodies[kind]), 'not declared'])
+    table('HOLES declared by the app', ['kind', 'train', 'val', 'test', 'eval', 'uniq', ''], body,
           f'read from {app}')
 
 

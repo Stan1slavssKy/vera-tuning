@@ -13,7 +13,7 @@
     },
     "catalogue-hole first": {
       "test": 4,
-      "train": 43,
+      "train": 191,
       "validation": 8
     },
     "chat answer": {
@@ -83,8 +83,16 @@
   },
   "examples": {
     "test": 672,
-    "train": 6852,
+    "train": 7000,
     "validation": 489
+  },
+  "holes": {
+    "examples": 148,
+    "families": 148,
+    "jev_read": 148,
+    "repaired": 12,
+    "targets": 36,
+    "teacher_approval": true
   },
   "max_len": 8192,
   "phone_calling_sections": {
@@ -203,7 +211,7 @@
   "synthetic": {
     "disabled_control_checks": 3,
     "examples": 4,
-    "families": 4,
+    "families": 152,
     "positive_fixtures": 9,
     "teacher_approval": false
   }

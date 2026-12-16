@@ -52,6 +52,15 @@ what share of the answer text each task really gets (answers differ in length by
 and every hole kind the app declares (`VeraTemplates.ets`) against the kinds the data fills. `--check` exits 1 on a declared
 hole with no rows or a task whose answers repeat, so neither can be lost quietly in a rebuild.
 
+`tools/v4-holes.js` writes the rows for `whenFinished`, the second of the app's two holes: what a countdown does on the
+phone when it reaches zero, which `data/v3` dropped for want of good examples. It proposes countdown apps, finds the phone's
+functions with the app's own search, asks the teacher through the app's own writer, and keeps an answer only where the
+composed screen, driven to zero by the behaviour fixture, really makes the call -- and where Jev, with the app's question
+and threshold, reads the screen as doing what was asked. Firing *a* call is not doing the right thing: of v3's three
+examples, one asked whether notifications were on instead of setting one. The kept rows are committed to
+`review/whenfinished-holes.jsonl` beside what was proved about each, and `tools/v4-language.py` verifies every one of them
+again at each build (`--verify`, which needs neither a teacher nor the capture), so the file is data and not a cache.
+
 `data/v2` is exported with `--app` (vera-probe-dynamic's `tools/vera-harness`), so its requests are the phone's own, byte for
 byte: the signatures picked for each (`LocalSignatures.ets`, from `data/v2/request-index.json`; a train example's own family
 never votes for it) and, for program edits, the program with `__PASSTHROUGH__` and edits written for it

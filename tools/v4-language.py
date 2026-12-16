@@ -26,7 +26,12 @@ BEHAVIOR = 'eval/one-shot-behavior.js'
 # The template v4 is trained with (train/run.sh): the length of a new example is measured as training will render it.
 TEMPLATE = 'train/qwen2.5-chat-template.jinja'
 REVIEW_FIXES = 'review/answer-fixes.jsonl'
+# whenFinished rows, asked of the teacher once by HOLES_TOOL and kept where the screen proved to do the thing; the build
+# re-verifies every one of them, so the committed file is data, not a cache.
+HOLES = 'review/whenfinished-holes.jsonl'
+HOLES_TOOL = 'tools/v4-holes.js'
 PROGRAM = '\n\nThe program so far, which the section joins (do not repeat it):\n'
+REQUEST = '\n\nRequest: '
 FOUND = '\n\nPhone functions found'
 VIEW = re.compile(r'<view>(.*?)</view>', re.S)
 CANNOT = re.compile(r'<cannot\s+need="(.*?)"\s*>(.*?)</cannot>', re.S)
@@ -310,6 +315,25 @@ def train_bucket(family):
     return int(sha(family.encode())[:8], 16) % 1000
 
 
+def token_lengths(args, env, rows):
+    """(prompt, answer) tokens of each row, rendered as train/prepare.py renders it, with v4's own tokenizer."""
+    code = '''
+import json, sys
+from pathlib import Path
+from transformers import AutoTokenizer
+sys.path.insert(0, str(Path.cwd() / 'train'))
+from prepare import render
+model, template = sys.argv[1:]
+tok = AutoTokenizer.from_pretrained(model, local_files_only=True)
+tok.chat_template = Path(template).read_text(encoding='utf-8')
+assert tok.eos_token == '<|im_end|>'
+print(json.dumps([[len(tok(s, add_special_tokens=False)['input_ids']) for s in render(tok, row)] for row in json.load(sys.stdin)]))
+'''
+    return json.loads(subprocess.check_output(
+        [str(args.tokenizer_python.absolute()), '-B', '-c', code, str(args.model.resolve()), TEMPLATE],
+        input=json.dumps(rows).encode(), cwd=ROOT, env=env))
+
+
 def add_pilot(args, env, index, overlay, original, held, assignment, baseline):
     node = shutil.which('node')
     require(node is not None, 'Node.js is required to verify synthetic sections')
@@ -354,23 +378,78 @@ def add_pilot(args, env, index, overlay, original, held, assignment, baseline):
         additions[family] = 'train'
         result.append(row)
         records.append(dict(item['verification'], row_sha256=row.digest, output_line=len(overlay) + len(result), split_bucket=bucket))
-    tokenizer_code = '''
-import json, sys
-from pathlib import Path
-from transformers import AutoTokenizer
-sys.path.insert(0, str(Path.cwd() / 'train'))
-from prepare import render
-model, template = sys.argv[1:]
-tok = AutoTokenizer.from_pretrained(model, local_files_only=True)
-tok.chat_template = Path(template).read_text(encoding='utf-8')
-assert tok.eos_token == '<|im_end|>'
-print(json.dumps([[len(tok(s, add_special_tokens=False)['input_ids']) for s in render(tok, row)] for row in json.load(sys.stdin)]))
-'''
-    lengths = json.loads(subprocess.check_output(
-        [str(args.tokenizer_python.absolute()), '-B', '-c', tokenizer_code, str(args.model.resolve()), TEMPLATE],
-        input=json.dumps([r.data for r in result]).encode(), cwd=ROOT, env=env))
+    lengths = token_lengths(args, env, [r.data for r in result])
     for record, (prompt_tokens, answer_tokens) in zip(records, lengths, strict=True):
         require(prompt_tokens + answer_tokens <= baseline['max_len'], 'Synthetic example exceeds Qwen length limit')
+        record.update(prompt_tokens=prompt_tokens, answer_tokens=answer_tokens)
+    return result, records, additions
+
+
+def add_holes(args, env, seen_rows, assignment, taken, baseline, first_line):
+    """whenFinished rows: the hole data/v3 dropped for want of good examples (tools/v3-language.py's reason).
+
+    The rows are committed, not generated here -- tools/v4-holes.js asked the teacher once and kept what passed. What
+    happens at every build is the verification: the app composes the same countdown again, the fixture drives it to
+    zero, and the call has to appear there and to vanish when the body is replaced by the hole's own default. A row
+    whose screen no longer behaves, or whose request is not the one the app builds, stops the build.
+    """
+    text = (ROOT / HOLES).read_text(encoding='utf-8')
+    items = [json.loads(line) for line in text.splitlines() if line.strip()]
+    if not items:
+        return [], [], {}
+    node = shutil.which('node')
+    require(node is not None, 'Node.js is required to verify whenFinished holes')
+    report = json.loads(subprocess.check_output(
+        [node, str(ROOT / HOLES_TOOL), '--verify', str(ROOT / HOLES), '--app', str(args.harness.resolve())],
+        cwd=ROOT, env=env))
+    require(len(report) == len(items), 'Hole verification did not cover every row')
+
+    # A hole's request opens with the system's own preamble and ends with the person's prompt, so what is compared is
+    # that tail and the need, not the first line.
+    prompts = {normalize(r.user.rpartition(REQUEST)[2] or r.user.splitlines()[0]).casefold() for r in seen_rows if r.user}
+    labels = {r.m['label'] for r in seen_rows}
+    systems = set()
+    additions = {}
+    result = []
+    records = []
+    for i, (item, proof) in enumerate(zip(items, report, strict=True), first_line):
+        # The file keeps the row and, beside it, what was proved about it; only the row is trained on.
+        require(set(item) == {'messages', 'metadata', 'verification'}, f'Unexpected keys in hole row {i}')
+        data = {'messages': item['messages'], 'metadata': item['metadata']}
+        row = Row(i, (json.dumps(data, ensure_ascii=False) + '\n').encode(), data)
+        family = row.m['family']
+        bucket = train_bucket(family)
+        require(family == proof['family'], f'Hole verification out of step: {family}')
+        require(re.fullmatch(r'[a-z]+(?:-[a-z]+)+', family) and family not in assignment and family not in taken
+                and family not in additions and bucket < 800, f'Not a new train family: {family}')
+        require(row.m['label'] not in labels and row.m['split'] == 'train' and row.m['role'] == 'language'
+                and row.task_turn == 'catalogue-hole first' and row.m['source'] == 'whenFinished-teacher',
+                f'Unexpected hole row: {family}')
+        require(all(proof[k] for k in ('fires', 'base_sha256_matches', 'control_fails', 'system_matches',
+                                       'targets_shown', 'asks_this_prompt')), f'Unverified hole behavior: {family}')
+        filled = json.loads(row.answer).get('holes')
+        require(isinstance(filled, dict) and list(filled) == ['whenFinished1'] and filled['whenFinished1'].strip(),
+                f'Not one whenFinished body: {family}')
+        # The answer is JSON, so the body's own quotes are escaped: the calls are read from the decoded body.
+        require(set(PHONE.findall(filled['whenFinished1'])) == set(proof['targets']) and proof['targets'],
+                f'Body calls targets the verification did not see: {family}')
+        prompt = normalize(row.user.rpartition(REQUEST)[2]).casefold()
+        # What has to be new is the request the model is shown. The answer is not: two apps may need the same function,
+        # and which function a request needs is the whole of what the hole teaches. Nor is the need, which says what Jev
+        # was asked about this screen -- the rows are spread deliberately over the endings a countdown can have, so many
+        # of them share one, and 148 rows carry 74 needs between them.
+        require(prompt and prompt not in prompts, f'Duplicate hole request: {family}')
+        prompts.add(prompt)
+        labels.add(row.m['label'])
+        systems.add(row.data['messages'][0]['content'])
+        additions[family] = 'train'
+        result.append(row)
+        records.append(dict(family=family, targets=proof['targets'], repairs=proof['repairs'], jev=proof['jev'],
+                            base_sha256=proof['base_sha256'], row_sha256=row.digest, split_bucket=bucket))
+    require(len(systems) == 1, f'{len(systems)} system prompts among the hole rows')
+    lengths = token_lengths(args, env, [r.data for r in result])
+    for record, (prompt_tokens, answer_tokens) in zip(records, lengths, strict=True):
+        require(prompt_tokens + answer_tokens <= baseline['max_len'], 'Hole example exceeds Qwen length limit')
         record.update(prompt_tokens=prompt_tokens, answer_tokens=answer_tokens)
     return result, records, additions
 
@@ -405,7 +484,11 @@ def build(stage, args):
                VERA_TYPESCRIPT_PATH=str(args.typescript.resolve()))
     pilot, verification, additions = add_pilot(args, env, inputs['request-index.json'], filtered, original, held,
                                                 assignment, baseline)
-    final = filtered + pilot
+    seen_rows = [*original, *(r for rows in held.values() for r in rows), *pilot]
+    holes, hole_records, hole_additions = add_holes(args, env, seen_rows, assignment, additions, baseline,
+                                                    len(filtered) + len(pilot) + 1)
+    additions = {**additions, **hole_additions}
+    final = filtered + pilot + holes
     for path in FROZEN:
         dst = stage / path
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -421,7 +504,8 @@ def build(stage, args):
     require([r.raw for r in read_rows((stage / TRAIN).read_bytes())] == [r.raw for r in final], 'Train gzip round trip differs')
     before, after = summary(original), summary(final)
     actions = sorted(overlay.actions, key=lambda x: x['baseline_line'])
-    require(len(original) + len(pilot) - len(final) == sum(x['action'] == 'drop' for x in actions), 'Drop accounting mismatch')
+    require(len(original) + len(pilot) + len(holes) - len(final) == sum(x['action'] == 'drop' for x in actions),
+            'Drop accounting mismatch')
     stats = stats_for(final, held, baseline)
     stats['dropped'] = Counter(x['reason'] for x in actions if x['action'] == 'drop')
     stats['changed'] = Counter(x['reason'] for x in actions if x['action'] == 'edit')
@@ -429,12 +513,17 @@ def build(stage, args):
                               positive_fixtures=sum(len(r['fixtures']) for r in verification),
                               disabled_control_checks=sum(len(r['disabled']) for r in verification),
                               teacher_approval=False)
+    stats['holes'] = dict(examples=len(holes), families=len(hole_additions),
+                          targets=len({t for r in hole_records for t in r['targets']}),
+                          repaired=sum(1 for r in hole_records if r['repairs']),
+                          jev_read=sum(1 for r in hole_records if r['jev']), teacher_approval=True)
     json_file(stage / 'stats.json', stats)
     subprocess.run([sys.executable, '-B', str(ROOT / 'tools/check-data.py'), str(stage)], check=True, cwd=ROOT, env=env)
     json_file(stage / 'manifest.json', dict(
         schema=2, builder='tools/v4-language.py', builder_sha256=sha(Path(__file__).read_bytes()), baseline_commit=BASE,
         input_sha256={**{f'data/v3/{p}': sha(data) for p, data in inputs.items()}, REVIEW_FIXES: sha(fixes),
-                      **{p: sha((ROOT / p).read_bytes()) for p in (PILOT, BEHAVIOR, TEMPLATE, 'tools/with-section.js', 'train/prepare.py')}},
+                      **{p: sha((ROOT / p).read_bytes())
+                         for p in (PILOT, BEHAVIOR, TEMPLATE, HOLES, HOLES_TOOL, 'tools/with-section.js', 'train/prepare.py')}},
         output_sha256={p: sha((stage / p).read_bytes()) for p in paths}, frozen=list(FROZEN),
         policy=dict(rare_support_floor=RARE, first_call_cap=FIRST_CALL_CAP, split_additions=additions,
                     context='No credible clean preimage for confirmed contaminated rows; exclude, do not rewrite prompts.',
@@ -446,6 +535,13 @@ def build(stage, args):
                        limitation='Offline behavior coverage only; model first-shot impact not measured.',
                        tokenizer_sha256={p: sha((args.model / p).read_bytes()) for p in ('tokenizer.json', 'tokenizer_config.json')},
                        rows=verification),
+        holes=dict(authoring='the teacher asked once through the app\'s own writer (tools/v4-holes.js); requests and '
+                   'countdowns proposed, phone functions found by the app\'s search',
+                   verification='composed again at every build and driven to zero by the behaviour fixture: the call '
+                   'must appear there, and must vanish when the body is the hole\'s own default',
+                   judged='Jev read whether the screen does the need, with the app\'s question and threshold',
+                   limitation='One hole kind of a fragment that is rare on real screens; no model first-shot impact measured.',
+                   rows=hole_records),
         train_before=before, train_after=after, train_actions=actions,
     ))
 
