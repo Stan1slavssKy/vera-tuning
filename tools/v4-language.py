@@ -36,6 +36,8 @@ HOLES_TOOL = 'tools/v4-holes.js'
 ROWMATCHES = 'review/rowmatches-holes.jsonl'
 ROWMATCHES_TOOL = 'tools/v4-rows.js'
 # The same arrangement for the text of a screen's blocks: written once, verified at every build.
+PARTS = 'review/parts-sections.jsonl'
+PARTS_TOOL = 'tools/v4-parts.js'
 CONTENT = 'review/screen-content.jsonl'
 CONTENT_TOOL = 'tools/v4-content.js'
 CONTENT_TASK = 'catalogue-content'
@@ -614,6 +616,84 @@ def add_rowmatches(args, env, seen_rows, assignment, taken, baseline, first_line
     return result, records, additions
 
 
+def add_parts(args, env, seen_rows, assignment, taken, baseline, first_line):
+    """section rows that reach for the parts of the language the set had barely shown.
+
+    The coverage report points twice at the same hole. A dozen of the app's 66 components are written by fewer than 20
+    train rows -- Skeleton by 2, Camera by 3, Scroll by 4 -- and std/gfx, the whole of what a ui.Surface draws, is
+    written by 14 rows with 12 of its 24 functions in none. gfx is the worse half because of what the model is shown:
+    a section that draws is asked for with the signature of ui.Surface and no gfx at all (the request index holds no
+    gfx name), so the model must produce gfx.roundRect from its weights, on fourteen rows' worth of evidence.
+
+    These are written as the phone writes a section -- the app's own writeSection, its own prompt, the on-device form
+    -- and kept only when the finished screen does what was asked. The verification runs at every build and asks
+    nothing: the base is composed again from its block, the section is joined to it both ways, the teacher's fixtures
+    are driven over the result, and each must fail on the base alone. For a section that draws there is one more, and
+    it is the one that matters: the behaviour scorer skips a surface's contents when it reads the screen, so the
+    picture is played for 120 frames by the phone's own painter instead, and a drawing that paints nothing, traps, or
+    never changes under a frame handler is refused.
+
+    Unlike the pilot's rows these may call a signature they were not shown, and the metadata says which. The index
+    picks twenty signatures by the request and for a screen that draws it rarely picks ui.Surface; the capture's own
+    rows carry the same field, so requiring it empty would hold these to a bar no real row meets.
+    """
+    text = (ROOT / PARTS).read_text(encoding='utf-8')
+    items = [json.loads(line) for line in text.splitlines() if line.strip()]
+    if not items:
+        return [], [], {}
+    node = shutil.which('node')
+    require(node is not None, 'Node.js is required to verify part sections')
+    report = json.loads(subprocess.check_output(
+        [node, str(ROOT / PARTS_TOOL), '--verify', str(ROOT / PARTS), '--app', str(args.harness.resolve())],
+        cwd=ROOT, env=env))
+    require(len(report) == len(items), 'Part verification did not cover every row')
+
+    prompts = {normalize(r.user.splitlines()[0]).casefold() for r in seen_rows if r.user}
+    answers = {normalize(r.answer) for r in seen_rows}
+    labels = {r.m['label'] for r in seen_rows}
+    signatures = {r.data['messages'][0]['content'] for r in seen_rows if r.first_section}
+    additions = {}
+    result = []
+    records = []
+    for i, (item, proof) in enumerate(zip(items, report, strict=True), first_line):
+        require(set(item) == {'messages', 'metadata', 'verification'}, f'Unexpected keys in part row {i}')
+        data = {'messages': item['messages'], 'metadata': item['metadata']}
+        row = Row(i, (json.dumps(data, ensure_ascii=False) + '\n').encode(), data)
+        family = row.m['family']
+        bucket = train_bucket(family)
+        require(family == proof['family'], f'Part verification out of step: {family}')
+        require(re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)+', family) and family not in assignment and family not in taken
+                and family not in additions and bucket < 800, f'Not a new train family: {family}')
+        require(row.m['label'] not in labels and row.m['split'] == 'train' and row.m['role'] == 'language'
+                and row.first_section and row.m['source'] == 'parts-teacher' and not row.repaired,
+                f'Unexpected part row: {family}')
+        require(row.data['messages'][0]['content'] in signatures and row.m['rag_version'] == baseline['rag_version']
+                and row.m['app_commit'] == baseline['app_commit'], f'Prompt contract mismatch: {family}')
+        require(all(proof[k] for k in ('base_runs', 'base_sha256_matches', 'joined_matches', 'composed_matches',
+                                       'does_it', 'base_fails', 'prompt_joins', 'system_matches')),
+                f'Unverified section behavior: {family}')
+        # None means the section draws nothing, which is allowed; False means it draws and the picture is no good.
+        require(proof['draws'] is not False, f'A drawing that does not paint: {family}')
+        require(row.program and not copied_view(row) and '<cannot' not in row.answer, f'Not a written section: {family}')
+        prompt = normalize(row.user.splitlines()[0]).casefold()
+        require(prompt and prompt not in prompts, f'Duplicate part request: {family}')
+        require(normalize(row.answer) not in answers, f'Duplicate part answer: {family}')
+        prompts.add(prompt)
+        answers.add(normalize(row.answer))
+        labels.add(row.m['label'])
+        additions[family] = 'train'
+        result.append(row)
+        records.append(dict(family=family, want=item['verification']['want'], gfx=proof['gfx'], ui=proof['ui'],
+                            draws=bool(proof['draws']), fixtures=len(item['verification']['fixtures']),
+                            base_sha256=item['verification']['base_sha256'], row_sha256=row.digest,
+                            split_bucket=bucket))
+    lengths = token_lengths(args, env, [r.data for r in result])
+    for record, (prompt_tokens, answer_tokens) in zip(records, lengths, strict=True):
+        require(prompt_tokens + answer_tokens <= baseline['max_len'], 'Part example exceeds Qwen length limit')
+        record.update(prompt_tokens=prompt_tokens, answer_tokens=answer_tokens)
+    return result, records, additions
+
+
 def add_content(args, env, seen_rows, assignment, taken, baseline, first_line):
     """catalogue-content rows: the display text of a screen's blocks, where the set had almost none of its blocks.
 
@@ -710,11 +790,15 @@ def build(stage, args):
     matches, match_records, match_additions = add_rowmatches(
         args, env, [*seen_rows, *holes], assignment, additions, baseline, len(filtered) + len(pilot) + len(holes) + 1)
     additions = {**additions, **match_additions}
-    content, content_records, content_additions = add_content(
+    parts, part_records, part_additions = add_parts(
         args, env, [*seen_rows, *holes, *matches], assignment, additions, baseline,
         len(filtered) + len(pilot) + len(holes) + len(matches) + 1)
+    additions = {**additions, **part_additions}
+    content, content_records, content_additions = add_content(
+        args, env, [*seen_rows, *holes, *matches, *parts], assignment, additions, baseline,
+        len(filtered) + len(pilot) + len(holes) + len(matches) + len(parts) + 1)
     additions = {**additions, **content_additions}
-    final = filtered + pilot + holes + matches + content
+    final = filtered + pilot + holes + matches + parts + content
     for path in FROZEN:
         dst = stage / path
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -730,7 +814,7 @@ def build(stage, args):
     require([r.raw for r in read_rows((stage / TRAIN).read_bytes())] == [r.raw for r in final], 'Train gzip round trip differs')
     before, after = summary(original), summary(final)
     actions = sorted(overlay.actions, key=lambda x: x['baseline_line'])
-    require(len(original) + len(pilot) + len(holes) + len(matches) + len(content) - len(final)
+    require(len(original) + len(pilot) + len(holes) + len(matches) + len(parts) + len(content) - len(final)
             == sum(x['action'] == 'drop' for x in actions), 'Drop accounting mismatch')
     stats = stats_for(final, held, baseline)
     stats['dropped'] = Counter(x['reason'] for x in actions if x['action'] == 'drop')
@@ -747,6 +831,11 @@ def build(stage, args):
                                bodies=len({r['body_sha256'] for r in match_records}),
                                cases=sum(r['cases'] for r in match_records),
                                rules=len({r['rule'] for r in match_records}), teacher_approval=False)
+    stats['parts'] = dict(examples=len(parts), families=len(part_additions),
+                          drawings=sum(1 for r in part_records if r['draws']),
+                          gfx_functions=sorted({f for r in part_records for f in r['gfx']}),
+                          components=sorted({c for r in part_records for c in r['ui']}),
+                          fixtures=sum(r['fixtures'] for r in part_records), teacher_approval=False)
     stats['content'] = dict(examples=len(content), families=len(content_additions),
                             blocks=len({k for r in content_records for k in r['kinds']}),
                             screens_of_one=sum(1 for r in content_records if len(r['kinds']) == 1),
@@ -762,7 +851,7 @@ def build(stage, args):
         input_sha256={**{f'data/v3/{p}': sha(data) for p, data in inputs.items()}, REVIEW_FIXES: sha(fixes),
                       **{p: sha((ROOT / p).read_bytes())
                          for p in (PILOT, BEHAVIOR, TEMPLATE, HOLES, HOLES_TOOL, ROWMATCHES, ROWMATCHES_TOOL,
-                                   CONTENT, CONTENT_TOOL,
+                                   CONTENT, CONTENT_TOOL, PARTS, PARTS_TOOL,
                                    'tools/teacher.js', 'tools/with-section.js', 'train/prepare.py')}},
         output_sha256={p: sha((stage / p).read_bytes()) for p in paths}, frozen=list(FROZEN),
         policy=dict(rare_support_floor=RARE, first_call_cap=FIRST_CALL_CAP, split_additions=additions,
@@ -793,6 +882,22 @@ def build(stage, args):
                         'its answers are few: the eight bodies the set had were most of what can be said, and what is '
                         'added here is the rest of it, not more of the same. No model first-shot impact measured.',
                         rows=match_records),
+        parts=dict(authoring='the teacher asked once through the app\'s own writeSection (tools/v4-parts.js), for the '
+                   'parts of the language the coverage report shows the set had barely written: std/gfx, of which 12 '
+                   'of 24 functions were in no row, and the components under 20 train rows. The request is what a '
+                   'person wants in their own words and never names a component or a function: finding the part is '
+                   'the model\'s job, and a request that did it for the model would teach nothing',
+                   verification='composed and joined again at every build, both ways the app joins a section, and '
+                   'driven by the teacher\'s fixtures, each of which must fail on the program without the section',
+                   drawings='a section with a ui.Surface is played for 120 frames by the phone\'s own painter, '
+                   'because the behaviour scorer skips a surface when it reads the screen: a picture that paints '
+                   'nothing, traps, or never changes under a frame handler is refused',
+                   limitation='The program the section joins is one of the catalogue\'s blocks rather than a real '
+                   'screen, so these add to the generated share the PROVENANCE table reports. A request aimed at a '
+                   'drawing that was answered with components instead is kept and recorded, not refused. 3D (ui.World) '
+                   'and the home-screen card are left out of the set by decision, not reached for here. No model '
+                   'first-shot impact measured.',
+                   rows=part_records),
         content=dict(authoring='the teacher asked once through the app\'s own content call (tools/v4-content.js), for '
                      'the blocks the set had no rows for and for screens of more than one block',
                      verification='read again by the app at every build, composed, and refused if a list fell back to '
