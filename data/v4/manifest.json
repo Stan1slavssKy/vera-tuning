@@ -1,7 +1,7 @@
 {
   "baseline_commit": "c10f853185664063b2546019de18e491db9ba3cc",
   "builder": "tools/v4-language.py",
-  "builder_sha256": "97eeb879b40ba78ce5e9414f11734f7bde132c3701a651d5eb85ec1426800d58",
+  "builder_sha256": "07d91f80457e75649574f3db68814f7d539fe149ea42a6f3e65a7e294e333931",
   "content": {
     "authoring": "the teacher asked once through the app's own content call (tools/v4-content.js), for the blocks the set had no rows for and for screens of more than one block",
     "baseline": "the 550 rows data/v3 kept on \"json read\" and \"lists in shape\" are read again at every build under the same checks (--audit): a row the app would cut to fit is dropped, a list at the template's maximum is marked, and a row whose blocks cannot be proved from its own answer is reported and left as it stands",
@@ -14367,12 +14367,14 @@
     "data/v3/stats.json": "b3e92a4d81dfe795de1461a9900c0515c1e72467d35f8b510d2e4e6e6fdea064",
     "eval/one-shot-behavior.js": "4e0a1f56bcfde8baa5b38d2f7341021df0d3b2cef287e68cd8883ed10e74ccc4",
     "review/answer-fixes.jsonl": "6b3e3776fea05a865f10dd9769cd4e29a15b11bbccea31cb8f04d04dceca4118",
+    "review/parts-sections.jsonl": "af917c106edef7f4edd8201c11b02bf0f47b4e5c5c7f118b47199468277df1e0",
     "review/rowmatches-holes.jsonl": "493e2d31a963b0076f8b57df5ac0d584829e05a9c531d8e5675499f1133dd47a",
     "review/screen-content.jsonl": "8e341593ac85c35958c23374867fbd0b091bd6b923f25ee24190e4fd1aa62255",
     "review/whenfinished-holes.jsonl": "3abc82518ae641cc0b93fc80f38983e78e33efbbd548f01a729c1a4337d592f0",
     "tools/teacher.js": "f8d2b8103ddbdd71520ba5c6a61d46024b91b487f5352726bdfd434ad80e35ec",
     "tools/v4-content.js": "5d0c3cb905da8737b9521bacc1971bd32884a16f4a9a055f1fe956edd2a84395",
     "tools/v4-holes.js": "3486a9d46be28e16c8ae1a0f8610cae71bcc3c76612454e11892dbcd1c002e70",
+    "tools/v4-parts.js": "20b461c1f5aba2a467f7c81ee36924ef85a35c96070ea4983fe7d05e2a5c2124",
     "tools/v4-rows.js": "5785a012f16f99a1e5d72252c68c904f5418326cbe5b8b553867cdb4074c0eac",
     "tools/v4-synthetic.js": "88b337aa4e7780b5d797f7ae8e408e9cd6cc2d9e7f84d9da8afcb04bff571ea8",
     "tools/with-section.js": "731fab8511e38079d48e0d296f89aff8dd70406c13b6812f57f831a015aaa65d",
@@ -14383,11 +14385,820 @@
     "eval/language.jsonl.gz": "4d3a0aabcb4a3be5b9617f31956d40a13bf2b769beb060472773466de77b7413",
     "eval/phone.jsonl.gz": "b6b2cb2ca9929cecb67ea1160a6c6af1d0674bc96aa39e5026456f30c50e15c7",
     "language/test.jsonl.gz": "c70723fa832b56038486dc02a3df152513464aeb4299fac66a3c431fb1104699",
-    "language/train.jsonl.gz": "d736fd58e4e69be080c0c3c4eadda81c09a2a60a3735b39c3d003c8e2a88ed61",
+    "language/train.jsonl.gz": "6f1652aa502fb607a2f85905684491acf2dc6c670c17944d9bc1045c1a73d7fc",
     "language/validation.jsonl.gz": "bcc527c6f41e89a5880d9e21d5c7b40daea189196f697c72974e4fbd25c0b018",
     "request-index.json": "5f88fc5813edb6e87e3161e531bebb6261b9a19d31137afad86e2e48822b212b",
-    "splits.json": "eb47c2a1b275b25f278bbf2430158801667b9c73aa545148cc879a351d352869",
-    "stats.json": "0206be4fbef3f23dc1942378a9073f02eeb91d3c2da7078a79775640452c15c0"
+    "splits.json": "0bec7321123d8536b41c198c8201cb4c9635c99a1d80dbe7822e67413c9d1a63",
+    "stats.json": "d6946728a5e162689643a895da62ec491a3ef773bdc55e77f8153149216f3b52"
+  },
+  "parts": {
+    "authoring": "the teacher asked once through the app's own writeSection (tools/v4-parts.js), for the parts of the language the coverage report shows the set had barely written: std/gfx, of which 12 of 24 functions were in no row, and the components under 20 train rows. The request is what a person wants in their own words and never names a component or a function: finding the part is the model's job, and a request that did it for the model would teach nothing",
+    "drawings": "a section with a ui.Surface is played for 120 frames by the phone's own painter, because the behaviour scorer skips a surface when it reads the screen: a picture that paints nothing, traps, or never changes under a frame handler is refused",
+    "limitation": "The program the section joins is one of the catalogue's blocks rather than a real screen, so these add to the generated share the PROVENANCE table reports. A request aimed at a drawing that was answered with components instead is kept and recorded, not refused. 3D (ui.World) and the home-screen card are left out of the set by decision, not reached for here. No model first-shot impact measured.",
+    "rows": [
+      {
+        "answer_tokens": 806,
+        "base_sha256": "5c3f3c89996a1bc6ad1d558f6dc760cc55fe8a1620b27944236c4e5ae80c71ed",
+        "draws": true,
+        "family": "part-4-a-row-of",
+        "fixtures": 2,
+        "gfx": [
+          "circle",
+          "linear",
+          "path",
+          "polygon",
+          "rect"
+        ],
+        "prompt_tokens": 3808,
+        "row_sha256": "13d3f963555fbc9c600a9e7308814bc255aa5ab14627db645adbfcbd7cbf6d99",
+        "split_bucket": 391,
+        "ui": [
+          "NumberField",
+          "Section",
+          "Surface",
+          "Text"
+        ],
+        "want": "a row of identical little trees across a hillside, as many as I set"
+      },
+      {
+        "answer_tokens": 715,
+        "base_sha256": "1d060f7d1386d41273da64ebe0025000dfe4bf575be6f4e9eaa218ea21e45129",
+        "draws": true,
+        "family": "part-6-a-pad",
+        "fixtures": 2,
+        "gfx": [
+          "polyline",
+          "rect"
+        ],
+        "prompt_tokens": 1267,
+        "row_sha256": "d46dff0ca8edf5da378b522f71961113c99d130bdd45137d2f77631a1f209974",
+        "split_bucket": 382,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "Section",
+          "Surface"
+        ],
+        "want": "a pad I draw on with my finger, leaving a line behind the touch"
+      },
+      {
+        "answer_tokens": 1372,
+        "base_sha256": "71437104644ec9c29829338f42bbef21f3bbf7792345fc43dd0c21e413fffe7c",
+        "draws": true,
+        "family": "part-10-a-pie-of",
+        "fixtures": 2,
+        "gfx": [
+          "circle",
+          "sector",
+          "text"
+        ],
+        "prompt_tokens": 1264,
+        "row_sha256": "137a8e41d72f6f4f07e586c0bb9b1d07b48daca26add5e2575ae8cf82a21ec48",
+        "split_bucket": 429,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "EmptyState",
+          "ListGroup",
+          "NumberListItem",
+          "Path",
+          "Row",
+          "Section",
+          "Surface",
+          "Text",
+          "TextField",
+          "When"
+        ],
+        "want": "a pie of coloured slices for how I spend the day, one slice per thing"
+      },
+      {
+        "answer_tokens": 989,
+        "base_sha256": "c87d4b919b0d363421d90fe0cb2eabbc94439e2f54aa8f07512771abc877ed37",
+        "draws": true,
+        "family": "part-16-a-moon-that",
+        "fixtures": 2,
+        "gfx": [
+          "arc",
+          "circle",
+          "polygon"
+        ],
+        "prompt_tokens": 1017,
+        "row_sha256": "dde823a992418cdbb3447e4f7d428ac3c0f7badbcc4195986f8089c69fffec94",
+        "split_bucket": 606,
+        "ui": [
+          "NumberText",
+          "Section",
+          "Slider",
+          "Surface",
+          "Text"
+        ],
+        "want": "a moon that waxes and wanes as I slide through the month"
+      },
+      {
+        "answer_tokens": 360,
+        "base_sha256": "c8e75d82feaa54eb4a9255b2e2bff32a9ce0f4025500d207777618adc273f131",
+        "draws": false,
+        "family": "part-26-a-running-stopwatch",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1196,
+        "row_sha256": "2aaa98858f41ba3d067dce1799986763db318f71352ad9246b7e7e9da46695c4",
+        "split_bucket": 588,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "MetricGroup",
+          "Section",
+          "Stat",
+          "Ticker"
+        ],
+        "want": "a running stopwatch I can start and stop"
+      },
+      {
+        "answer_tokens": 279,
+        "base_sha256": "afe1676a76d74a92f6aa7429bb26a53053c97994a74791f1997eaa433541c499",
+        "draws": false,
+        "family": "part-29-a-grid-of",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 3032,
+        "row_sha256": "13f6d873208d2e35d94929886109f2cf6657d11b249c175a149e776bc5063c95",
+        "split_bucket": 371,
+        "ui": [
+          "Cell",
+          "EmptyState",
+          "Grid",
+          "Section",
+          "When"
+        ],
+        "want": "a grid of square tiles, one per room, each with its own number"
+      },
+      {
+        "answer_tokens": 594,
+        "base_sha256": "9448b59bec8648cf239ce1721763320474aa963ff6ff22e2d9956ab3c12703e0",
+        "draws": false,
+        "family": "part-31-a-slider-to-panel",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1214,
+        "row_sha256": "5117ce0afbeb54080119cd0e1b9119503bc2b1e9829254bba2f34041c5acc5b4",
+        "split_bucket": 9,
+        "ui": [
+          "KeyValueGroup",
+          "KeyValueItem",
+          "MetricGroup",
+          "NumberField",
+          "NumberStat",
+          "Section",
+          "Slider",
+          "TextField"
+        ],
+        "want": "a slider to set the amount instead of typing it"
+      },
+      {
+        "answer_tokens": 187,
+        "base_sha256": "2b59bf0e124bb5933f45968954dd36b604b0e2d3bf3d09c2c55276c99c27d75b",
+        "draws": false,
+        "family": "part-34-the-badge-beside",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1352,
+        "row_sha256": "fb532592ad60d92c8415867789fc88223233b922d47f98bd679ac7dcaa2e1114",
+        "split_bucket": 697,
+        "ui": [
+          "Badge",
+          "Card",
+          "Row",
+          "Section",
+          "Text",
+          "TextField"
+        ],
+        "want": "the badge beside the name showing how many are waiting"
+      },
+      {
+        "answer_tokens": 778,
+        "base_sha256": "b92f5a57668858e0dc68e22bcff1bc95553d751d7eb564332e5b8cac06d074fc",
+        "draws": true,
+        "family": "part-41-a-dial-where",
+        "fixtures": 2,
+        "gfx": [
+          "arc",
+          "circle",
+          "line",
+          "sector",
+          "text"
+        ],
+        "prompt_tokens": 1619,
+        "row_sha256": "7a03b17b43bcdc22fea3ea20f097043eb2e8ec285f99a21bd512cef48282fa88",
+        "split_bucket": 28,
+        "ui": [
+          "Section",
+          "Surface",
+          "Text",
+          "TextField",
+          "When"
+        ],
+        "want": "a dial where the needle moves to the number I type and the face is shaded behind it"
+      },
+      {
+        "answer_tokens": 293,
+        "base_sha256": "9291a0560a0b66319895735ac3eafa0fb86db399f44ca0a74bf0aced9a78aec1",
+        "draws": false,
+        "family": "part-43-a-card-with",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1130,
+        "row_sha256": "0552981bf26a1007ea63ca536348fdd09e4bcbd508c299041f5dac4bc2b785a6",
+        "split_bucket": 698,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "Card",
+          "KeyValueGroup",
+          "KeyValueItem",
+          "Section",
+          "Transform"
+        ],
+        "want": "a card with a soft shadow under it that lifts when I tap it"
+      },
+      {
+        "answer_tokens": 459,
+        "base_sha256": "d36e361392bcf5023c3eef584af65915297637e5c5f67f723a88d55d0ea676de",
+        "draws": false,
+        "family": "part-56-a-loading-placeholder",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1107,
+        "row_sha256": "8a348139e1b9690ef769b30dca38e2c802db6191cb6c96417d3d29679fdddb9d",
+        "split_bucket": 61,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "Column",
+          "MetricGroup",
+          "NumberStat",
+          "Row",
+          "Section",
+          "Skeleton",
+          "Spinner"
+        ],
+        "want": "a loading placeholder while the figures are still being worked out"
+      },
+      {
+        "answer_tokens": 733,
+        "base_sha256": "6335719c2a0303777f3c3d05f8e1fd36ccbe9181bc10fcbf8e74244ff5fa02d2",
+        "draws": false,
+        "family": "part-63-the-steps-of",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1183,
+        "row_sha256": "b52cdef48461e53d7a3193e3db5f19c6e3bf9b3b5ea4c65777b623f42354e388",
+        "split_bucket": 668,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "Column",
+          "Divider",
+          "EmptyState",
+          "Section",
+          "Text",
+          "TextField",
+          "Timeline",
+          "TimelineItem",
+          "When"
+        ],
+        "want": "the steps of the job one under another with what happened at each"
+      },
+      {
+        "answer_tokens": 232,
+        "base_sha256": "66795442a49ed92b5e8b9e16d3d44a8f20d10ecbd101c3e92e065142e628fc7a",
+        "draws": false,
+        "family": "part-71-a-small-label",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1155,
+        "row_sha256": "0a521948381f9c43c2d29cf609da24259fab6c8ebd45a341fa4aec884dba23c9",
+        "split_bucket": 462,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "Card",
+          "Row",
+          "Section",
+          "Text",
+          "Transform"
+        ],
+        "want": "a small label that turns on its side to save room"
+      },
+      {
+        "answer_tokens": 1028,
+        "base_sha256": "171e0ed4a4c74742f7261251f1ee813342099337842a096aa1d8488de4cd35e8",
+        "draws": true,
+        "family": "part-76-a-row-of",
+        "fixtures": 2,
+        "gfx": [
+          "linear",
+          "polygon",
+          "rect"
+        ],
+        "prompt_tokens": 3434,
+        "row_sha256": "a62ac378cd6a192e419fced0504c15854d6f55806d1186667021910268332298",
+        "split_bucket": 420,
+        "ui": [
+          "MetricGroup",
+          "NumberField",
+          "NumberStat",
+          "Section",
+          "Surface"
+        ],
+        "want": "a row of identical little trees across a hillside, as many as I set"
+      },
+      {
+        "answer_tokens": 335,
+        "base_sha256": "6b57f9094233b49cafa7caed80ffe590b529096337023454d8047c65af459676",
+        "draws": false,
+        "family": "part-79-a-card-with",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1119,
+        "row_sha256": "b2af29916de67d6414addaabb6014ed91e175e99a2afb19537ad5ea1bc362b2c",
+        "split_bucket": 150,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "Card",
+          "MetricGroup",
+          "NumberStat",
+          "Section",
+          "SectionHeader",
+          "Transform"
+        ],
+        "want": "a card with a soft shadow under it that lifts when I tap it"
+      },
+      {
+        "answer_tokens": 243,
+        "base_sha256": "7fa12ea29d5398ed68e29a5794cdc70bcfc960c78b950819323ec63127b52ddc",
+        "draws": false,
+        "family": "part-87-a-bar-of",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1134,
+        "row_sha256": "b373a3d741e3f5473824d1d50fb690554426b0405a078fa4dacb952ee8e2bc5f",
+        "split_bucket": 462,
+        "ui": [
+          "Cell",
+          "Grid",
+          "Motion",
+          "Section",
+          "Text"
+        ],
+        "want": "a bar of the week where today is marked and the whole bar breathes gently"
+      },
+      {
+        "answer_tokens": 63,
+        "base_sha256": "92022703fce75539c072b999285fd698dfb9838f2566e13ad58e4e7311aa35ea",
+        "draws": false,
+        "family": "part-95-a-line-between",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1147,
+        "row_sha256": "a6cefe3c6da3209c0b85c9fe9c807a45258b32960f6e293cb9174351bbfc41c8",
+        "split_bucket": 652,
+        "ui": [
+          "Divider",
+          "Section",
+          "Text"
+        ],
+        "want": "a line between each group so the dense parts do not run together"
+      },
+      {
+        "answer_tokens": 184,
+        "base_sha256": "f130e31ef865aed9170bb703a93e92c9891165b6face86209a828d95bcbb9dfb",
+        "draws": false,
+        "family": "part-101-a-grid-of",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 2912,
+        "row_sha256": "cf891e39456cfe318ef8f083a50269f61fbb63b28cbffc6e2cdb20aeff0a5c72",
+        "split_bucket": 70,
+        "ui": [
+          "Cell",
+          "Grid",
+          "NumberField",
+          "Section"
+        ],
+        "want": "a grid of square tiles, one per room, each with its own number"
+      },
+      {
+        "answer_tokens": 90,
+        "base_sha256": "9e4be4a0d632324b27f2c218a33615ba0fb59aaa8f7c1ab3cc1b95879e19ae1b",
+        "draws": false,
+        "family": "part-110-a-sky-that",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1020,
+        "row_sha256": "452a2a577f8f4d2f4a1ce3471319e8cbf75f566f8c6fb2aec4bd976ff5dccd7c",
+        "split_bucket": 26,
+        "ui": [
+          "MetricGroup",
+          "NumberStat",
+          "Section"
+        ],
+        "want": "a sky that fades from one colour at the top to another at the bottom as the hour changes"
+      },
+      {
+        "answer_tokens": 1159,
+        "base_sha256": "511ed5b32ce2d4b96c6be8a62270931fe6870bfd4c87a20f1caf439d3e8241bd",
+        "draws": false,
+        "family": "part-117-a-target-with",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 3028,
+        "row_sha256": "32498c32aa5984ea77e30599b5584305fdb074443d05532f19f645418eac7a40",
+        "split_bucket": 368,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "EmptyState",
+          "ListGroup",
+          "MetricGroup",
+          "NumberListItem",
+          "NumberStat",
+          "Section",
+          "SectionHeader",
+          "When"
+        ],
+        "want": "a target with rings where I tap and it tells me which ring I hit"
+      },
+      {
+        "answer_tokens": 223,
+        "base_sha256": "70c41260f3b73646cc6616555fbf1cf05a00a424d298cf76093a56920b4448ca",
+        "draws": false,
+        "family": "part-128-a-loading-placeholder",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1069,
+        "row_sha256": "14ffd30d216b72748060865fcbb686d6c15b5d48f66f4a8f4f452f9d2e3eda15",
+        "split_bucket": 593,
+        "ui": [
+          "Button",
+          "Column",
+          "Row",
+          "Section",
+          "Skeleton",
+          "Spinner",
+          "Text",
+          "When"
+        ],
+        "want": "a loading placeholder while the figures are still being worked out"
+      },
+      {
+        "answer_tokens": 96,
+        "base_sha256": "0ef2758d1e787554511a4bea11eaceca2cd44cdb617f6ad754d31dd60c07cb74",
+        "draws": false,
+        "family": "part-131-a-line-between",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1023,
+        "row_sha256": "43a0d524f5854dfbc495f85df13f4c79efb8693c02e01c507b588fd9bc42e0df",
+        "split_bucket": 561,
+        "ui": [
+          "Divider",
+          "KeyValueGroup",
+          "KeyValueItem",
+          "Section"
+        ],
+        "want": "a line between each group so the dense parts do not run together"
+      },
+      {
+        "answer_tokens": 1081,
+        "base_sha256": "86aea3904466c9b0b20842a2849955fd192165c8c9d2d7da4e814a87de5def3e",
+        "draws": false,
+        "family": "part-135-the-steps-of",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1125,
+        "row_sha256": "58ffab02c63a7334f97809cd405af0c68f477adfcfc99f02bc30fd3e024f3653",
+        "split_bucket": 126,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "Column",
+          "Divider",
+          "EmptyState",
+          "ListGroup",
+          "MetricGroup",
+          "NumberListItem",
+          "NumberStat",
+          "Section",
+          "Text",
+          "TextField",
+          "When"
+        ],
+        "want": "the steps of the job one under another with what happened at each"
+      },
+      {
+        "answer_tokens": 118,
+        "base_sha256": "39e8da8a7760db3972effd5893672d5eaab6a2e2f78ab755eba704f7a5d748cc",
+        "draws": false,
+        "family": "part-143-a-small-label",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1225,
+        "row_sha256": "7811ee0c6895a75b014bca332b01c59f5c2a0c4741aee20e003c97be9d442f2d",
+        "split_bucket": 617,
+        "ui": [
+          "Column",
+          "Row",
+          "Section",
+          "Text",
+          "Transform"
+        ],
+        "want": "a small label that turns on its side to save room"
+      },
+      {
+        "answer_tokens": 289,
+        "base_sha256": "ead26a0abe7b70a6f59e13b6acec943990b387bbf557b26bdb9459ea11ac3262",
+        "draws": true,
+        "family": "part-152-snow-drifting-down",
+        "fixtures": 2,
+        "gfx": [
+          "circle",
+          "drift",
+          "linear",
+          "rect"
+        ],
+        "prompt_tokens": 1144,
+        "row_sha256": "5540346902452d4f200ba9642d4c1e98899998e54ef20203584e9cb73a0560ca",
+        "split_bucket": 160,
+        "ui": [
+          "Layers",
+          "Section",
+          "Surface",
+          "Text"
+        ],
+        "want": "snow drifting down the screen behind the title"
+      },
+      {
+        "answer_tokens": 286,
+        "base_sha256": "726b415d44f52539e0e86936b86b3e5e360948158f4aedbd6b3295ba6b9300d8",
+        "draws": false,
+        "family": "part-154-a-pie-of",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1308,
+        "row_sha256": "fd87cc053d401684b580cdd03c701ccabeb074840fb696fc6b6779d73eac3f7f",
+        "split_bucket": 58,
+        "ui": [
+          "MetricGroup",
+          "NumberStat",
+          "Progress",
+          "Section",
+          "Stat"
+        ],
+        "want": "a pie of coloured slices for how I spend the day, one slice per thing"
+      },
+      {
+        "answer_tokens": 670,
+        "base_sha256": "d9aed869b6b16b15567fe5cf28969cef2e823e89fd69eae9512815b4b822c3b9",
+        "draws": false,
+        "family": "part-159-a-bar-of",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1103,
+        "row_sha256": "c258c6c257c03e56454d385580b2136c62b31a9a8fa77d67e81683cf66659652",
+        "split_bucket": 515,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "Cell",
+          "Grid",
+          "Motion",
+          "Section",
+          "Text"
+        ],
+        "want": "a bar of the week where today is marked and the whole bar breathes gently"
+      },
+      {
+        "answer_tokens": 931,
+        "base_sha256": "a48af4662922393f022369140b2e0ac56941ba45ff6c2d37734a392b586afc6e",
+        "draws": false,
+        "family": "part-160-a-moon-that-panel",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1067,
+        "row_sha256": "7b1af96d2bfd63fbcf42f2ea80da2d3f25b8bc39bc3ff5f93dab2e2052073039",
+        "split_bucket": 38,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "Card",
+          "EmptyState",
+          "ListGroup",
+          "ListItem",
+          "Progress",
+          "Section",
+          "SectionHeader",
+          "Slider",
+          "When"
+        ],
+        "want": "a moon that waxes and wanes as I slide through the month"
+      },
+      {
+        "answer_tokens": 103,
+        "base_sha256": "a8e3e34991a3678cf4a007556c8cd7266e53253216f7efbc93a8ccdb370c54e8",
+        "draws": false,
+        "family": "part-168-a-little-breathing",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1102,
+        "row_sha256": "ed4b0d7519806a5dc7d0488a25ca292148133d434461343bba21bad9b427e370",
+        "split_bucket": 779,
+        "ui": [
+          "Section",
+          "Spacer",
+          "TextField"
+        ],
+        "want": "a little breathing room between the two halves of the panel"
+      },
+      {
+        "answer_tokens": 935,
+        "base_sha256": "ba213bfde7564102a8187b43bb161d50a27135000f7df2486114cc505897d254",
+        "draws": false,
+        "family": "part-166-a-long-list",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1188,
+        "row_sha256": "2847eb26651d33e806d5d39c1696b0cec38ca4ae01d54a07a332c4dc93598563",
+        "split_bucket": 439,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "EmptyState",
+          "ListGroup",
+          "ListItem",
+          "Scroll",
+          "Section",
+          "Slider",
+          "Text",
+          "TextField"
+        ],
+        "want": "a long list I can scroll through without the rest of the screen moving"
+      },
+      {
+        "answer_tokens": 190,
+        "base_sha256": "edcee0c02683216301ac5f9c0093d7a4b5181e32107467506ce9a756299b5d40",
+        "draws": false,
+        "family": "part-169-the-time-of",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1628,
+        "row_sha256": "ce37338358c489b60fdeba237dc6c1f041b3d1afe62634b194fcd835e32797d9",
+        "split_bucket": 332,
+        "ui": [
+          "ClockText",
+          "Row",
+          "Section",
+          "Text",
+          "Ticker"
+        ],
+        "want": "the time of day shown live, ticking, beside the heading"
+      },
+      {
+        "answer_tokens": 975,
+        "base_sha256": "5a23ef874dc54f6e506371c56ad9d2f66a64638a992a16c7e5403a3d4b5a4264",
+        "draws": false,
+        "family": "part-171-the-steps-of",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1191,
+        "row_sha256": "01afc96328c3a75bfc892aeffec803ca91073c80f3e84fac87e2f4d63a7a5e3f",
+        "split_bucket": 596,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "EmptyState",
+          "IconButton",
+          "Section",
+          "Text",
+          "TextField",
+          "Timeline",
+          "TimelineItem",
+          "When"
+        ],
+        "want": "the steps of the job one under another with what happened at each"
+      },
+      {
+        "answer_tokens": 1745,
+        "base_sha256": "514fa159cdcb24a819c2c36e7e0b4cd5861bc4851f3ac4c893fda2d88fbfc4ce",
+        "draws": false,
+        "family": "part-173-a-grid-of",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 3002,
+        "row_sha256": "49f2544d5ff4488fc21210d1ef14fa732890b77523044e0150fbcaaf3cd634b2",
+        "split_bucket": 333,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "Cell",
+          "EmptyState",
+          "Grid",
+          "ListGroup",
+          "ListItem",
+          "MetricGroup",
+          "NumberListItem",
+          "NumberStat",
+          "Section",
+          "Stat",
+          "Text",
+          "TextField",
+          "When"
+        ],
+        "want": "a grid of square tiles, one per room, each with its own number"
+      },
+      {
+        "answer_tokens": 90,
+        "base_sha256": "0dea85fb33b4d561a9f890ce068f98fb62cc93de47d721a9bc08c64734ba0970",
+        "draws": false,
+        "family": "part-182-a-sky-that",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1157,
+        "row_sha256": "c68a1024dede9715cb313fb5a49443dafcce849d30360196d796f8159556de88",
+        "split_bucket": 461,
+        "ui": [
+          "MetricGroup",
+          "NumberStat",
+          "Section"
+        ],
+        "want": "a sky that fades from one colour at the top to another at the bottom as the hour changes"
+      },
+      {
+        "answer_tokens": 144,
+        "base_sha256": "07afaed7764d8d778a51254c7c8a4283be1d3222f0e511ff97f1991c3f174734",
+        "draws": false,
+        "family": "part-184-a-row-of",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1086,
+        "row_sha256": "bd43319d370180522bf42f3af120f8b898161f0121e2af636344093975b05792",
+        "split_bucket": 576,
+        "ui": [
+          "NumberField",
+          "Section",
+          "Text"
+        ],
+        "want": "a row of identical little trees across a hillside, as many as I set"
+      },
+      {
+        "answer_tokens": 211,
+        "base_sha256": "aa72dd266bbd9eba7f12097e85dffb28cd638685bfad340860c88bbd0ac99686",
+        "draws": false,
+        "family": "part-187-a-card-with",
+        "fixtures": 2,
+        "gfx": [],
+        "prompt_tokens": 1136,
+        "row_sha256": "6e555b276a321658aa95e27110541470f0b2069a5df43bd685ea25279ef4e4c3",
+        "split_bucket": 728,
+        "ui": [
+          "ActionBar",
+          "Button",
+          "Card",
+          "KeyValueGroup",
+          "KeyValueItem",
+          "Motion",
+          "Section",
+          "SectionHeader"
+        ],
+        "want": "a card with a soft shadow under it that lifts when I tap it"
+      },
+      {
+        "answer_tokens": 958,
+        "base_sha256": "d04a82c70550be9de7de2cbd4a39f7dcf1a02d526c3f75e344020afc1671ae44",
+        "draws": true,
+        "family": "part-192-a-thermometer-whose-panel",
+        "fixtures": 2,
+        "gfx": [
+          "circle",
+          "rect",
+          "text"
+        ],
+        "prompt_tokens": 1125,
+        "row_sha256": "2af9b0cfde5b4000155573cd9679ea2fef26ebdf0bfffa9a79817c1645c17b54",
+        "split_bucket": 782,
+        "ui": [
+          "Card",
+          "NumberText",
+          "Section",
+          "Slider",
+          "Surface",
+          "Text"
+        ],
+        "want": "a thermometer whose colour runs from blue through to red with the reading"
+      }
+    ],
+    "verification": "composed and joined again at every build, both ways the app joins a section, and driven by the teacher's fixtures, each of which must fail on the program without the section"
   },
   "policy": {
     "context": "No credible clean preimage for confirmed contaminated rows; exclude, do not rewrite prompts.",
@@ -15117,6 +15928,43 @@
       "park-lodge-guest-counts": "train",
       "parking-ticket-fines": "train",
       "parkinsons-medication": "train",
+      "part-10-a-pie-of": "train",
+      "part-101-a-grid-of": "train",
+      "part-110-a-sky-that": "train",
+      "part-117-a-target-with": "train",
+      "part-128-a-loading-placeholder": "train",
+      "part-131-a-line-between": "train",
+      "part-135-the-steps-of": "train",
+      "part-143-a-small-label": "train",
+      "part-152-snow-drifting-down": "train",
+      "part-154-a-pie-of": "train",
+      "part-159-a-bar-of": "train",
+      "part-16-a-moon-that": "train",
+      "part-160-a-moon-that-panel": "train",
+      "part-166-a-long-list": "train",
+      "part-168-a-little-breathing": "train",
+      "part-169-the-time-of": "train",
+      "part-171-the-steps-of": "train",
+      "part-173-a-grid-of": "train",
+      "part-182-a-sky-that": "train",
+      "part-184-a-row-of": "train",
+      "part-187-a-card-with": "train",
+      "part-192-a-thermometer-whose-panel": "train",
+      "part-26-a-running-stopwatch": "train",
+      "part-29-a-grid-of": "train",
+      "part-31-a-slider-to-panel": "train",
+      "part-34-the-badge-beside": "train",
+      "part-4-a-row-of": "train",
+      "part-41-a-dial-where": "train",
+      "part-43-a-card-with": "train",
+      "part-56-a-loading-placeholder": "train",
+      "part-6-a-pad": "train",
+      "part-63-the-steps-of": "train",
+      "part-71-a-small-label": "train",
+      "part-76-a-row-of": "train",
+      "part-79-a-card-with": "train",
+      "part-87-a-bar-of": "train",
+      "part-95-a-line-between": "train",
       "passport-wait-times": "train",
       "peak-flow-log": "train",
       "peak-flow-log-view": "train",
@@ -18788,8 +19636,8 @@
       "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterAppNotificationSettingPage": 1,
       "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/SetSettingSwitch": 2
     },
-    "examples": 7963,
-    "families": 1496,
+    "examples": 8000,
+    "families": 1533,
     "first_phone_targets": {
       "AccessibilityKit.accessibility.isFlashReminderEnabled": 1,
       "ArkUI.screen.setScreenRotationLocked": 4,
@@ -18869,7 +19717,7 @@
       "com.huawei.hmsapp.music/phone/MainAbility/SaveMusicList": 1,
       "com.ohos.sceneboard/phone_sceneboard/ScbIntentUIAbility/EnterAppNotificationSettingPage": 1
     },
-    "first_sections": 4991,
+    "first_sections": 5028,
     "generated_sections": 3144,
     "phone_calling_first_sections": 460,
     "phone_calling_sections_with_lookup": 460,
@@ -18883,7 +19731,7 @@
       "chat tool-call": 122,
       "live-read read": 96,
       "section decline": 45,
-      "section first": 4991,
+      "section first": 5028,
       "source-find candidates": 25,
       "source-find paths": 27,
       "whole-screen first": 29

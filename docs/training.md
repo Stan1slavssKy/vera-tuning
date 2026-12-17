@@ -652,8 +652,9 @@ The **catalogue**: the 66 `std/ui` components and 24 `std/gfx` functions the app
 `Column`, `Header`, `Screen`, `Tabs` -- are emitted by the composer itself, which puts the frame around whatever a model
 wrote, so a count of zero there says nothing; the report reads that list out of `VeraSectionCompose.ets` rather than
 carrying it, because the frame has changed before (`Screen` joined it for the master/detail panes). What is left at zero
-after that is real: `BackHandler`, `Layers`, `World`, and ten of the gfx functions. `std/gfx` as a whole is written by 14
-train rows out of 7,963.
+after that is real. Read for the first time it was `BackHandler`, `Layers`, `World` and ten of the gfx functions, with
+`std/gfx` written by 14 train rows out of 7,963; that reading is what the section below acted on. The report now leaves
+`BackHandler` and nine gfx functions at zero, and names `World` as out of scope.
 
 The gate is narrow on purpose: it fails on a component a held-out split writes and no train row does -- a measurement
 asking for what was never taught -- and nothing else. The thin ones are reported only. Padding them would mean inventing
@@ -667,6 +668,57 @@ contract (`APP_CONTRACT`, with its `c_view_<id>` per screen, one `BackHandler` o
 discarded on Back), and teaching it is a generator of its own, not rows to be topped up. The 29 `whole-screen` rows in
 hand are the older single-screen form: none of them carries a `c_view_` function, a `ui.Screen` or a `ui.BackHandler`.
 Having it in the report means the next person reads it off a table instead of finding it by grep.
+
+#### The parts of the language the set had barely written
+
+The catalogue reading above is a list of things the model has been *told* about and never *shown*. Two of its lines are
+worse than thin. `std/gfx` -- the whole of what a `ui.Surface` draws -- was written by 13 train rows of 7,963, with
+twelve of its 24 functions in none of them; and a dozen components sat under twenty rows, `Skeleton` on two, `Camera` on
+three, `Scroll` on four.
+
+gfx is the worse of the two because of what the phone shows the model. A section that draws is asked for with the
+signature of `ui.Surface` and nothing else: the cloud teacher is given the whole language, but the stored prompt is the
+on-device form, and no gfx function is in the request index, so the model has to produce `gfx.sector` from its weights
+with those thirteen rows as its whole evidence for how.
+
+`tools/v4-parts.js` adds 37 rows, written the way the phone writes one: the teacher proposes a screen and the program it
+joins, the app's own `writeSection` asks for the section with the app's own prompt and the on-device form, and the answer
+is kept only where the finished screen does what was asked. **The request is a person's own words and never names a
+component or a function** -- "a dial where the needle moves to the number I type", "a long list I can scroll through
+without the rest of the screen moving". Finding the part is the model's job; a request that did the finding would teach
+nothing. An answer that declines part of the request is refused rather than kept with the decline in it: what a decline
+is worth is judged where declines are judged, and a part that was not written is not a row about writing it.
+
+What a kept row has passed, all of it re-run offline at every build (`--verify`, no teacher and no network):
+
+- the base runs -- the program the section joins is one of the catalogue's own blocks, composed as the phone composes
+  it and filled with the teacher's words, and it survives the app's own smoke run. Asked for a base without the
+  catalogue in front of it the teacher wrote `ui.Section` with one argument of four, every time;
+- it was written at the first attempt, by `writeSection`'s own loop: no repair, nothing missed;
+- the section joined as text and the section joined by the composer give the same behaviour, so the row teaches the
+  text join its stored prompt shows;
+- the teacher's fixtures, written with the finished screen in front of it, pass on the joined program -- and **every one
+  of them fails on the base alone**, so a fixture cannot pass by testing what was already there. That control runs
+  first, before the rest is paid for, and it refuses 27 of the 200 asks;
+- for a section that draws, the surface is played for 120 frames by the phone's own painter (`paintGfx`): a drawing
+  that paints nothing or traps is refused, and under a frame handler the picture at frame 0 and at frame 120 have to
+  differ. This is the check that matters, because the behaviour scorer skips a surface's contents when it reads a
+  screen -- a `ui.Surface` that draws an empty canvas passes everything else.
+
+37 rows of 200 asked. The rest went: 48 not written at the first attempt, 81 whose fixtures failed on the finished
+screen, 27 refused by the control above, 5 proposals the teacher made badly, one drawing that painted no surface, one
+answer that declined. Eight of the kept rows draw. `std/gfx` goes from 13 train rows to 21 and from twelve functions
+unwritten to nine -- `drift`, `linear` and `polyline` are now shown, and what is left at zero is the effects
+(`blend`, `blur`, `glow`, `group`, `inside`, `moving`, `radial`, `repeat`, `shadow`). `ui.Surface` goes from 10 rows to
+18, `Skeleton` from 2 to 4, `Timeline` from 8 to 10, `Scroll` from 4 to 5, `Spacer` from 8 to 9, and `Layers` from none
+to one. The set is 7,963 rows to 8,000.
+
+What these rows do not do, written down rather than left to be discovered: the program the section joins is a
+catalogue block and not a real screen, so they add to the generated share the provenance table reports. A request aimed
+at a drawing that the model answered with ordinary components instead is kept, and the row records which parts it used,
+because what the model wrote is what the screen does -- it is not evidence about drawing. The effects at zero were not
+reached for: they are the shapes a request has to want on purpose. And no first-shot measurement of the trained model
+stands behind any of this; what is proved is that the rows are right, not that they teach.
 
 ### Lengths
 

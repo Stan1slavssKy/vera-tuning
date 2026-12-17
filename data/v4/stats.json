@@ -37,7 +37,7 @@
     },
     "section first": {
       "test": 396,
-      "train": 4991,
+      "train": 5028,
       "validation": 269
     },
     "source-find candidates": {
@@ -97,7 +97,7 @@
   },
   "examples": {
     "test": 672,
-    "train": 7963,
+    "train": 8000,
     "validation": 489
   },
   "holes": {
@@ -109,6 +109,69 @@
     "teacher_approval": true
   },
   "max_len": 8192,
+  "parts": {
+    "components": [
+      "ActionBar",
+      "Badge",
+      "Button",
+      "Card",
+      "Cell",
+      "ClockText",
+      "Column",
+      "Divider",
+      "EmptyState",
+      "Grid",
+      "IconButton",
+      "KeyValueGroup",
+      "KeyValueItem",
+      "Layers",
+      "ListGroup",
+      "ListItem",
+      "MetricGroup",
+      "Motion",
+      "NumberField",
+      "NumberListItem",
+      "NumberStat",
+      "NumberText",
+      "Path",
+      "Progress",
+      "Row",
+      "Scroll",
+      "Section",
+      "SectionHeader",
+      "Skeleton",
+      "Slider",
+      "Spacer",
+      "Spinner",
+      "Stat",
+      "Surface",
+      "Text",
+      "TextField",
+      "Ticker",
+      "Timeline",
+      "TimelineItem",
+      "Transform",
+      "When"
+    ],
+    "drawings": 8,
+    "examples": 37,
+    "families": 37,
+    "fixtures": 74,
+    "gfx_functions": [
+      "arc",
+      "circle",
+      "drift",
+      "line",
+      "linear",
+      "path",
+      "polygon",
+      "polyline",
+      "rect",
+      "sector",
+      "text"
+    ],
+    "teacher_approval": false
+  },
   "phone_calling_sections": {
     "test": 192,
     "train": 460,
@@ -233,7 +296,7 @@
   "synthetic": {
     "disabled_control_checks": 3,
     "examples": 4,
-    "families": 1117,
+    "families": 1154,
     "positive_fixtures": 9,
     "teacher_approval": false
   }

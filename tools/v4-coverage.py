@@ -59,6 +59,17 @@ EMITS = re.compile(r'ui\.([A-Z][A-Za-z]+)\(')
 # a real request ever reaches for it. What is gated is the one thing that is certainly wrong either way -- a held-out
 # split asking for something no train row has.
 THIN = 40
+# What this set leaves out by decision rather than by oversight, named here so a count of zero reads as the decision it
+# is. Anyone reading the tables below would otherwise set about closing these, and the reason they are open is not that
+# nobody noticed them.
+#   ui.World  a real 3D world: std/scene things the host moves on the GPU, with Jolt behind them. Whether one is right
+#             cannot be judged on the host -- a program that compiles and steps can still be an empty scene -- and the
+#             apps this set is for do not draw worlds. The app still offers it; the set does not teach it.
+#   a widget  the home-screen card is a narrower language of its own: card budgets, no frame loop, a still Surface, and
+#             its own checks in VeraWidgetRefine. The model that writes one is asked for a widget and not a screen, so
+#             it is a second set's worth of work, not a gap in this one.
+OUT_OF_SCOPE = {'World': 'a 3D world, left out of this set by decision',
+                'a widget': 'the home-screen card is its own language, left out of this set by decision'}
 # Tasks whose answers are a closed set by design, so few distinct answers is not a defect: a tool call is one of a
 # fixed list of names the app accepts, and nothing is learned by seeing a ninth way to write the same one.
 CLOSED_SET = {'chat/tool-call'}
@@ -332,8 +343,9 @@ def report_forms(rows, harness):
             for row in split_rows:
                 if any(mark in (m.get('content') or '') for m in row['messages'] if m['role'] == 'system'):
                     counted[split] += 1
+        note = OUT_OF_SCOPE.get(name, '' if counted['train'] else 'NO ROWS')
         body.append([name, const, counted['train'], counted['validation'], counted['test'],
-                     counted['eval/language'] + counted['eval/phone'], '' if counted['train'] else 'NO ROWS'])
+                     counted['eval/language'] + counted['eval/phone'], note])
     table('ANSWER FORMS the on-device model can be sent', ['form', 'constant', 'train', 'val', 'test', 'eval', ''],
           body, 'from LocalPrompt.ets: a form with no rows is a prompt shape the phone can send and the set never showed')
 
@@ -367,12 +379,15 @@ def report_catalogue(rows, harness, failures):
           f'{len(functions)} gfx functions in {Path(GFX).name})')
     if framed:
         print('  written by the composer, never by an answer: ' + ', '.join(framed))
-    absent = [n for _, n in names if not sum(used[n].values()) and n not in framed]
+    for name, why in OUT_OF_SCOPE.items():
+        if name in components:
+            print(f'  ui.{name}: {why}')
+    absent = [n for _, n in names if not sum(used[n].values()) and n not in framed and n not in OUT_OF_SCOPE]
     if absent:
         print('  declared, and in no answer of any split: ' + ', '.join(absent))
     body = []
     for _, name in names:
-        if name in framed:
+        if name in framed or name in OUT_OF_SCOPE:
             continue
         trained = used[name]['train']
         if trained > THIN:

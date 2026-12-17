@@ -1,5 +1,7 @@
 # Raw teacher runs: every ask with its reply, accepted or not. Only filtered examples under data/ are committed.
 capture/
+# The same, beside a generator's rows: FILE.asks.jsonl holds every ask the run made, kept or refused.
+review/*.asks.jsonl
 # Weights and checkpoints.
 *.gguf
 *.safetensors

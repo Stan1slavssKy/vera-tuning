@@ -99,6 +99,18 @@ try, and those 8 are reported and left as they stand). The build runs it over th
 verdict -- two rows whose field the app would cut to fit are dropped, and 84 lists standing at the template's maximum are
 marked, the Beaufort row among them.
 
+`tools/v4-parts.js` writes sections that reach for the parts of the language the set had barely shown -- `std/gfx`,
+written by 13 train rows of 7,963 with twelve of its 24 functions in none, and the components under twenty rows
+(`Skeleton` on two, `Camera` on three, `Scroll` on four). The request is what a person wants in their own words and
+never names a component or a function, because finding the part is the model's job. A row is kept only where the base
+program runs, the section was written at the first attempt, the text join and the composer's join behave the same, and
+the teacher's fixtures pass on the finished screen while **failing on the base alone** -- that control runs first and
+refuses 27 of the 200 asks. For a section that draws there is one more, and it is the one that matters: the surface is
+played for 120 frames by the phone's own painter, because the behaviour scorer skips a surface's contents when it reads
+a screen, so without it a drawing that paints nothing would pass. An answer that declines part of the request is not a
+written part and is refused. 37 rows: `std/gfx` goes to 21 train rows and nine functions still unwritten, `ui.Surface`
+from 10 rows to 18, `Skeleton` from 2 to 4, `Layers` from none to one.
+
 `data/v2` is exported with `--app` (vera-probe-dynamic's `tools/vera-harness`), so its requests are the phone's own, byte for
 byte: the signatures picked for each (`LocalSignatures.ets`, from `data/v2/request-index.json`; a train example's own family
 never votes for it) and, for program edits, the program with `__PASSTHROUGH__` and edits written for it
